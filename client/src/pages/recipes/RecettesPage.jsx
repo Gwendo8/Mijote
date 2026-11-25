@@ -1,8 +1,10 @@
+import { useCallback } from 'react';
 import { Link2, Plus, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import ChampRecherche from '../../components/foods/ChampRecherche.jsx';
 import EnTetePage from '../../components/layout/EnTetePage.jsx';
 import FenetreImport from '../../components/recipes/FenetreImport.jsx';
+import ApercuRecette, { LARGEUR_APERCU } from '../../components/recipes/ApercuRecette.jsx';
 import BandeauJour from '../../components/recipes/BandeauJour.jsx';
 import { BarreFiltres, ColonneFiltres } from '../../components/recipes/FiltresRecettes.jsx';
 import ListeRecettes from '../../components/recipes/ListeRecettes.jsx';
@@ -20,8 +22,9 @@ import { LIMIT, useRecipes } from '../../hooks/recipes/useRecipes.js';
 import { basePath, PORTEES } from '../../utils/recipes.js';
 
 // Liste des recettes : recherche (titre et ingrédients, sans accents), étiquettes, filtres.
-// Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20) : le retour depuis une fiche retrouve la liste telle quelle.
-// Toucher une étiquette ouvre la fiche (/recettes/:id), sur PC comme sur téléphone.
+// Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20&v=12) : le retour depuis une fiche retrouve la liste telle quelle.
+// Téléphone : toucher une étiquette ouvre la fiche (/recettes/:id). PC : un clic ouvre l'aperçu à droite (?v=12),
+// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25).
 // Mode « importer » (/recettes/importer) : une fenêtre sur PC, un écran sur téléphone.
 export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const idee = kind === 'idea';
@@ -42,6 +45,8 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const maxCalories = params.get('cal') ?? '';
   const minProteins = params.get('prot') ?? '';
   const notice = location.state?.notice ?? '';
+  const vu = Number(params.get('v'));
+  const apercuId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
 
   const update = (next) => {
     const merged = {
@@ -50,6 +55,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       s: scope,
       cal: maxCalories,
       prot: minProteins,
+      v: apercuId ?? '',
       ...next,
     };
     const clean = {};
@@ -58,6 +64,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     if (merged.s !== 'all') clean.s = merged.s;
     if (merged.cal) clean.cal = merged.cal;
     if (merged.prot) clean.prot = merged.prot;
+    if (merged.v) clean.v = String(merged.v);
     setParams(clean, { replace: true, state: location.state });
   };
 
@@ -76,6 +83,18 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     scope !== 'all' ||
     maxCalories !== '' ||
     minProteins !== '';
+
+  // Stable pour l'écoute de la touche Échap de l'aperçu
+  const fermerApercu = useCallback(() => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('v');
+        return next;
+      },
+      { replace: true, state: location.state },
+    );
+  }, [setParams, location.state]);
 
   function ouvrirBrouillon(draft) {
     navigate(`${base}/nouveau`, { state: { draft } });
@@ -120,10 +139,17 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     />
   );
 
+  // Aperçu ouvert : la page laisse sa place à droite (menu 248 + marge 32 + écart 24 + aperçu).
+  // Sur un grand écran le vide suffit et rien ne bouge ; sinon la liste se rétrécit, et sous 1 400 px
+  // la colonne de filtres se cache le temps de l'aperçu.
+  const placeApercu = apercuId
+    ? { maxWidth: `calc(100vw - ${248 + 32 + 24 + LARGEUR_APERCU}px)` }
+    : undefined;
+
   return (
-    <div>
+    <div style={placeApercu}>
       <EnTetePage titre={idee ? 'Idées de plats' : 'Recettes'}>
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
           {isDesktop && champRecherche}
           {!idee && (
             <Bouton as={Link} to="/recettes/importer" type="contour">
@@ -149,14 +175,22 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-7">
+      <div
+        className={`lg:grid lg:items-start lg:gap-7 ${
+          apercuId
+            ? 'min-[1400px]:grid-cols-[230px_minmax(0,1fr)]'
+            : 'lg:grid-cols-[230px_minmax(0,1fr)]'
+        }`}
+      >
         {isDesktop && (
-          <ColonneFiltres
-            idee={idee}
-            filters={filters}
-            onChange={onFiltres}
-            onReset={() => update({ s: 'all', t: '', cal: '', prot: '' })}
-          />
+          <div className={apercuId ? 'hidden min-[1400px]:block' : ''}>
+            <ColonneFiltres
+              idee={idee}
+              filters={filters}
+              onChange={onFiltres}
+              onReset={() => update({ s: 'all', t: '', cal: '', prot: '' })}
+            />
+          </div>
         )}
         <div className="min-w-0">
           {!isDesktop && <div className="mb-3">{champRecherche}</div>}
@@ -190,6 +224,8 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
             idee={idee}
             userId={user?.id}
             talons={semaine.talons}
+            onOpen={isDesktop ? (id) => update({ v: id }) : undefined}
+            choisieId={apercuId}
             onCreate={() => navigate(`${base}/nouveau`)}
             onReset={() => setParams({}, { replace: true })}
           />
@@ -203,6 +239,10 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
         <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
         {idee ? 'Nouvelle idée' : 'Nouvelle recette'}
       </Link>
+
+      {apercuId && (
+        <ApercuRecette key={apercuId} id={apercuId} kind={kind} onClose={fermerApercu} />
+      )}
 
       {!idee && mode === 'importer' && isDesktop && (
         <FenetreImport
@@ -219,7 +259,17 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
 const nom = (idee, total) =>
   idee ? (total > 1 ? 'idées' : 'idée') : total > 1 ? 'recettes' : 'recette';
 
-function Resultats({ search, filtered, idee, userId, talons, onCreate, onReset }) {
+function Resultats({
+  search,
+  filtered,
+  idee,
+  userId,
+  talons,
+  onOpen,
+  choisieId,
+  onCreate,
+  onReset,
+}) {
   if (search.loading)
     return <Chargement label={idee ? 'Chargement des idées…' : 'Chargement des recettes…'} />;
   if (search.error) {
@@ -260,7 +310,13 @@ function Resultats({ search, filtered, idee, userId, talons, onCreate, onReset }
   }
   return (
     <>
-      <ListeRecettes recipes={search.items} userId={userId} talons={talons} />
+      <ListeRecettes
+        recipes={search.items}
+        userId={userId}
+        talons={talons}
+        onOpen={onOpen}
+        choisieId={choisieId}
+      />
       {search.total > LIMIT && (
         <p className="mt-3 text-ui text-encre-2">
           {search.items.length} {idee ? 'idées affichées' : 'recettes affichées'} sur {search.total}{' '}

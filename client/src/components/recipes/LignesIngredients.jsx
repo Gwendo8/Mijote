@@ -165,7 +165,7 @@ function Ligne({ row, numero, errors, onChange, onRemove, onLink }) {
           {errors.label ?? errors.grams}
         </p>
       )}
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-mention">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-mention">
         {lie ? (
           <p className="flex items-center gap-1.5 text-encre-2">
             <Check
@@ -191,9 +191,9 @@ function Ligne({ row, numero, errors, onChange, onRemove, onLink }) {
         <button
           type="button"
           onClick={onLink}
-          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-coin border-[1.5px] border-trait px-2.5 font-extrabold"
+          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[6px] border-[1.5px] border-trait px-2.5 leading-none font-semibold hover:bg-fond"
         >
-          <Search size={13} strokeWidth={2} aria-hidden="true" />
+          <Search size={13} strokeWidth={2} aria-hidden="true" className="shrink-0" />
           {lie ? 'Changer' : 'Relier'}
         </button>
       </div>

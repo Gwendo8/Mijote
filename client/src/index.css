@@ -129,11 +129,11 @@
   --text-ecran-pc: 32px;
   --text-chiffre: 40px;
 
-  /* Rayons (DESIGN.md § 5) : boutons et champs 14, puces 10, cartes 22, panneaux 26 */
-  --radius-coin: 14px;
+  /* Rayons (DESIGN.md § 5) : boutons et champs 8, puces 10, cartes 14, panneaux 16 (coins plus carrés, choix du 2026-11-25) */
+  --radius-coin: 8px;
   --radius-puce: 10px;
-  --radius-carte: 22px;
-  --radius-panneau: 26px;
+  --radius-carte: 14px;
+  --radius-panneau: 16px;
 }
 
 @layer base {

@@ -360,7 +360,7 @@ describe('Recettes, création', () => {
 describe('Recettes, clic sur PC', () => {
   beforeEach(() => setDesktop(true));
 
-  it('ouvre directement la fiche complète, sans panneau', async () => {
+  const ouvrirApercu = async () => {
     mockApi({
       ...base,
       'GET /recipes?kind=recipe&scope=all&limit=50': page([short(12, 'Shakshuka')]),
@@ -368,9 +368,36 @@ describe('Recettes, clic sur PC', () => {
     });
     renderApp('/recettes');
     await userEvent.click(await screen.findByRole('link', { name: /Shakshuka/ }));
-    expect(await screen.findByText('Des œufs pochés.')).toBeInTheDocument();
-    expect(screen.getByText('Ajouter les tomates.')).toBeInTheDocument();
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    return screen.findByRole('complementary', { name: 'Aperçu de la recette' });
+  };
+
+  it('ouvre l’aperçu à droite, la liste reste affichée', async () => {
+    const apercu = await ouvrirApercu();
+    expect(await within(apercu).findByRole('heading', { name: 'Shakshuka' })).toBeInTheDocument();
+    expect(within(apercu).getByRole('link', { name: 'Voir la recette complète' })).toHaveAttribute(
+      'href',
+      '/recettes/12',
+    );
+    expect(screen.getByRole('heading', { name: 'Recettes', level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText('Ajouter les tomates.')).not.toBeInTheDocument();
+  });
+
+  it('ferme l’aperçu avec la touche Échap', async () => {
+    await ouvrirApercu();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('« Voir la recette complète » ouvre la fiche avec les étapes', async () => {
+    const apercu = await ouvrirApercu();
+    await userEvent.click(
+      await within(apercu).findByRole('link', { name: 'Voir la recette complète' }),
+    );
+    expect(await screen.findByText('Ajouter les tomates.')).toBeInTheDocument();
   });
 });
 

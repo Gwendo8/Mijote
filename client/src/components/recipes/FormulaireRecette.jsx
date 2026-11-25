@@ -181,25 +181,14 @@ export default function FormulaireRecette({
 
   return (
     <form id={FORM_ID} onSubmit={submit} noValidate>
-      {/* Trois colonnes quand la place le permet (ingrédients, étapes, infos), deux sinon (infos au-dessus),
-          une sur téléphone (infos, ingrédients, étapes). La place se mesure sur la zone de contenu, pas sur l'écran :
-          le menu de gauche en prend une partie. */}
+      {/* Les infos (photo, titre, description…) dans une colonne à gauche, puis les ingrédients et les étapes :
+          côte à côte quand la place le permet, empilés sinon ; tout en une colonne sur téléphone, dans le même ordre.
+          Ingrédients et étapes ont la même hauteur, même vides (choix de l'utilisatrice, 2026-11-25).
+          La place se mesure sur la zone de contenu, pas sur l'écran : le menu de gauche en prend une partie. */}
       <div className="@container">
-        <div
-          className={`grid grid-cols-[minmax(0,1fr)] items-start gap-5 @min-[720px]:gap-7 ${
-            idee
-              ? '@min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,360px)]'
-              : '@min-[720px]:grid-cols-2 @min-[1080px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,360px)]'
-          }`}
-        >
-          {/* Les infos : en premier sur téléphone, au-dessus en deux colonnes, à droite en trois */}
-          <div
-            className={
-              idee
-                ? '@min-[720px]:col-start-2 @min-[720px]:row-start-1'
-                : '@min-[720px]:col-span-2 @min-[720px]:grid @min-[720px]:grid-cols-2 @min-[720px]:items-start @min-[720px]:gap-7 @min-[1080px]:col-span-1 @min-[1080px]:col-start-3 @min-[1080px]:row-start-1 @min-[1080px]:block @min-[1080px]:space-y-4'
-            }
-          >
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @min-[720px]:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[720px]:gap-7 @min-[1080px]:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+          {/* Les infos : à gauche */}
+          <div>
             <div className="space-y-4">
               <ChampPhoto
                 apercu={apercuPhoto}
@@ -243,7 +232,7 @@ export default function FormulaireRecette({
                 />
               )}
             </div>
-            <div className="mt-4 space-y-4 @min-[720px]:mt-0 @min-[1080px]:mt-4">
+            <div className="mt-4 space-y-4">
               <ChoixEtiquettes value={tagIds} onChange={setTagIds} />
               <ChoixVisibilite
                 value={visibility}
@@ -307,8 +296,12 @@ export default function FormulaireRecette({
             </div>
           </div>
 
-          {/* Les ingrédients : à gauche */}
-          <div className={idee ? '@min-[720px]:col-start-1 @min-[720px]:row-start-1' : ''}>
+          {/* Les ingrédients puis les étapes, à droite des infos ; même hauteur quand ils sont côte à côte */}
+          <div
+            className={`grid grid-cols-[minmax(0,1fr)] gap-5 @min-[720px]:gap-7 ${
+              idee ? '' : '@min-[1080px]:grid-cols-2'
+            }`}
+          >
             <LignesIngredients
               rows={rows}
               onChange={setRows}
@@ -316,10 +309,8 @@ export default function FormulaireRecette({
               error={shown.ingredients}
               idee={idee}
             />
+            {!idee && <ChampsEtapes steps={steps} onChange={setSteps} error={shown.instructions} />}
           </div>
-
-          {/* Les étapes : au milieu */}
-          {!idee && <ChampsEtapes steps={steps} onChange={setSteps} error={shown.instructions} />}
         </div>
       </div>
 

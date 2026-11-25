@@ -1,6 +1,6 @@
 import { Loader } from 'lucide-react';
 
-// Bouton : 50 px de haut, coins de 14 px, texte de 16 px en 700 (DESIGN.md § 6).
+// Bouton : 50 px de haut, coins de 8 px, texte de 16 px en 700 (DESIGN.md § 6).
 const base =
   'inline-flex min-h-12.5 items-center justify-center gap-2 rounded-coin px-5 font-heading text-lecture font-bold ' +
   'transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';

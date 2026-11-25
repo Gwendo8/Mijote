@@ -1,5 +1,5 @@
 // Les surfaces de l'appli (DESIGN.md § 5 et § 6).
-// Par défaut : une carte blanche aux coins de 26 px, sans ombre ni bordure.
+// Par défaut : une carte blanche aux coins de 16 px, sans ombre ni bordure.
 // Avec `papier` (beurre, menthe, peche, ciel) : un vrai ticket de créneau, bords haut et bas dentelés,
 // imprimé sur le papier de son créneau. Le texte reste en encre.
 const PAPIERS = ['beurre', 'menthe', 'peche', 'ciel'];

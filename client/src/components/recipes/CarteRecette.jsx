@@ -9,7 +9,9 @@ import { displayNameFor } from '../../utils/names.js';
 // protéines, durée et parts), qui est un lien vers la fiche (DESIGN.md § 6).
 // `userId` sert à écrire « de Léa » sous les recettes des autres.
 // `talon` : { libelle: 'Mer. midi', papier: 'menthe' }, posé en haut à gauche si la recette est au planning.
-export default function CarteRecette({ recipe, userId, talon }) {
+// `onOpen(id)` (PC) : un clic ouvre l'aperçu à droite au lieu de la fiche ; Ctrl ou Cmd + clic ouvre toujours la fiche.
+// `choisie` : la carte de l'aperçu ouvert, entourée de rouge.
+export default function CarteRecette({ recipe, userId, talon, onOpen, choisie = false }) {
   const auteur = recipe.isMine ? null : displayNameFor(recipe.owner, userId);
   const nutrition = recipe.nutrition;
   const kcal = nutrition?.caloriesPerServing ?? null;
@@ -21,7 +23,13 @@ export default function CarteRecette({ recipe, userId, talon }) {
     <li>
       <Link
         to={`${basePath(recipe.kind)}/${recipe.id}`}
-        className="relative flex h-full flex-col items-center gap-2.5 rounded-carte bg-surface px-3 py-3.5 text-center transition-transform duration-150 hover:-translate-y-0.5"
+        onClick={(event) => {
+          if (!onOpen || event.metaKey || event.ctrlKey || event.shiftKey) return;
+          event.preventDefault();
+          onOpen(recipe.id);
+        }}
+        aria-current={choisie ? 'true' : undefined}
+        className={`relative flex h-full flex-col items-center gap-2.5 rounded-carte border-2 bg-surface px-3 py-3.5 text-center transition-transform duration-150 hover:-translate-y-0.5 ${choisie ? 'border-tomate' : 'border-transparent'}`}
       >
         {talon && (
           <span
