@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijote — les écrans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Planche des écrans réels de l'appli (captures du 2026-12-02, compte démo, données inventées).
+   Les images sont dans tel/ (390 px) et pc/ (1440 px). Pour les refaire : captures.js (à lancer avec Playwright, compte démo). */
+:root {
+  --fond: #F4F6FA; --surface: #FFFFFF; --encre: #1C2230; --doux: #5B6478; --trait: #E3E7EF;
+  --tomate: #D63A2F; --tomate-clair: #FDE8E5;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Rubik", system-ui, sans-serif; background: var(--fond); color: var(--encre); line-height: 1.45; }
+header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--trait); padding: 14px 16px; }
+.barre { max-width: 1500px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+h1 { font-size: 22px; font-weight: 800; }
+h1 small { font-weight: 400; color: var(--doux); font-size: 14px; margin-left: 8px; }
+.choix { display: flex; gap: 6px; background: var(--fond); padding: 4px; border-radius: 12px; }
+.choix button { font: inherit; font-weight: 600; border: 0; background: none; padding: 6px 14px; border-radius: 9px; cursor: pointer; color: var(--doux); }
+.choix button[aria-pressed="true"] { background: var(--surface); color: var(--tomate); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+nav.sommaire { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.sommaire a { color: var(--encre); text-decoration: none; font-size: 14px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--fond); }
+nav.sommaire a:hover { background: var(--tomate-clair); color: var(--tomate); }
+main { max-width: 1500px; margin: 0 auto; padding: 24px 16px 64px; }
+section.domaine { margin-bottom: 48px; scroll-margin-top: 120px; }
+section.domaine > h2 { font-size: 26px; font-weight: 800; margin-bottom: 16px; }
+article.ecran { background: var(--surface); border-radius: 20px; padding: 18px; margin-bottom: 20px; }
+article.ecran h3 { font-size: 17px; font-weight: 700; }
+article.ecran code { font-size: 13px; color: var(--doux); }
+.images { display: flex; gap: 20px; align-items: flex-start; margin-top: 14px; overflow-x: auto; }
+figure { flex: none; }
+figure.pc { flex: 1 1 0; min-width: 0; }
+figure.tel { width: 260px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--trait); border-radius: 12px; cursor: zoom-in; background: var(--fond); }
+figcaption { font-size: 12px; color: var(--doux); margin-top: 6px; }
+body[data-vue="tel"] figure.pc, body[data-vue="pc"] figure.tel { display: none; }
+body[data-vue="tel"] .images { gap: 0; }
+body[data-vue="tel"] article.ecran { display: inline-block; vertical-align: top; width: 300px; margin-right: 16px; }
+body[data-vue="pc"] figure.pc { max-width: 1100px; }
+footer { color: var(--doux); font-size: 13px; text-align: center; padding: 0 16px 32px; }
+dialog { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 96vh; }
+dialog::backdrop { background: rgb(20 24 34 / .8); }
+dialog img { display: block; max-width: 96vw; max-height: none; border-radius: 10px; cursor: zoom-out; }
+@media (max-width: 700px) {
+  .images { flex-direction: column; }
+  figure.tel { width: 100%; max-width: 320px; }
+  figure.pc { width: 100%; flex: none; }
+  body[data-vue="tel"] article.ecran { display: block; width: auto; margin-right: 0; }
+}
+</style>
+</head>
+<body data-vue="tout">
+<header>
+  <div class="barre">
+    <h1>Mijote — les écrans <small>captures de l'appli réelle, 2 décembre 2026</small></h1>
+    <div class="choix" role="group" aria-label="Affichage">
+      <button type="button" data-vue="tout" aria-pressed="true">Les deux</button>
+      <button type="button" data-vue="tel" aria-pressed="false">Téléphone</button>
+      <button type="button" data-vue="pc" aria-pressed="false">PC</button>
+    </div>
+    <nav class="sommaire" id="sommaire"></nav>
+  </div>
+</header>
+<main id="contenu"></main>
+<footer>Compte démo « Camille Martin », données inventées. Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central.</footer>
+<dialog id="zoom"></dialog>
+<script>
+const domaines = [
+  ['comptes', 'Comptes', [
+    ['01-connexion', 'Connexion', '/connexion'],
+    ['02-inscription', 'Inscription', '/inscription'],
+    ['03-mot-de-passe-oublie', 'Mot de passe oublié', '/mot-de-passe-oublie'],
+  ]],
+  ['recettes', 'Recettes', [
+    ['10-recettes', 'Liste des recettes', '/recettes'],
+    ['11-recette', 'Fiche recette (avec photo)', '/recettes/:id'],
+    ['12-recette-sans-photo', 'Fiche recette (sans photo)', '/recettes/:id'],
+    ['13-recette-nouvelle', 'Nouvelle recette', '/recettes/nouveau'],
+    ['14-recette-modifier', 'Modifier une recette', '/recettes/:id/modifier'],
+    ['15-recette-importer', 'Importer une recette par lien', '/recettes/importer'],
+  ]],
+  ['idees', 'Idées de plats', [
+    ['20-idees', 'Liste des idées', '/idees'],
+    ['21-idee', 'Fiche idée', '/idees/:id'],
+    ['22-idee-nouvelle', 'Nouvelle idée', '/idees/nouveau'],
+  ]],
+  ['planning', 'Planning', [
+    ['30-planning', 'Semaine', '/planning'],
+    ['31-planning-reglages', 'Réglages des créneaux', '/planning/reglages'],
+    ['32-plannings-partages', 'Plannings partagés avec moi', '/planning/partages'],
+  ]],
+  ['aliments', 'Aliments', [
+    ['40-aliments', 'Recherche d’aliments', '/aliments'],
+    ['41-aliment-ciqual', 'Fiche aliment Ciqual', '/aliments/:id'],
+    ['42-aliment-perso', 'Fiche aliment perso', '/aliments/:id'],
+    ['43-aliment-nouveau', 'Nouvel aliment perso', '/aliments/nouveau'],
+  ]],
+  ['profil', 'Profil et divers', [
+    ['50-profil', 'Mon compte', '/profil'],
+    ['90-introuvable', 'Page introuvable', '/…'],
+  ]],
+];
+
+const contenu = document.getElementById('contenu');
+const sommaire = document.getElementById('sommaire');
+for (const [id, titre, ecrans] of domaines) {
+  sommaire.insertAdjacentHTML('beforeend', `<a href="#${id}">${titre}</a>`);
+  const section = document.createElement('section');
+  section.className = 'domaine';
+  section.id = id;
+  section.innerHTML = `<h2>${titre}</h2>` + ecrans.map(([f, t, chemin]) => `
+    <article class="ecran">
+      <h3>${t}</h3><code>${chemin}</code>
+      <div class="images">
+        <figure class="tel"><img src="tel/${f}.png" alt="${t}, téléphone" loading="lazy"><figcaption>Téléphone · 390 px</figcaption></figure>
+        <figure class="pc"><img src="pc/${f}.png" alt="${t}, PC" loading="lazy"><figcaption>PC · 1440 px</figcaption></figure>
+      </div>
+    </article>`).join('');
+  contenu.append(section);
+}
+
+// Choix de l'affichage, gardé sur l'appareil
+const boutons = document.querySelectorAll('.choix button');
+function choisir(vue) {
+  document.body.dataset.vue = vue;
+  boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vue === vue)));
+  try { localStorage.setItem('mijote-ecrans-vue', vue); } catch {}
+}
+boutons.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.vue)));
+try { const v = localStorage.getItem('mijote-ecrans-vue'); if (v) choisir(v); } catch {}
+
+// Clic sur une image : agrandie en taille réelle
+const zoom = document.getElementById('zoom');
+contenu.addEventListener('click', (e) => {
+  if (e.target.tagName !== 'IMG') return;
+  const grande = new Image();
+  grande.src = e.target.src;
+  grande.alt = e.target.alt;
+  zoom.replaceChildren(grande);
+  zoom.showModal();
+});
+zoom.addEventListener('click', () => zoom.close());
+</script>
+</body>
+</html>
