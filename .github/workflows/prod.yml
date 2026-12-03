@@ -1,0 +1,58 @@
+# Déploiement sur la VM prod (https://mijote.gwendo.fr), lancé à la main : onglet Actions de GitHub,
+# « Prod — déployer », bouton « Run workflow ». Déploie le dernier commit de main, seulement s'il a déjà
+# réussi ses tests et son passage en dev (workflow « Dev — tester et déployer »).
+# Fait par le « runner » installé dans la VM prod (étiquette « prod »). Dépôt privé seulement.
+name: Prod — déployer
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: mijote-deploiement-prod
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deployer:
+    name: Déployer sur la VM prod
+    runs-on: [self-hosted, prod]
+    steps:
+      - name: Vérifier que ce commit est passé en dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPONSE=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/dev.yml/runs?head_sha=${{ github.sha }}&status=success&per_page=1")
+          if ! echo "$REPONSE" | grep -q '"total_count": *[1-9]'; then
+            echo "Le commit ${{ github.sha }} n'a pas encore réussi ses tests et son passage en dev : déploiement en prod refusé."
+            exit 1
+          fi
+          echo "Commit ${{ github.sha }} testé et passé en dev : on déploie."
+
+      - name: Récupérer le code
+        run: |
+          cd /opt/mijote
+          git fetch --quiet origin
+          git reset --hard ${{ github.sha }}
+
+      - name: Construire et relancer Mijote
+        run: cd /opt/mijote && APP_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build --remove-orphans
+
+      - name: Vérifier que Mijote répond
+        run: |
+          cd /opt/mijote
+          HOTE=$(sed -n 's/^MIJOTE_HOST=//p' .env 2>/dev/null || true)  # pas de .env en prod : adresse par défaut
+          HOTE=${HOTE:-mijote.gwendo.fr}
+          # Au démarrage, l'API applique les migrations : on attend sa vraie réponse, pas la page du site
+          for i in $(seq 1 40); do
+            curl -s -H "Host: $HOTE" http://127.0.0.1/api/health | grep -q '"status":"ok"' && echo "Mijote répond sur $HOTE" && exit 0
+            sleep 3
+          done
+          docker compose logs --tail 40 api
+          exit 1
+
+      - name: Ménage des anciennes images
+        run: docker image prune -f

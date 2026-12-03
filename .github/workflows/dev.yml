@@ -1,0 +1,95 @@
+# Tests, puis déploiement automatique sur la VM dev (https://dev-mijote.gwendo.fr) à chaque push sur main.
+# Les tests tournent sur les machines de GitHub ; le déploiement est fait par le « runner » installé dans
+# la VM dev (étiquette « dev »), qui vient chercher le travail : rien n'est ouvert sur la box.
+# À n'utiliser que tant que le dépôt est privé (le runner pilote Docker, donc toute la VM).
+name: Dev — tester et déployer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un seul déploiement dev à la fois : un second push attend la fin du premier
+concurrency:
+  group: mijote-deploiement-dev
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Lint et tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mijote_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Serveur — dépendances et réglages de test
+        working-directory: server
+        run: |
+          npm ci
+          sed 's#^DATABASE_URL=.*#DATABASE_URL=postgres://postgres:postgres@localhost:5432/mijote_test#' .env.test.example > .env.test
+
+      - name: Serveur — lint
+        working-directory: server
+        run: npm run lint
+
+      - name: Serveur — tests
+        working-directory: server
+        run: npm test
+
+      - name: Site — dépendances, lint, tests et construction
+        working-directory: client
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+  deployer:
+    name: Déployer sur la VM dev
+    needs: tests
+    runs-on: [self-hosted, dev]
+    steps:
+      - name: Récupérer le code testé
+        run: |
+          cd /opt/mijote
+          git fetch --quiet origin
+          git reset --hard ${{ github.sha }}
+
+      - name: Construire et relancer Mijote
+        run: cd /opt/mijote && APP_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build --remove-orphans
+
+      - name: Vérifier que Mijote répond
+        run: |
+          cd /opt/mijote
+          HOTE=$(sed -n 's/^MIJOTE_HOST=//p' .env 2>/dev/null || true)  # pas de .env en prod : adresse par défaut
+          HOTE=${HOTE:-mijote.gwendo.fr}
+          # Au démarrage, l'API applique les migrations : on attend sa vraie réponse, pas la page du site
+          for i in $(seq 1 40); do
+            curl -s -H "Host: $HOTE" http://127.0.0.1/api/health | grep -q '"status":"ok"' && echo "Mijote répond sur $HOTE" && exit 0
+            sleep 3
+          done
+          docker compose logs --tail 40 api
+          exit 1
+
+      - name: Ménage des anciennes images
+        run: docker image prune -f
