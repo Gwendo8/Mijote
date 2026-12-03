@@ -1,0 +1,49 @@
+# Mijote dans Docker (VM du serveur maison) : le serveur (API) et le site.
+# Traefik (installé à part, réseau « web ») les publie : /api vers le serveur, le reste vers le site.
+# La base est dans le serveur PostgreSQL commun à tous les projets de la VM (installé à part,
+# réseau « bases », nom d'hôte « postgres ») : une base « mijote » et un compte « mijote » à elle.
+#
+# Sur le serveur, hors du dépôt :
+#   - réglages et secrets dans MIJOTE_ENV (par défaut /srv/mijote/.env, lisible par root et le groupe github),
+#     modèle : server/.env.example, avec NODE_ENV=production, TRUST_PROXY=2 et
+#     DATABASE_URL=postgres://mijote:MOT_DE_PASSE@postgres:5432/mijote ;
+#   - photos des recettes dans MIJOTE_UPLOADS (par défaut /srv/mijote/uploads, au compte 1000 = « node » de l'image) ;
+#   - en dev seulement, /opt/mijote/.env avec MIJOTE_HOST=dev-mijote.gwendo.fr.
+# Mettre à jour : git pull, puis APP_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
+
+services:
+  api:
+    build: ./server
+    restart: unless-stopped
+    env_file: ${MIJOTE_ENV:-/srv/mijote/.env}
+    volumes:
+      - ${MIJOTE_UPLOADS:-/srv/mijote/uploads}:/app/uploads
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mijote-api.rule=Host(`${MIJOTE_HOST:-mijote.gwendo.fr}`) && PathPrefix(`/api`)
+      - traefik.http.routers.mijote-api.entrypoints=web
+      - traefik.http.services.mijote-api.loadbalancer.server.port=3000
+    networks:
+      - bases
+      - web
+
+  site:
+    build:
+      context: ./client
+      args:
+        APP_COMMIT: ${APP_COMMIT:-dev}
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mijote-site.rule=Host(`${MIJOTE_HOST:-mijote.gwendo.fr}`)
+      - traefik.http.routers.mijote-site.entrypoints=web
+      - traefik.http.services.mijote-site.loadbalancer.server.port=80
+    networks:
+      - web
+
+networks:
+  # Réseau du serveur PostgreSQL commun : seul le serveur (api) y est branché, jamais le site ni Traefik
+  bases:
+    external: true
+  web:
+    external: true

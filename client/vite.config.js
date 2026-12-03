@@ -6,14 +6,16 @@ import { execSync } from 'node:child_process';
 // Version affichée dans « Mon compte » : le commit construit et l'heure de construction,
 // pour vérifier sur un téléphone que la dernière mise à jour est bien arrivée.
 function buildVersion() {
-  let commit = 'dev';
-  try {
-    commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString()
-      .trim();
-  } catch {
-    // Pas de git (archive) : version « dev »
-  }
+  // APP_COMMIT : fourni par la construction Docker (pas de dossier .git dans l'image, voir client/Dockerfile)
+  let commit = process.env.APP_COMMIT || 'dev';
+  if (!process.env.APP_COMMIT)
+    try {
+      commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim();
+    } catch {
+      // Pas de git (archive) : version « dev »
+    }
   const date = new Intl.DateTimeFormat('fr-FR', {
     dateStyle: 'short',
     timeStyle: 'short',

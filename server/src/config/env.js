@@ -8,6 +8,19 @@ const schema = z
     DATABASE_URL: z.url(),
     CORS_ORIGIN: z.string().default('http://localhost:5173'),
 
+    // Nombre d'intermédiaires (proxys) devant le serveur, pour retrouver l'adresse réelle du visiteur :
+    // vide = 1 en production (un seul proxy, ex. Caddy), aucun sinon. Trop haut, un visiteur pourrait se faire
+    // passer pour un autre ; trop bas, tous les visiteurs partagent les mêmes compteurs anti-abus.
+    // (une valeur vide, comme dans .env.example, compte comme absente)
+    TRUST_PROXY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^\d+$/, 'TRUST_PROXY doit être un nombre (intermédiaires devant le serveur)')
+        .transform(Number)
+        .optional(),
+    ),
+
     // Adresse du front, utilisée pour construire les liens envoyés par e-mail
     APP_URL: z.url().default('http://localhost:5173'),
 

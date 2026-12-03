@@ -1,0 +1,6 @@
+# Fichiers laissés hors de l'image Docker : dépendances (réinstallées), anciens résultats et réglages locaux
+node_modules
+dist
+coverage
+.env
+.DS_Store

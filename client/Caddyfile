@@ -1,0 +1,8 @@
+# Livre le site construit. Une adresse inconnue renvoie index.html : c'est l'appli qui affiche la bonne page.
+# Les appels à /api ne passent pas par ici : Traefik les envoie directement au serveur (voir compose.yaml).
+:80 {
+	encode zstd gzip
+	root * /srv
+	try_files {path} /index.html
+	file_server
+}

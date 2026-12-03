@@ -1,0 +1,8 @@
+# Fichiers laissés hors de l'image Docker : dépendances (réinstallées), secrets, photos et tests
+node_modules
+.env
+.env.test
+uploads
+coverage
+tests
+.DS_Store
