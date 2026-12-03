@@ -15,7 +15,15 @@ const SOURCES = { ciqual: 'Ciqual', off: 'Open Food Facts', user: 'mon aliment' 
 // Chaque ligne : texte libre (« 4 œufs »), grammes, et soit « relié à un aliment » (calories calculées),
 // soit « pas relié » avec le bouton « Relier ». « Négligeable » (sel, poivre) compte pour 0 kcal sans bloquer le calcul.
 // `rows` : lignes du formulaire (voir emptyRow) ; `errors` : messages par champ, clés « 0.label », « 2.grams ».
-export default function LignesIngredients({ rows, onChange, errors = {}, error, idee = false }) {
+// `pied` : ce qui s'affiche en bas du cadre, sous « Ajouter » (le total par part, calculé depuis ces lignes).
+export default function LignesIngredients({
+  rows,
+  onChange,
+  errors = {},
+  error,
+  idee = false,
+  pied,
+}) {
   const [adding, setAdding] = useState(false);
   const [linking, setLinking] = useState(null); // clé de la ligne à relier
 
@@ -59,6 +67,12 @@ export default function LignesIngredients({ rows, onChange, errors = {}, error, 
         <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
         {idee ? 'Ajouter un aliment' : 'Ajouter un ingrédient'}
       </Bouton>
+      {pied && (
+        <>
+          <TicketTirets />
+          {pied}
+        </>
+      )}
 
       {adding && (
         <Fenetre

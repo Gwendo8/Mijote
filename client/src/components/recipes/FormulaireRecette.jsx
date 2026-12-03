@@ -181,7 +181,7 @@ export default function FormulaireRecette({
 
   return (
     <form id={FORM_ID} onSubmit={submit} noValidate>
-      {/* Les infos (photo, titre, description…) dans une colonne à gauche, puis les ingrédients et les étapes :
+      {/* Les infos (photo, titre, description, parts, temps, lien) dans une colonne à gauche, puis les ingrédients et les étapes :
           côte à côte quand la place le permet, empilés sinon ; tout en une colonne sur téléphone, dans le même ordre.
           Ingrédients et étapes ont la même hauteur, même vides (choix de l'utilisatrice, 2026-11-25).
           La place se mesure sur la zone de contenu, pas sur l'écran : le menu de gauche en prend une partie. */}
@@ -232,84 +232,93 @@ export default function FormulaireRecette({
                 />
               )}
             </div>
-            <div className="mt-4 space-y-4">
-              <ChoixEtiquettes value={tagIds} onChange={setTagIds} />
-              <ChoixVisibilite
-                value={visibility}
-                onChange={setVisibility}
-                userId={user?.id}
-                error={shown.sharedWith}
-              />
-              <Ticket aere>
-                <TotalParPart
-                  kcal={manualOpen ? parseDecimal(fields.caloriesManual) : null}
-                  partialKcal={kcalAffiche}
-                  proteins={manualOpen ? parseDecimal(fields.proteinsManual) : protAffiche}
-                >
-                  {partiel && (
-                    <p className="mt-2 font-text text-ui text-encre-2">
-                      {calcul.known
-                        ? `Calcul partiel : ${calcul.missing} ${calcul.missing > 1 ? 'ingrédients ne sont pas reliés' : 'ingrédient n’est pas relié'}. Relie-${calcul.missing > 1 ? 'les' : 'le'}, ou corrige les calories à la main.`
-                        : 'Relie les ingrédients à des aliments pour calculer les calories, ou saisis-les à la main.'}
-                    </p>
-                  )}
-                  {manualOpen ? (
-                    <div className="mt-3 space-y-3">
-                      <Champ
-                        label="Calories par part"
-                        name="caloriesManual"
-                        inputMode="decimal"
-                        autoComplete="off"
-                        value={fields.caloriesManual}
-                        onChange={change('caloriesManual')}
-                        error={shown.caloriesPerServingManual}
-                      />
-                      <Champ
-                        label="Protéines par part (g)"
-                        name="proteinsManual"
-                        inputMode="decimal"
-                        autoComplete="off"
-                        value={fields.proteinsManual}
-                        onChange={change('proteinsManual')}
-                        error={shown.proteinsPerServingManual}
-                      />
-                      <Bouton
-                        type="contour"
-                        onClick={() => {
-                          setManualOpen(false);
-                          setFields({ ...fields, caloriesManual: '', proteinsManual: '' });
-                        }}
-                      >
-                        Revenir au calcul
-                      </Bouton>
-                    </div>
-                  ) : (
-                    <div className="mt-3">
-                      <Bouton type="contour" onClick={() => setManualOpen(true)}>
-                        <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
-                        Corriger à la main
-                      </Bouton>
-                    </div>
-                  )}
-                </TotalParPart>
-              </Ticket>
-            </div>
           </div>
 
-          {/* Les ingrédients puis les étapes, à droite des infos ; même hauteur quand ils sont côte à côte */}
-          <div
-            className={`grid grid-cols-[minmax(0,1fr)] gap-5 @min-[720px]:gap-7 ${
-              idee ? '' : '@min-[1080px]:grid-cols-2'
-            }`}
-          >
-            <LignesIngredients
-              rows={rows}
-              onChange={setRows}
-              errors={ingredientErrors}
-              error={shown.ingredients}
-              idee={idee}
-            />
-            {!idee && <ChampsEtapes steps={steps} onChange={setSteps} error={shown.instructions} />}
+          {/* À droite : les ingrédients (avec le total par part, calculé depuis eux) et les étapes, même hauteur
+              quand ils sont côte à côte ; dessous, une bande avec les réglages (étiquettes, « Qui peut la voir ? »).
+              Variante A de design/variantes/14-formulaire-equilibre.html, choisie par l'utilisatrice le 2026-12-03 :
+              la colonne de gauche ne garde que ce qui décrit la recette, pour finir à la hauteur des cadres. */}
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @min-[720px]:gap-7">
+            <div
+              className={`grid grid-cols-[minmax(0,1fr)] gap-5 @min-[720px]:gap-7 ${
+                idee ? '' : '@min-[1080px]:grid-cols-2'
+              }`}
+            >
+              <LignesIngredients
+                rows={rows}
+                onChange={setRows}
+                errors={ingredientErrors}
+                error={shown.ingredients}
+                idee={idee}
+                pied={
+                  <TotalParPart
+                    kcal={manualOpen ? parseDecimal(fields.caloriesManual) : null}
+                    partialKcal={kcalAffiche}
+                    proteins={manualOpen ? parseDecimal(fields.proteinsManual) : protAffiche}
+                  >
+                    {partiel && (
+                      <p className="mt-2 font-text text-ui text-encre-2">
+                        {calcul.known
+                          ? `Calcul partiel : ${calcul.missing} ${calcul.missing > 1 ? 'ingrédients ne sont pas reliés' : 'ingrédient n’est pas relié'}. Relie-${calcul.missing > 1 ? 'les' : 'le'}, ou corrige les calories à la main.`
+                          : 'Relie les ingrédients à des aliments pour calculer les calories, ou saisis-les à la main.'}
+                      </p>
+                    )}
+                    {manualOpen ? (
+                      <div className="mt-3 space-y-3">
+                        <Champ
+                          label="Calories par part"
+                          name="caloriesManual"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={fields.caloriesManual}
+                          onChange={change('caloriesManual')}
+                          error={shown.caloriesPerServingManual}
+                        />
+                        <Champ
+                          label="Protéines par part (g)"
+                          name="proteinsManual"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={fields.proteinsManual}
+                          onChange={change('proteinsManual')}
+                          error={shown.proteinsPerServingManual}
+                        />
+                        <Bouton
+                          type="contour"
+                          onClick={() => {
+                            setManualOpen(false);
+                            setFields({ ...fields, caloriesManual: '', proteinsManual: '' });
+                          }}
+                        >
+                          Revenir au calcul
+                        </Bouton>
+                      </div>
+                    ) : (
+                      <div className="mt-3">
+                        <Bouton type="contour" onClick={() => setManualOpen(true)}>
+                          <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
+                          Corriger à la main
+                        </Bouton>
+                      </div>
+                    )}
+                  </TotalParPart>
+                }
+              />
+              {!idee && (
+                <ChampsEtapes steps={steps} onChange={setSteps} error={shown.instructions} />
+              )}
+            </div>
+            <Ticket aere>
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @min-[1080px]:grid-cols-2 @min-[1080px]:gap-7">
+                <ChoixVisibilite
+                  value={visibility}
+                  onChange={setVisibility}
+                  userId={user?.id}
+                  error={shown.sharedWith}
+                />
+                <ChoixEtiquettes value={tagIds} onChange={setTagIds} />
+              </div>
+            </Ticket>
           </div>
         </div>
       </div>

@@ -21,6 +21,9 @@ import ReglagesPlanningPage from './pages/planning/ReglagesPlanningPage.jsx';
 import PlaceholderPage from './pages/placeholder/PlaceholderPage.jsx';
 import ProfilePage from './pages/profile/ProfilePage.jsx';
 
+// Écrans qui prennent toute la largeur à côté du menu sur PC (voir Layout.jsx).
+const PLEINE_LARGEUR = { pleineLargeur: true };
+
 // Toutes les pages de l'application. Ajouter une route = ajouter une entrée dans children.
 // SessionProvider est à la racine : toute l'appli sait qui est connecté.
 export const routes = [
@@ -56,13 +59,25 @@ export const routes = [
               { path: '/', element: <Navigate to="/recettes" replace /> },
               { path: '/recettes', element: <RecettesPage /> },
               { path: '/recettes/importer', element: <RecettesPage mode="importer" /> },
-              { path: '/recettes/nouveau', element: <RecetteFormPage /> },
+              { path: '/recettes/nouveau', element: <RecetteFormPage />, handle: PLEINE_LARGEUR },
               { path: '/recettes/:id', element: <RecettePage /> },
-              { path: '/recettes/:id/modifier', element: <RecetteFormPage /> },
+              {
+                path: '/recettes/:id/modifier',
+                element: <RecetteFormPage />,
+                handle: PLEINE_LARGEUR,
+              },
               { path: '/idees', element: <RecettesPage kind="idea" /> },
-              { path: '/idees/nouveau', element: <RecetteFormPage kind="idea" /> },
+              {
+                path: '/idees/nouveau',
+                element: <RecetteFormPage kind="idea" />,
+                handle: PLEINE_LARGEUR,
+              },
               { path: '/idees/:id', element: <RecettePage kind="idea" /> },
-              { path: '/idees/:id/modifier', element: <RecetteFormPage kind="idea" /> },
+              {
+                path: '/idees/:id/modifier',
+                element: <RecetteFormPage kind="idea" />,
+                handle: PLEINE_LARGEUR,
+              },
               { path: '/planning', element: <PlanningPage /> },
               { path: '/planning/reglages', element: <ReglagesPlanningPage /> },
               { path: '/planning/partages', element: <PlanningsPartagesPage /> },
