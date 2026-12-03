@@ -16,10 +16,10 @@ export default function SideMenu({ isAdmin }) {
       aria-label="Menu latéral"
       className="fixed inset-y-0 left-0 hidden w-62 flex-col border-r border-trait bg-surface px-4 py-6 lg:flex"
     >
-      <p className="mb-5 flex items-center gap-2.5 px-2.5 pb-3 text-[24px] font-extrabold tracking-tight">
+      <div className="mb-5 flex items-center gap-2.5 px-2.5 pb-3 text-[24px] font-extrabold tracking-tight">
         <Anneau centre="vide" kcal={300} proteins={30} carbs={50} fats={12} taille={30} />
         Mijote
-      </p>
+      </div>
       <ul className="flex flex-col gap-0.5">
         {MAIN_NAV.map(({ to, label, labelPc, icon: Icon }) => (
           <li key={to}>

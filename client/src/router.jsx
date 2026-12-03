@@ -18,7 +18,9 @@ import NotFoundPage from './pages/not-found/NotFoundPage.jsx';
 import PlanningPage from './pages/planning/PlanningPage.jsx';
 import PlanningsPartagesPage from './pages/planning/PlanningsPartagesPage.jsx';
 import ReglagesPlanningPage from './pages/planning/ReglagesPlanningPage.jsx';
-import PlaceholderPage from './pages/placeholder/PlaceholderPage.jsx';
+import AdminPage from './pages/admin/AdminPage.jsx';
+import CorrectionsPage from './pages/admin/CorrectionsPage.jsx';
+import EtiquettesAdminPage from './pages/admin/EtiquettesAdminPage.jsx';
 import ProfilePage from './pages/profile/ProfilePage.jsx';
 
 // Écrans qui prennent toute la largeur à côté du menu sur PC (voir Layout.jsx).
@@ -98,7 +100,11 @@ export const routes = [
         children: [
           {
             element: <Layout />,
-            children: [{ path: '/admin', element: <PlaceholderPage titre="Administration" /> }],
+            children: [
+              { path: '/admin', element: <AdminPage /> },
+              { path: '/admin/etiquettes', element: <EtiquettesAdminPage /> },
+              { path: '/admin/corrections', element: <CorrectionsPage /> },
+            ],
           },
         ],
       },
