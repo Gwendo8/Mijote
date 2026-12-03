@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijote, variante 14 : formulaire équilibré</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fond: #F4F6FA; --surface: #FFFFFF; --encre: #1C2230; --encre-2: #5A6275; --trait: #E3E7EF;
+  --tomate: #D63A2F; --tomate-fonce: #B92F25; --tomate-clair: #FDE8E5; --prot: #2F5FD0; --erreur: #B3261E;
+  --coin: 8px; --carte: 14px; --panneau: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Rubik", system-ui, sans-serif; background: #E6EAF2; color: var(--encre); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.intro { max-width: 1180px; margin: 0 auto; padding: 36px 24px 8px; }
+.intro h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.intro p { max-width: 78ch; margin-top: 10px; font-size: 16px; color: #3E4558; }
+section.zone { max-width: 1500px; margin: 0 auto; padding: 36px 24px; border-top: 2px dashed #c9cfdb; }
+.zone > h2 { font-size: 26px; font-weight: 800; }
+.zone > p.but { color: #3E4558; margin: 6px 0 22px; max-width: 80ch; }
+.rangee { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+figure { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { color: #3E4558; font-size: 14px; max-width: 70ch; }
+figcaption b { color: var(--encre); font-size: 16px; display: block; margin-bottom: 2px; }
+
+.pc { width: 1440px; height: 900px; zoom: .6; border: 14px solid #12151C; border-radius: 20px; overflow: hidden; background: var(--fond); display: flex; flex: none; }
+.menu { width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--trait); padding: 22px 16px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; margin: 0 8px 22px; }
+.logo i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--tomate); border-right-color: #F5B82E; border-bottom-color: var(--prot); }
+.menu a { display: block; padding: 11px 12px; border-radius: var(--coin); font-weight: 600; color: var(--encre-2); font-size: 17px; }
+.menu a.actif { background: var(--tomate-clair); color: var(--tomate-fonce); }
+.contenu { padding: 30px 32px; flex: 1; max-width: 1200px; min-width: 0; }
+.titre { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.titre h3 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; margin-right: auto; }
+.btn { height: 46px; padding: 0 18px; border-radius: var(--coin); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; border: 1.5px solid var(--trait); background: var(--surface); white-space: nowrap; }
+.btn.plein { background: var(--tomate); color: #fff; border-color: var(--tomate); }
+
+.bloc { background: var(--surface); border-radius: var(--panneau); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.bloc.nu { background: none; padding: 0; }
+.bloc h4 { font-size: 17px; font-weight: 800; text-align: center; }
+.bloc h4 small { display: block; font-weight: 500; color: var(--encre-2); font-size: 14px; }
+.tirets { border-top: 1.5px dashed #d6dbe4; }
+.champ label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+.champ div { height: 44px; border: 1.5px solid var(--trait); border-radius: var(--coin); background: var(--surface); }
+.champ.haut div { height: 66px; }
+.champ.liste div { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 15px; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.photo { display: flex; gap: 14px; align-items: center; }
+.photo i { width: 90px; height: 90px; border-radius: 50%; border: 6px dashed #c9cfdb; flex: none; }
+.photo .btn { height: 40px; font-size: 15px; }
+.ligne-ing { display: flex; gap: 8px; align-items: center; }
+.ligne-ing span { height: 40px; border: 1.5px solid var(--trait); border-radius: var(--coin); flex: 1; }
+.ligne-ing span.g { flex: none; width: 70px; }
+.mention { font-size: 13px; color: var(--erreur); display: flex; gap: 14px; align-items: center; }
+.mention em { font-style: normal; color: var(--encre); border: 1.5px solid var(--trait); border-radius: 6px; height: 28px; padding: 0 10px; display: inline-flex; align-items: center; font-weight: 600; }
+.total { display: flex; justify-content: space-between; align-items: flex-end; }
+.total small { color: var(--encre-2); font-weight: 700; font-size: 14px; }
+.total b { font-size: 30px; font-weight: 800; }
+.total-prot { display: flex; justify-content: space-between; font-size: 14px; color: var(--prot); font-weight: 600; }
+.lien { font-size: 14px; font-weight: 700; border: 1.5px solid var(--trait); border-radius: var(--coin); height: 36px; padding: 0 12px; display: inline-flex; align-items: center; align-self: flex-start; }
+.choix { display: flex; flex-direction: column; gap: 10px; }
+.choix div { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; font-weight: 700; }
+.choix div small { display: block; font-weight: 400; color: var(--encre-2); font-size: 13px; }
+.choix i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #9aa1b1; flex: none; margin-top: 2px; }
+.choix i.on { border: 5px solid var(--tomate); }
+.choix.ligne { flex-direction: row; gap: 24px; }
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puces span { border: 1.5px solid var(--trait); border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 600; background: var(--surface); }
+.puces span.on { background: var(--encre); color: #fff; border-color: var(--encre); }
+.sous { font-weight: 800; font-size: 15px; }
+.bande { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
+.vide-zone { outline: 3px dashed var(--tomate); outline-offset: 6px; }
+.note-vide { color: var(--tomate-fonce); font-weight: 700; font-size: 15px; }
+
+.tel { width: 360px; height: 760px; border: 10px solid #12151C; border-radius: 42px; overflow: hidden; background: var(--fond); flex: none; position: relative; display: flex; flex-direction: column; }
+.tel .barre { height: 28px; flex: none; }
+.tel .defile { padding: 4px 14px 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.tel h3 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.tel .bloc { padding: 14px; gap: 10px; }
+.tel .photo i { width: 64px; height: 64px; border-width: 5px; }
+.tel .total b { font-size: 24px; }
+.note { font-size: 13px; color: var(--encre-2); background: #fff; border-radius: 10px; padding: 8px 10px; border: 1px dashed #c9cfdb; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Nouvelle recette et nouvelle idée : une colonne de gauche moins longue</h1>
+  <p>Aujourd'hui, la colonne de gauche empile tout (photo, titre, description, parts, lien, « Qui peut la voir ? », étiquettes, total) et descend bien plus bas que les cadres Ingrédients et Étapes. Trois façons de rééquilibrer. Le contenu des champs ne change pas, seule leur place change.</p>
+</div>
+
+<!-- ============ A ============ -->
+<section class="zone">
+  <h2>A. Ranger ailleurs ce qui n'est pas « la recette »</h2>
+  <p class="but">À gauche : seulement photo, titre, description, parts, temps, lien. Le total par part passe en bas du cadre Ingrédients (les calories viennent des ingrédients). « Qui peut la voir ? » et les étiquettes forment une bande sous les deux cadres.</p>
+  <div class="rangee">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><i></i>Mijote</div><a class="actif">Recettes</a><a>Idées de plats</a><a>Planning</a><a>Aliments</a></div>
+        <div class="contenu">
+          <div class="titre"><h3>Nouvelle recette</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer la recette</span></div>
+          <div style="display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start">
+            <div class="bloc nu">
+              <div class="photo"><i></i><span class="btn">Ajouter une photo</span></div>
+              <div class="champ"><label>Titre</label><div></div></div>
+              <div class="champ haut"><label>Description (facultatif)</label><div></div></div>
+              <div class="trois"><div class="champ"><label>Parts</label><div></div></div><div class="champ"><label>Prépa.</label><div></div></div><div class="champ"><label>Cuisson</label><div></div></div></div>
+              <div class="champ"><label>Lien d'origine (facultatif)</label><div></div></div>
+            </div>
+            <div style="display:grid;gap:28px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+                <div class="bloc"><h4>Ingrédients<small>grammes à droite</small></h4><div class="tirets"></div>
+                  <div class="ligne-ing"><span></span><span class="g"></span></div>
+                  <div class="mention">Pas relié à un aliment <em>Relier</em></div>
+                  <div class="tirets"></div><span class="btn">+ Ajouter un ingrédient</span>
+                  <div class="tirets"></div>
+                  <div class="total"><small>Par part</small><b>0 kcal</b></div><div class="total-prot"><span>dont protéines</span><span>0 g</span></div>
+                  <span class="lien">Corriger à la main</span>
+                </div>
+                <div class="bloc"><h4>Étapes<small>une par champ</small></h4><div class="tirets"></div>
+                  <div class="champ haut"><div></div></div><div class="tirets"></div><span class="btn">+ Ajouter une étape</span></div>
+              </div>
+              <div class="bloc">
+                <div class="bande">
+                  <div><p class="sous" style="margin-bottom:10px">Qui peut la voir ?</p>
+                    <div class="choix"><div><i class="on"></i><span>Moi seulement<small>privée</small></span></div><div><i></i><span>Des personnes choisies<small>choisis qui, par son nom</small></span></div><div><i></i><span>Tout le monde<small>tous les comptes de Mijote</small></span></div></div></div>
+                  <div><p class="sous" style="margin-bottom:10px">Étiquettes</p><div class="puces"><span>Rapide</span><span class="on">Végé</span><span>Batch cooking</span><span>Dessert</span><span>Petit-déj</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>A, nouvelle recette (PC)</b>Les deux côtés finissent à peu près à la même hauteur. Ordre de lecture : la recette à gauche, son contenu à droite, ses réglages en bas.</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="barre"></div><div class="defile">
+        <h3>Nouvelle recette</h3>
+        <div class="photo"><i></i><span class="btn">Ajouter une photo</span></div>
+        <div class="champ"><label>Titre</label><div></div></div>
+        <div class="trois"><div class="champ"><label>Parts</label><div></div></div><div class="champ"><label>Prépa.</label><div></div></div><div class="champ"><label>Cuisson</label><div></div></div></div>
+        <div class="bloc"><h4>Ingrédients</h4><div class="tirets"></div><span class="btn">+ Ajouter un ingrédient</span><div class="tirets"></div><div class="total"><small>Par part</small><b>0 kcal</b></div></div>
+        <div class="bloc"><h4>Étapes</h4><div class="champ haut"><div></div></div></div>
+        <div class="note">Puis « Qui peut la voir ? » et les étiquettes, tout en bas.</div>
+      </div></div>
+      <figcaption><b>A (téléphone)</b>Infos, ingrédients avec le total, étapes, puis réglages.</figcaption>
+    </figure>
+  </div>
+  <div class="rangee" style="margin-top:28px">
+    <figure>
+      <div class="pc" style="height:760px">
+        <div class="menu"><div class="logo"><i></i>Mijote</div><a>Recettes</a><a class="actif">Idées de plats</a><a>Planning</a><a>Aliments</a></div>
+        <div class="contenu">
+          <div class="titre"><h3>Nouvelle idée</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer l'idée</span></div>
+          <div style="display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start">
+            <div class="bloc nu">
+              <div class="photo"><i></i><span class="btn">Ajouter une photo</span></div>
+              <div class="champ"><label>Nom de l'assiette</label><div></div></div>
+              <div class="champ haut"><label>Description (facultatif)</label><div></div></div>
+              <div class="champ"><label>Parts</label><div></div></div>
+            </div>
+            <div style="display:grid;gap:28px">
+              <div class="bloc"><h4>Dans l'assiette<small>0 aliment</small></h4><div class="tirets"></div><span class="btn">+ Ajouter un aliment</span><div class="tirets"></div><div class="total"><small>Par part</small><b>0 kcal</b></div><div class="total-prot"><span>dont protéines</span><span>0 g</span></div></div>
+              <div class="bloc"><div class="bande">
+                <div><p class="sous" style="margin-bottom:10px">Qui peut la voir ?</p><div class="choix"><div><i class="on"></i><span>Moi seulement<small>privée</small></span></div><div><i></i><span>Des personnes choisies</span></div><div><i></i><span>Tout le monde</span></div></div></div>
+                <div><p class="sous" style="margin-bottom:10px">Étiquettes</p><div class="puces"><span>Rapide</span><span>Végé</span><span>Petit-déj</span></div></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>A, nouvelle idée (PC)</b>Même principe : « Dans l'assiette » porte le total, les réglages sont dessous.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="zone">
+  <h2>B. Rendre la colonne compacte</h2>
+  <p class="but">Tout reste à gauche, mais en plus court : « Qui peut la voir ? » devient une liste déroulante d'une ligne, le total par part passe sous les ingrédients, les étiquettes restent à gauche.</p>
+  <div class="rangee">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><i></i>Mijote</div><a class="actif">Recettes</a><a>Idées de plats</a><a>Planning</a><a>Aliments</a></div>
+        <div class="contenu">
+          <div class="titre"><h3>Nouvelle recette</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer la recette</span></div>
+          <div style="display:grid;grid-template-columns:340px 1fr 1fr;gap:28px;align-items:start">
+            <div class="bloc nu">
+              <div class="photo"><i></i><span class="btn">Ajouter une photo</span></div>
+              <div class="champ"><label>Titre</label><div></div></div>
+              <div class="champ haut"><label>Description (facultatif)</label><div></div></div>
+              <div class="trois"><div class="champ"><label>Parts</label><div></div></div><div class="champ"><label>Prépa.</label><div></div></div><div class="champ"><label>Cuisson</label><div></div></div></div>
+              <div class="champ"><label>Lien d'origine (facultatif)</label><div></div></div>
+              <div class="champ liste"><label>Qui peut la voir ?</label><div>Moi seulement (privée) <span>▾</span></div></div>
+              <div><p class="sous" style="margin-bottom:8px;font-size:14px">Étiquettes</p><div class="puces"><span>Rapide</span><span class="on">Végé</span><span>Batch cooking</span><span>Dessert</span></div></div>
+            </div>
+            <div class="bloc"><h4>Ingrédients<small>grammes à droite</small></h4><div class="tirets"></div>
+              <div class="ligne-ing"><span></span><span class="g"></span></div>
+              <div class="mention">Pas relié à un aliment <em>Relier</em></div>
+              <div class="tirets"></div><span class="btn">+ Ajouter un ingrédient</span><div class="tirets"></div>
+              <div class="total"><small>Par part</small><b>0 kcal</b></div><div class="total-prot"><span>dont protéines</span><span>0 g</span></div>
+              <span class="lien">Corriger à la main</span></div>
+            <div class="bloc"><h4>Étapes<small>une par champ</small></h4><div class="tirets"></div><div class="champ haut"><div></div></div><div class="tirets"></div><span class="btn">+ Ajouter une étape</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>B, nouvelle recette (PC)</b>La colonne raccourcit d'environ un tiers. Limite : une liste déroulante cache les deux autres choix, et « Des personnes choisies » ouvre alors un champ de plus sous la liste.</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="barre"></div><div class="defile">
+        <h3>Nouvelle recette</h3>
+        <div class="photo"><i></i><span class="btn">Ajouter une photo</span></div>
+        <div class="champ"><label>Titre</label><div></div></div>
+        <div class="champ liste"><label>Qui peut la voir ?</label><div>Moi seulement <span>▾</span></div></div>
+        <div class="bloc"><h4>Ingrédients</h4><div class="tirets"></div><span class="btn">+ Ajouter un ingrédient</span><div class="tirets"></div><div class="total"><small>Par part</small><b>0 kcal</b></div></div>
+        <div class="note">Nouvelle idée : même chose, avec « Dans l'assiette ».</div>
+      </div></div>
+      <figcaption><b>B (téléphone)</b>Une colonne, réglages compacts en haut avec les infos.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="zone">
+  <h2>C. Les infos en bande, en haut</h2>
+  <p class="but">Photo, titre et description en une bande sur toute la largeur. Dessous, trois colonnes : ingrédients (avec le total), étapes, réglages.</p>
+  <div class="rangee">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><i></i>Mijote</div><a class="actif">Recettes</a><a>Idées de plats</a><a>Planning</a><a>Aliments</a></div>
+        <div class="contenu">
+          <div class="titre"><h3>Nouvelle recette</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer la recette</span></div>
+          <div class="bloc" style="flex-direction:row;gap:24px;align-items:flex-start;margin-bottom:28px">
+            <i style="width:110px;height:110px;border-radius:50%;border:7px dashed #c9cfdb;flex:none"></i>
+            <div style="flex:1;display:grid;gap:12px">
+              <div class="champ"><label>Titre</label><div></div></div>
+              <div class="champ"><label>Description (facultatif)</label><div></div></div>
+            </div>
+            <div style="width:330px;display:grid;gap:12px">
+              <div class="trois"><div class="champ"><label>Parts</label><div></div></div><div class="champ"><label>Prépa.</label><div></div></div><div class="champ"><label>Cuisson</label><div></div></div></div>
+              <div class="champ"><label>Lien d'origine</label><div></div></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:28px;align-items:start">
+            <div class="bloc"><h4>Ingrédients<small>grammes à droite</small></h4><div class="tirets"></div><div class="ligne-ing"><span></span><span class="g"></span></div><div class="tirets"></div><span class="btn">+ Ajouter un ingrédient</span><div class="tirets"></div><div class="total"><small>Par part</small><b>0 kcal</b></div></div>
+            <div class="bloc"><h4>Étapes<small>une par champ</small></h4><div class="tirets"></div><div class="champ haut"><div></div></div><div class="tirets"></div><span class="btn">+ Ajouter une étape</span></div>
+            <div class="bloc nu"><p class="sous">Qui peut la voir ?</p><div class="choix"><div><i class="on"></i><span>Moi seulement</span></div><div><i></i><span>Des personnes choisies</span></div><div><i></i><span>Tout le monde</span></div></div><p class="sous" style="margin-top:10px">Étiquettes</p><div class="puces"><span>Rapide</span><span class="on">Végé</span><span>Dessert</span></div></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>C, nouvelle recette (PC)</b>Très équilibré. Limite : on revient en partie sur ton choix « infos à gauche » de tout à l'heure.</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="barre"></div><div class="defile">
+        <h3>Nouvelle recette</h3>
+        <div class="bloc"><div class="photo"><i></i><span class="btn">Ajouter une photo</span></div><div class="champ"><label>Titre</label><div></div></div></div>
+        <div class="bloc"><h4>Ingrédients</h4><div class="tirets"></div><span class="btn">+ Ajouter un ingrédient</span><div class="tirets"></div><div class="total"><small>Par part</small><b>0 kcal</b></div></div>
+        <div class="bloc"><h4>Étapes</h4></div>
+        <div class="note">Puis les réglages. Sur téléphone, A et C se ressemblent beaucoup.</div>
+      </div></div>
+      <figcaption><b>C (téléphone)</b>Une colonne : infos, ingrédients, étapes, réglages.</figcaption>
+    </figure>
+  </div>
+</section>
+
+</body>
+</html>
