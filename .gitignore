@@ -23,3 +23,7 @@ server/uploads/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Outils de Claude Code (réglages locaux, captures Playwright)
+.claude/
+.playwright-mcp/
