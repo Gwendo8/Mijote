@@ -1,7 +1,7 @@
 # Déploiement sur la VM prod (https://mijote.gwendo.fr), lancé à la main : onglet Actions de GitHub,
 # « Prod — déployer », bouton « Run workflow ». Déploie le dernier commit de main, seulement s'il a déjà
 # réussi ses tests et son passage en dev (workflow « Dev — tester et déployer »).
-# Fait par le « runner » installé dans la VM prod (étiquette « prod »). Dépôt privé seulement.
+# Fait par le « runner » installé dans la VM prod (étiquette « prod »).
 name: Prod — déployer
 
 on:

@@ -1,7 +1,6 @@
 # Tests, puis déploiement automatique sur la VM dev (https://dev-mijote.gwendo.fr) à chaque push sur main.
 # Les tests tournent sur les machines de GitHub ; le déploiement est fait par le « runner » installé dans
 # la VM dev (étiquette « dev »), qui vient chercher le travail : rien n'est ouvert sur la box.
-# À n'utiliser que tant que le dépôt est privé (le runner pilote Docker, donc toute la VM).
 name: Dev — tester et déployer
 
 on:
