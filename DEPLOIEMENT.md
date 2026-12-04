@@ -2,7 +2,7 @@
 
 Pas-à-pas pour mettre Mijote en ligne sur les VM du serveur maison, sur le modèle de Platine : conteneurs `api` (Node) et `site` (Caddy) derrière Traefik et le tunnel Cloudflare, base dans le PostgreSQL commun de la VM, déploiement par les workflows GitHub (`.github/workflows/dev.yml` et `prod.yml`).
 
-Ce qui est entre `<…>` est à remplacer par tes vraies valeurs (voir `~/Documents/serveur-maison/NOTES-SERVEUR.md` sur le PC perso). Aucun secret ne s'écrit dans ce fichier.
+Ce qui est entre `<…>` est à remplacer par tes vraies valeurs (voir `~/Documents/serveur-maison/NOTES-SERVEUR.md` sur le Mac, et le guide Proxmox, étapes 30 à 40, qui décrit ce qui a été fait pour Platine). Aucun secret ne s'écrit dans ce fichier.
 
 Ordre : d'abord la **VM dev** (étapes 1 à 8), la prod plus tard (étape 9).
 
@@ -13,158 +13,132 @@ Ordre : d'abord la **VM dev** (étapes 1 à 8), la prod plus tard (étape 9).
 
 ## 1. Accéder au serveur
 
-- Depuis le PC perso, avec Tailscale allumé (le PC de travail n'a pas Tailscale).
-- Liste des machines et de leurs adresses `100.x.y.z` : https://login.tailscale.com/admin/machines
-- Se connecter directement à la VM, sans passer par Proxmox :
-
-  ```bash
-  ssh <ton-utilisateur>@<adresse-100.x-de-la-vm-dev>
-  ```
-
-- Interface Proxmox (si besoin) : `https://<ip-locale>.100:8006`, avec `https` et `:8006`. Accepter l'avertissement du navigateur (« Avancé » puis « Continuer »). Elle n'est joignable que depuis le réseau de la maison, ou par Tailscale si Tailscale sait joindre ce réseau (à vérifier si ça ne répond pas).
+- Depuis le Mac ou le PC du boulot, avec Tailscale allumé. Règle Tailscale (2026-12-04) : le Mac et le PC du boulot peuvent joindre Proxmox, le serveur ne peut joindre ni l'un ni l'autre.
+- Raccourcis dans `~/.ssh/config` (Mac : guide Proxmox, étapes 30 et 38 ; PC du boulot : ajoutés le 2026-12-04, clé `pc-travail`) : `ssh dev` ouvre la VM dev en `root`, en rebondissant par Proxmox (`ssh prod` pour la prod, `ssh proxmox` pour Proxmox).
+- Les VM s'administrent en `root` : pas de `sudo` (le compte `gwen` n'y a aucun droit d'administration).
+- Pour retirer l'accès du PC du boulot : effacer la ligne finissant par `pc-travail` dans `/root/.ssh/authorized_keys`, sur Proxmox et dans chaque VM.
 
 ## 2. Adresse dans Cloudflare
 
 1. https://one.dash.cloudflare.com, puis ton compte.
 2. Menu de gauche : **Réseaux** (Networks), puis **Tunnels**.
-3. Clique sur le tunnel de la **VM dev**, puis **Modifier** (Edit).
-4. Onglet **Public Hostname**, parfois appelé **Published application routes**.
-5. Ouvre la ligne `dev-platine` et note son **Service** (type HTTP et URL, par exemple `localhost:80` ou `traefik:80`).
-6. **Add a public hostname** :
-   - Sous-domaine : `dev-mijote`
-   - Domaine : `gwendo.fr`
-   - Service : exactement le même que `dev-platine` (Traefik trie ensuite entre Platine et Mijote)
-7. Enregistre : Cloudflare crée l'entrée DNS tout seul.
+3. Clique sur le tunnel de la VM (`serveur-maison-dev` pour le dev), onglet **Routes**.
+4. La ligne `dev-platine.gwendo.fr` envoie vers le service `http://traefik:80`.
+5. **Add route** (bouton bleu) :
+   - Subdomain : `dev-mijote`
+   - Domain : `gwendo.fr`
+   - Path : vide
+   - Service URL : `http://traefik:80` (protocole obligatoire dans le champ ; Traefik trie ensuite entre Platine et Mijote)
+   - Réglages supplémentaires : par défaut
+6. **Add route** : Cloudflare crée l'entrée DNS tout seul.
+7. Vérifier : https://dev-mijote.gwendo.fr répond « 404 page not found » (Traefik) tant que Mijote n'est pas lancé.
+
+Fait pour le dev le 2026-12-04 (404 de Traefik constaté).
 
 Si aucun bouton ne permet d'ajouter une adresse, le tunnel est sans doute réglé par un fichier sur la VM (à vérifier) : le modifier comme l'entrée de Platine.
 
-## 3. Runner GitHub pour Mijote
+## 3. Code, dossiers et runner : le script
 
-Sur un compte GitHub personnel, un runner ne sert qu'un seul dépôt : celui de Platine ne prend pas les travaux de Mijote. Il en faut un second par VM, dans un dossier à part.
+Sur un compte GitHub personnel, un runner ne sert qu'un seul dépôt : ceux de Platine (`vm-dev`, `vm-prod`) ne prennent pas les travaux de Mijote. Le script de Platine (`/root/installer-runner.sh`) ne doit pas servir pour Mijote : tout y vise Platine (dépôt, clé, dossier `actions-runner`), et son `--replace` écraserait le runner de Platine.
 
-1. Sur GitHub : https://github.com/Gwendo8/Mijote/settings/actions/runners, **New self-hosted runner**, **Linux**, **x64**. Garder la page ouverte (lien de téléchargement et jeton valable 1 heure).
-2. Sur la VM :
+Mijote a son propre script, `/root/installer-runner-mijote.sh` (créé sur la VM dev le 2026-12-04). Le dépôt étant public, la VM récupère le code par `https://`, sans clé de déploiement. Ce que fait le script, en `root` :
 
-   ```bash
-   sudo -iu github                      # compte qui fait tourner les runners
-   mkdir ~/runner-mijote && cd ~/runner-mijote
-   # copier-coller ici les lignes « Download » de la page GitHub (curl … puis tar xzf …)
-   ./config.sh --url https://github.com/Gwendo8/Mijote --token <JETON_DE_LA_PAGE> --name vm-dev-mijote --labels dev
-   # Entrée aux autres questions
-   exit                                 # revenir à ton compte
-   cd /home/github/runner-mijote
-   sudo ./svc.sh install github         # le runner démarre tout seul avec la VM
-   sudo ./svc.sh start
-   ```
+1. Clone le dépôt dans `/opt/mijote` (compte `github`) et, en dev, écrit `MIJOTE_HOST=…` dans `/opt/mijote/.env`.
+2. Crée `/srv/mijote` (750, groupe `github`) et `/srv/mijote/uploads` (compte 1000 = « node » de l'image).
+3. S'arrête si `/srv/mijote/.env` n'existe pas encore (sinon le runner lancerait un déploiement sans réglages).
+4. Sinon, lit le jeton d'inscription sur l'entrée, installe le runner dans `/home/github/actions-runner-mijote` (version 2.338.2 vérifiée par son empreinte, comme Platine), le déclare pour `Gwendo8/Mijote` et le lance en service (`actions.runner.Gwendo8-Mijote.<nom>`).
 
-3. Vérifier : en rechargeant la page GitHub, `vm-dev-mijote` apparaît en vert, « Idle ».
+Pour la prod, copier le script depuis la dev : `ssh dev cat /root/installer-runner-mijote.sh | ssh prod 'cat > /root/installer-runner-mijote.sh'`.
 
-## 4. Base de données
+Premier passage (code et dossiers) :
 
 ```bash
-docker ps                              # repérer le conteneur PostgreSQL (celui de /opt/postgres)
-docker exec -it <nom-du-conteneur-postgres> psql -U <ton-compte-principal>
+bash /root/installer-runner-mijote.sh vm-dev-mijote dev dev-mijote.gwendo.fr     # prod : vm-prod-mijote prod (sans adresse)
 ```
 
-Dans psql (mot de passe à choisir, il resservira à l'étape 6) :
+## 4. Base et réglages, en une fois
 
-```sql
-CREATE ROLE mijote LOGIN PASSWORD '<mot-de-passe-mijote>';
-CREATE DATABASE mijote OWNER mijote;
-\q
-```
-
-Le compte `mijote` doit être propriétaire de la base : la première migration installe l'extension `unaccent`.
-
-## 5. Dossiers et code
-
-GitHub refuse la même clé de déploiement pour deux dépôts : il en faut une pour Mijote.
+Le mot de passe de la base est tiré au hasard et écrit directement dans le `.env` : jamais tapé ni affiché. La clé Brevo et l'adresse d'expéditeur sont reprises de Platine (mêmes noms de réglages). En prod, remplacer les deux adresses par `https://mijote.gwendo.fr`.
 
 ```bash
-sudo -iu github
-ssh-keygen -t ed25519 -f ~/.ssh/mijote_deploy -N ""
-cat ~/.ssh/mijote_deploy.pub           # copier cette ligne
-```
-
-Sur GitHub : https://github.com/Gwendo8/Mijote/settings/keys, **Add deploy key**, coller la ligne, **sans** cocher « Allow write access ».
-
-Toujours sous le compte `github` :
-
-```bash
-cat >> ~/.ssh/config <<'EOF'
-Host github-mijote
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/mijote_deploy
-  IdentitiesOnly yes
-EOF
-exit
-```
-
-Puis avec ton compte :
-
-```bash
-sudo mkdir -p /opt/mijote /srv/mijote/uploads
-sudo chown github:github /opt/mijote
-sudo chown 1000:1000 /srv/mijote/uploads          # 1000 = compte « node » de l'image
-sudo chgrp github /srv/mijote && sudo chmod 750 /srv/mijote
-sudo -iu github git clone git@github-mijote:Gwendo8/Mijote.git /opt/mijote
-echo "MIJOTE_HOST=dev-mijote.gwendo.fr" | sudo -u github tee /opt/mijote/.env   # dev seulement
-```
-
-## 6. Réglages et secrets
-
-`sudo nano /srv/mijote/.env`, puis coller :
-
-```
+umask 077
+MDP=$(tr -dc a-f0-9 </dev/urandom | head -c 48)
+docker exec -i postgres psql -U postgres -v ON_ERROR_STOP=1   -c "CREATE ROLE mijote LOGIN PASSWORD '$MDP';"   -c "CREATE DATABASE mijote OWNER mijote;"
+{
+cat <<FIN
 NODE_ENV=production
 PORT=3000
 TRUST_PROXY=2
-DATABASE_URL=postgres://mijote:<mot-de-passe-mijote>@postgres:5432/mijote
+DATABASE_URL=postgres://mijote:$MDP@postgres:5432/mijote
 APP_URL=https://dev-mijote.gwendo.fr
 CORS_ORIGIN=https://dev-mijote.gwendo.fr
-BREVO_API_KEY=<la même clé que Platine, dans /srv/platine/.env>
-MAIL_FROM_EMAIL=<la même adresse que Platine>
 MAIL_FROM_NAME=Mijote
-OFF_USER_AGENT=Mijote/1.0 (<ton e-mail>)
+FIN
+grep -E '^(BREVO_API_KEY|MAIL_FROM_EMAIL)=' /srv/platine/.env
+} > /srv/mijote/.env
+unset MDP
+chgrp github /srv/mijote/.env && chmod 640 /srv/mijote/.env
+grep -oE '^[A-Z_]+=' /srv/mijote/.env          # noms seulement, sans les valeurs
 ```
 
-```bash
-sudo chgrp github /srv/mijote/.env && sudo chmod 640 /srv/mijote/.env
-```
-
+- Le compte `mijote` doit être propriétaire de la base : la première migration installe l'extension `unaccent`.
 - `TRUST_PROXY=2` : tunnel Cloudflare puis Traefik. Sans lui, tous les visiteurs partagent les mêmes compteurs anti-abus.
 - Sans `BREVO_API_KEY` et `MAIL_FROM_EMAIL`, l'API refuse de démarrer en production.
+- `OFF_USER_AGENT` absent : valeur par défaut de `server/src/config/env.js`.
 
-## 7. Premier déploiement
+## 5. Runner
 
-- https://github.com/Gwendo8/Mijote/actions, « Dev — tester et déployer », **Run workflow** (ou un push sur `main`).
-- Le workflow lance lint et tests, puis le runner de la VM fait `git reset --hard`, `docker compose up -d --build` et attend que `/api/health` réponde.
-- En cas d'échec : ouvrir l'étape en rouge et copier son journal à Claude. Sur la VM : `cd /opt/mijote && docker compose logs --tail 80 api`.
-- Vérifier ensuite https://dev-mijote.gwendo.fr sur le téléphone.
+1. Jeton : https://github.com/Gwendo8/Mijote/settings/actions/runners/new, **Linux**, **x64**, la suite après `--token` dans la ligne `./config.sh` (valable 1 heure).
+2. Second passage du script :
+
+   ```bash
+   echo "<JETON>" | bash /root/installer-runner-mijote.sh vm-dev-mijote dev dev-mijote.gwendo.fr
+   ```
+
+3. Attendu : `Active: active (running)` et `git par le compte github : ok` ; sur GitHub, le runner en vert.
+
+## 6. Premier déploiement
+
+- Dès qu'il est en ligne, le runner prend l'exécution en attente de « Dev — tester et déployer » (sinon : https://github.com/Gwendo8/Mijote/actions, **Run workflow**, ou un push sur `main`).
+- Le workflow lance lint et tests, puis le runner fait `git reset --hard`, `docker compose up -d --build` et attend que `/api/health` réponde.
+- En cas d'échec : copier le journal de l'étape en rouge à Claude. Sur la VM : `cd /opt/mijote && docker compose logs --tail 80 api`.
+
+## 7. État
+
+- VM dev faite le 2026-12-04 : runner `vm-dev-mijote` en ligne, premier déploiement réussi (exécution 47352343491 : tests 2 min, déploiement 41 s), `https://dev-mijote.gwendo.fr/api/health` répond `{"status":"ok"}` et le site répond 200 (vérifié par Claude avec curl). Pas encore vu sur le téléphone.
 
 ## 8. Après la première mise en route (VM dev)
 
-Compte admin (le mot de passe est demandé dans le terminal) :
+Compte admin (le mot de passe est demandé dans le terminal ; pas de `< >` dans la vraie commande) :
 
 ```bash
 cd /opt/mijote
-docker compose exec api npm run admin:create -- <ton@email.fr> "<Prénom>" "<Nom>"
+docker compose exec api npm run admin:create -- ton@email.fr "Prénom" "Nom"
 ```
 
-Table Ciqual : récupérer les fichiers XML (`alim_….xml`, `alim_grp_….xml`, `compo_….xml`) sur recherche.data.gouv.fr (doi:10.57745/RDMHWY), les copier sur la VM, puis :
+Table Ciqual : la VM télécharge elle-même les 3 fichiers utiles depuis recherche.data.gouv.fr (doi:10.57745/RDMHWY, version 2025 du 03/11/2025 ; les numéros `666…` sont ceux des fichiers de cette version, à revoir quand l'ANSES en publie une nouvelle), puis l'import tourne dans le conteneur `api` :
 
 ```bash
-scp -r <dossier-ciqual-local> <ton-utilisateur>@<adresse-vm>:/tmp/ciqual        # depuis le PC perso
+mkdir -p /tmp/ciqual && cd /tmp/ciqual
+curl -fsSL -o alim_2025_11_03.xml https://entrepot.recherche.data.gouv.fr/api/access/datafile/666252
+curl -fsSL -o alim_grp_2025_11_03.xml https://entrepot.recherche.data.gouv.fr/api/access/datafile/666250
+curl -fsSL -o compo_2025_11_03.xml https://entrepot.recherche.data.gouv.fr/api/access/datafile/666249
+chmod -R a+rX /tmp/ciqual          # lisibles par le compte « node » du conteneur
 cd /opt/mijote
-docker compose run --rm -v /tmp/ciqual:/ciqual api npm run ciqual:import -- /ciqual
+docker compose cp /tmp/ciqual api:/tmp/ciqual
+docker compose exec api npm run ciqual:import -- /tmp/ciqual
+rm -rf /tmp/ciqual
 ```
+
+Le message « .env not found » est normal : sous Docker, les réglages arrivent par `/srv/mijote/.env`, pas par un fichier dans le conteneur.
+
+Fait en dev le 2026-12-04 : compte admin créé (connexion essayée par l'utilisatrice), Ciqual en base (3 484 aliments ; le second passage de l'import les a trouvés tous « inchangés »).
 
 Facultatif, pour garder les recettes de la base locale : `pg_dump` de la base locale, `pg_restore` dans la base `mijote` de la VM (avant de créer l'admin), et copie du dossier `server/uploads` dans `/srv/mijote/uploads`.
 
 ## 9. Prod (plus tard)
 
-Quand les écrans admin permettront d'inviter des comptes :
+Les écrans admin (invitations) sont faits depuis le 2026-12-03 : la prod peut se préparer quand la dev convient.
 
 - Refaire les étapes 2 à 6 sur la **VM prod**, avec :
   - sous-domaine Cloudflare `mijote` dans le tunnel de la VM prod ;
