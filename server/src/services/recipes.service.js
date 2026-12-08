@@ -83,6 +83,20 @@ function toListItem(recipe, userId, nutrition = nutritionOf(recipe)) {
     isMine: recipe.ownerId === userId,
     tags: recipe.tags.map((tag) => ({ id: tag.id, name: tag.name })),
     nutrition: nutritionShort(nutrition),
+    // Liste en rangées (maquette 15 B, 2026-12-08) : une assiette montre ses aliments pesés,
+    // une recette son nombre d'étapes (stockées une par ligne).
+    ...(recipe.kind === 'idea'
+      ? {
+          ingredients: recipe.ingredients.map((ingredient) => ({
+            label: ingredient.label,
+            grams: num(ingredient.grams),
+          })),
+        }
+      : {
+          stepsCount: String(recipe.instructions ?? '')
+            .split('\n')
+            .filter((line) => line.trim()).length,
+        }),
     createdAt: recipe.createdAt,
     updatedAt: recipe.updatedAt,
   };

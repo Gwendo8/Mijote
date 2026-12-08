@@ -55,7 +55,7 @@ function initialState({ initial, draft, sourceUrl, idee }) {
       : draft
         ? rowsFromDraft(draft.ingredients)
         : idee
-          ? [] // une idée n'a que des aliments choisis : pas de ligne à écrire à la main
+          ? [] // une assiette n'a que des aliments choisis : pas de ligne à écrire à la main
           : [emptyRow()],
     tagIds: initial?.tags.map((tag) => tag.id) ?? [],
     visibility: {
@@ -67,7 +67,7 @@ function initialState({ initial, draft, sourceUrl, idee }) {
   };
 }
 
-// Formulaire d'une recette (ou d'une idée de plat avec kind="idea") : création et modification.
+// Formulaire d'une recette (ou d'une assiette avec kind="idea") : création et modification.
 // Vérifie les saisies avant l'envoi (mêmes messages que l'API) ; les erreurs de l'API (`fieldErrors`) s'affichent
 // aussi sous les champs. `onSubmit(body, photo)` reçoit le corps prêt pour l'API et { file, removed } pour la photo.
 // L'adresse de la photo d'un import (`draft.imageUrl`) part dans `photoUrl` (création seulement) : le serveur la télécharge.
@@ -331,7 +331,7 @@ export default function FormulaireRecette({
           pendingLabel="Enregistrement…"
           className="w-full"
         >
-          {idee ? 'Enregistrer l’idée' : 'Enregistrer la recette'}
+          {idee ? 'Enregistrer l’assiette' : 'Enregistrer la recette'}
         </Bouton>
       </div>
       <div className="mt-5 hidden max-w-lg lg:block">

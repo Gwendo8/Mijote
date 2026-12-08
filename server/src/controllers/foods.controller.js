@@ -8,6 +8,14 @@ export async function listMine(req, res) {
   res.json(await foodsService.listMine(req.user.id, req.validated.query));
 }
 
+export async function listFrequent(req, res) {
+  res.json(await foodsService.listFrequent(req.user.id, req.validated.query));
+}
+
+export async function listMyRecipes(req, res) {
+  res.json(await foodsService.listMyRecipes(req.user.id, req.validated.params.id));
+}
+
 export async function get(req, res) {
   res.json(await foodsService.get(req.user.id, req.validated.params.id));
 }

@@ -23,7 +23,7 @@ export default function BarreActionsRecette({ recipe, icones = false, onChanged 
     if (result.ok) {
       navigate(`${basePath(recipe.kind)}/${result.data.id}`, {
         state: {
-          notice: `${recipe.kind === 'idea' ? 'Idée copiée' : 'Recette copiée'} chez toi. Elle est privée : toi seul la vois.`,
+          notice: `${recipe.kind === 'idea' ? 'Assiette copiée' : 'Recette copiée'} chez toi. Elle est privée : toi seul la vois.`,
         },
       });
     }

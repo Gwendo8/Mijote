@@ -36,7 +36,7 @@ export default function ProposerCopie({ recipe, entryId, onDone }) {
     <div>
       <Confirmation>Ajoutée au planning.</Confirmation>
       <p className="mt-4 font-text text-lecture leading-[1.55]">
-        « {recipe.title} » est {recipe.kind === 'idea' ? 'l’idée' : 'la recette'} de{' '}
+        « {recipe.title} » est {recipe.kind === 'idea' ? 'l’assiette' : 'la recette'} de{' '}
         {fullName(recipe.owner)}. Si elle la retire ou la supprime, tu ne pourras plus l’ouvrir (le
         planning garde son titre et ses dernières calories connues). Copier chez moi pour la garder
         ? La ligne du planning passera alors sur ta copie, à la même place : ta version ne change

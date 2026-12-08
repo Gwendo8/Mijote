@@ -6,6 +6,7 @@ import { validate } from '../middlewares/validate.js';
 import { idParams, pageQuery } from '../schemas/common.schema.js';
 import {
   barcodeParams,
+  frequentQuery,
   createFoodBody,
   offSearchQuery,
   searchQuery,
@@ -18,6 +19,7 @@ router.use(requireAuth);
 // Les routes à adresse fixe (mine, barcode, off/search) passent avant `/:id`
 router.get('/', validate({ query: searchQuery }), controller.search);
 router.get('/mine', validate({ query: pageQuery }), controller.listMine);
+router.get('/frequent', validate({ query: frequentQuery }), controller.listFrequent);
 router.get(
   '/barcode/:code',
   offLimiter,
@@ -25,6 +27,7 @@ router.get(
   controller.getByBarcode,
 );
 router.get('/off/search', offLimiter, validate({ query: offSearchQuery }), controller.searchOff);
+router.get('/:id/recipes', validate({ params: idParams }), controller.listMyRecipes);
 router.get('/:id', validate({ params: idParams }), controller.get);
 router.post('/', validate({ body: createFoodBody }), controller.create);
 router.patch('/:id', validate({ params: idParams, body: updateFoodBody }), controller.update);

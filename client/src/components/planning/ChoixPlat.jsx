@@ -7,7 +7,7 @@ import Chargement from '../ui/Chargement.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
 import Anneau from '../ui/Anneau.jsx';
 
-// Liste des recettes (ou des idées) à choisir : recherche, puis une ligne par plat avec son anneau et ses calories par part.
+// Liste des recettes (ou des assiettes) à choisir : recherche, puis une ligne par plat avec son anneau et ses calories par part.
 // `selectedId` / `onSelect(recette)` : le plat choisi. `userId` sert à écrire « de Léa » pour les plats des autres.
 export default function ChoixPlat({ kind, selectedId, onSelect, userId }) {
   const name = useId();
@@ -35,8 +35,8 @@ export default function ChoixPlat({ kind, selectedId, onSelect, userId }) {
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          aria-label={idee ? 'Chercher une idée' : 'Chercher une recette'}
-          placeholder={idee ? 'Chercher une idée' : 'Chercher une recette'}
+          aria-label={idee ? 'Chercher une assiette' : 'Chercher une recette'}
+          placeholder={idee ? 'Chercher une assiette' : 'Chercher une recette'}
           className="min-h-12 w-full rounded-coin border-[1.5px] border-trait bg-surface pr-3 pl-10 font-heading text-lecture focus:border-2 focus:border-focus lg:text-ui"
         />
       </div>
@@ -47,7 +47,7 @@ export default function ChoixPlat({ kind, selectedId, onSelect, userId }) {
           {q
             ? `Aucun résultat pour « ${q} ».`
             : idee
-              ? 'Tu n’as pas encore d’idée de plat. Crée-en une depuis l’onglet Idées.'
+              ? 'Tu n’as pas encore d’assiette. Crée-en une depuis l’onglet Assiettes.'
               : 'Tu n’as pas encore de recette. Crée-en une depuis l’onglet Recettes.'}
         </p>
       )}

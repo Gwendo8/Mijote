@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, ScanBarcode } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import CarnetAliments from './CarnetAliments.jsx';
 import ChampRecherche from '../../components/foods/ChampRecherche.jsx';
 import FenetreScan from '../../components/foods/FenetreScan.jsx';
 import FiltresAliments from '../../components/foods/FiltresAliments.jsx';
@@ -38,6 +39,8 @@ export default function AlimentsPage() {
   const filter = FILTRES.some((f) => f.id === requested) ? requested : 'all';
   const update = (next) => {
     const merged = { q, f: filter, ...next };
+    // Plus de recherche : on retrouve le carnet, sans filtre gardé en cachette (sauf « Mes aliments »)
+    if (!merged.q && merged.f !== 'user') merged.f = 'all';
     const clean = {};
     if (merged.q) clean.q = merged.q;
     if (merged.f !== 'all') clean.f = merged.f;
@@ -75,6 +78,9 @@ export default function AlimentsPage() {
     ? [...search.items, ...off.items.filter((food) => !known.has(food.id))]
     : search.items;
 
+  // Avant toute recherche : le carnet (vus récemment, mes aliments, souvent dans mes recettes)
+  const carnet = search.idle && !search.mine;
+
   const boutonScan = (
     <Bouton type="contour" onClick={() => setScanning(true)}>
       <ScanBarcode size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -101,7 +107,7 @@ export default function AlimentsPage() {
       )}
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="flex gap-2 lg:w-115">
+        <div className="flex gap-2 lg:w-130">
           <ChampRecherche
             className="min-w-0 flex-1"
             value={q}
@@ -116,26 +122,30 @@ export default function AlimentsPage() {
             <ScanBarcode size={20} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </div>
-        <FiltresAliments value={filter} onChange={(value) => update({ f: value })} />
+        {!carnet && <FiltresAliments value={filter} onChange={(value) => update({ f: value })} />}
       </div>
 
-      <Resultats
-        search={search}
-        items={items}
-        filter={filter}
-        isDesktop={isDesktop}
-        onCreate={() => navigate('/aliments/nouveau')}
-      />
+      {carnet ? (
+        <CarnetAliments />
+      ) : (
+        <Resultats
+          search={search}
+          items={items}
+          filter={filter}
+          isDesktop={isDesktop}
+          onCreate={() => navigate('/aliments/nouveau')}
+        />
+      )}
 
       <div className="mt-4 space-y-3">
-        {(isDesktop ? false : !search.loading) && (
+        {(isDesktop ? false : !carnet && !search.loading) && (
           <PasLeBonAliment
             off={off}
             peutChercherOff={canSearchOff}
             onScan={() => setScanning(true)}
           />
         )}
-        {isDesktop && canSearchOff && !search.loading && (
+        {isDesktop && !carnet && canSearchOff && !search.loading && (
           <div className="max-w-115 space-y-2">
             <Bouton
               type="contour"
@@ -172,14 +182,6 @@ export default function AlimentsPage() {
 }
 
 function Resultats({ search, items, filter, isDesktop, onCreate }) {
-  if (search.idle && !search.mine) {
-    return (
-      <EtatVide
-        titre="Cherche un aliment"
-        texte="Tape au moins 2 lettres. La recherche ne tient pas compte des accents ni des majuscules."
-      />
-    );
-  }
   if (search.loading) return <Chargement label="Recherche en cours…" />;
   if (search.error) {
     return (

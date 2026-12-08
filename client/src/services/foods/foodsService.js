@@ -26,3 +26,7 @@ export const saveFoodCorrection = (id, values) =>
   apiFetch(`/admin/foods/${id}/correction`, { method: 'PUT', json: values });
 export const removeFoodCorrection = (id) =>
   apiFetch(`/admin/foods/${id}/correction`, { method: 'DELETE' });
+
+// Les aliments que j'utilise le plus dans mes recettes et idées, et les recettes qui utilisent un aliment.
+export const listFrequentFoods = ({ limit } = {}) => apiFetch(`/foods/frequent${query({ limit })}`);
+export const listFoodRecipes = (id) => apiFetch(`/foods/${id}/recipes`);

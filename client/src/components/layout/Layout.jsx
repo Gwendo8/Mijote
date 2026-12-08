@@ -6,7 +6,7 @@ import TabBar from './TabBar.jsx';
 // Cadre des écrans connectés : onglets en bas sur téléphone, menu latéral sur PC.
 // Sur PC, le contenu part juste après le menu (largeur max 1 200 px) : le vide d'un grand écran reste à droite,
 // où s'ouvre l'aperçu d'une recette (choix de l'utilisatrice, 2026-11-25).
-// Exception : les formulaires de recette et d'idée (route avec `handle.pleineLargeur`) prennent toute la largeur,
+// Exception : les formulaires de recette et d'assiette (route avec `handle.pleineLargeur`) prennent toute la largeur,
 // pour que les cadres Ingrédients et Étapes s'élargissent avec l'écran (choix de l'utilisatrice, 2026-12-03).
 // Chaque écran pose son propre titre avec EnTetePage (bouton du compte inclus sur téléphone).
 export default function Layout() {

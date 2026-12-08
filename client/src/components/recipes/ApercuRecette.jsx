@@ -10,7 +10,7 @@ import Chargement from '../ui/Chargement.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
 import LigneIngredient from './LigneIngredient.jsx';
 
-// PC : l'aperçu d'une recette (ou d'une idée), ouvert à droite de la liste quand on clique sur une carte.
+// PC : l'aperçu d'une recette (ou d'une assiette), ouvert à droite de la liste quand on clique sur une carte.
 // Photo, titre, calories et protéines par part, parts, ingrédients, et un lien vers la fiche complète (étapes).
 // Il se ferme avec la croix ou la touche Échap. Il occupe le vide laissé à droite du contenu (Layout) :
 // la page se rétrécit seulement si ce vide est trop petit (RecettesPage).
@@ -30,7 +30,7 @@ export default function ApercuRecette({ id, kind, onClose }) {
 
   return (
     <aside
-      aria-label={kind === 'idea' ? 'Aperçu de l’idée' : 'Aperçu de la recette'}
+      aria-label={kind === 'idea' ? 'Aperçu de l’assiette' : 'Aperçu de la recette'}
       style={{ width: LARGEUR_APERCU }}
       className="fixed inset-y-0 right-0 z-20 flex flex-col overflow-y-auto border-l border-trait bg-surface px-6 py-5 text-encre"
     >
@@ -106,7 +106,7 @@ function Contenu({ recipe }) {
         )}
       </div>
       <Bouton as={Link} to={`${basePath(recipe.kind)}/${recipe.id}`} className="mt-auto w-full">
-        {idee ? 'Voir l’idée complète' : 'Voir la recette complète'}
+        {idee ? 'Voir l’assiette complète' : 'Voir la recette complète'}
       </Bouton>
     </div>
   );

@@ -4,6 +4,8 @@ import {
   createFood,
   deleteFood,
   getFoodByBarcode,
+  listFoodRecipes,
+  listFrequentFoods,
   listMyFoods,
   removeFoodCorrection,
   saveFoodCorrection,
@@ -57,5 +59,18 @@ describe('foodsService', () => {
     expect(fetchMock.mock.calls[0][1].method).toBe('PUT');
     await removeFoodCorrection(3);
     expect(fetchMock.mock.calls[1][1].method).toBe('DELETE');
+  });
+
+  it('lit les aliments les plus utilisés et les recettes qui utilisent un aliment', async () => {
+    const fetchMock = mockApi({
+      'GET /foods/frequent?limit=12': { body: [] },
+      'GET /foods/7/recipes': { body: [] },
+    });
+    await listFrequentFoods({ limit: 12 });
+    await listFoodRecipes(7);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/api/foods/frequent?limit=12',
+      '/api/foods/7/recipes',
+    ]);
   });
 });

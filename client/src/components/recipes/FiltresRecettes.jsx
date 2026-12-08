@@ -46,7 +46,7 @@ function ContenuFiltres({ filters, onChange, idee }) {
     <div className="space-y-4.5">
       <fieldset>
         <legend className="mb-1 text-libelle font-bold">
-          {idee ? 'De qui sont les idées' : 'De qui sont les recettes'}
+          {idee ? 'De qui sont les assiettes' : 'De qui sont les recettes'}
         </legend>
         {PORTEES.map((portee) => (
           <Choix
@@ -56,7 +56,7 @@ function ContenuFiltres({ filters, onChange, idee }) {
             checked={filters.scope === portee.id}
             onChange={() => onChange({ scope: portee.id })}
           >
-            {portee.label}
+            {idee ? portee.label.replace('Mes recettes', 'Mes assiettes') : portee.label}
           </Choix>
         ))}
       </fieldset>
@@ -86,7 +86,9 @@ function ContenuFiltres({ filters, onChange, idee }) {
           value={filters.maxCalories}
           onChange={(event) => onChange({ maxCalories: event.target.value })}
           help={
-            idee ? 'Les idées à compléter sont cachées.' : 'Les recettes à compléter sont cachées.'
+            idee
+              ? 'Les assiettes à compléter sont cachées.'
+              : 'Les recettes à compléter sont cachées.'
           }
         />
         <Champ
@@ -137,7 +139,7 @@ export function BarreFiltres({ filters, onChange, total, idee = false }) {
   const enlever = [
     filters.scope !== 'all' && {
       cle: 'scope',
-      texte: portee?.label,
+      texte: idee ? portee?.label.replace('Mes recettes', 'Mes assiettes') : portee?.label,
       retirer: () => onChange({ scope: 'all' }),
     },
     ...filters.tagIds.map((id) => ({
@@ -192,7 +194,7 @@ export function BarreFiltres({ filters, onChange, total, idee = false }) {
           <Bouton className="mt-5 w-full" onClick={() => setOpen(false)}>
             {total === null
               ? 'Voir les résultats'
-              : `Voir ${total} ${idee ? (total > 1 ? 'idées' : 'idée') : total > 1 ? 'recettes' : 'recette'}`}
+              : `Voir ${total} ${idee ? (total > 1 ? 'assiettes' : 'assiette') : total > 1 ? 'recettes' : 'recette'}`}
           </Bouton>
         </Fenetre>
       )}

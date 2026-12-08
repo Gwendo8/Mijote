@@ -44,7 +44,7 @@ function FicheEnGrand({ id, kind }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3 lg:mb-5 lg:max-w-252">
-        <BoutonRetour to={basePath(kind)} libelle={idee ? 'Idées de plats' : 'Recettes'} />
+        <BoutonRetour to={basePath(kind)} libelle={idee ? 'Assiettes' : 'Recettes'} />
         {recipe && <BarreActionsRecette recipe={recipe} icones={!isDesktop} onChanged={changed} />}
       </div>
       {notice && (
@@ -53,7 +53,7 @@ function FicheEnGrand({ id, kind }) {
         </div>
       )}
       {loading && (
-        <Chargement label={idee ? 'Chargement de l’idée…' : 'Chargement de la recette…'} />
+        <Chargement label={idee ? 'Chargement de l’assiette…' : 'Chargement de la recette…'} />
       )}
       <MessageErreur>{error}</MessageErreur>
       {recipe && !isDesktop && (

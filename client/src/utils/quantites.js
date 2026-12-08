@@ -2,9 +2,9 @@
 // et la convertit en grammes quand l'aliment est connu. Fonctions pures, sans React.
 // Les volumes de la cuillère et de la tasse sont les mêmes que ceux du serveur (server/src/data/measures/).
 
-const ML_CUILLERE_SOUPE = 14.787;
-const ML_CUILLERE_CAFE = 4.929;
-const ML_TASSE = 236.588;
+export const ML_CUILLERE_SOUPE = 14.787;
+export const ML_CUILLERE_CAFE = 4.929;
+export const ML_TASSE = 236.588;
 
 const NOMBRE = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?`;
 const DEBUT = String.raw`(?<![\p{L}\d.,/])`;

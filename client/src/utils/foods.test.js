@@ -5,6 +5,7 @@ import {
   foodSummary,
   formatNombre,
   isBarcode,
+  foodOrigine,
   originalSummary,
   parseDecimal,
   portionValues,
@@ -41,6 +42,14 @@ describe('utils/foods', () => {
     expect(portionValues({ energyKcal: 63, proteinsG: 11 }, 150)).toEqual({
       kcal: 94.5,
       proteinsG: 16.5,
+      carbsG: null,
+      fatsG: null,
+    });
+    expect(portionValues({ energyKcal: 100, proteinsG: 10, carbsG: 20, fatsG: 2 }, 50)).toEqual({
+      kcal: 50,
+      proteinsG: 5,
+      carbsG: 10,
+      fatsG: 1,
     });
     expect(portionValues({ energyKcal: null, proteinsG: 1 }, 100).kcal).toBeNull();
     expect(portionValues({ energyKcal: 63, proteinsG: 1 }, NaN).kcal).toBeNull();
@@ -60,5 +69,13 @@ describe('utils/foods', () => {
     };
     expect(originalSummary(food)).toBe('Valeur d’origine Ciqual : 65 kcal, 10,4 g de protéines.');
     expect(originalSummary({ source: 'ciqual', name: 'x' })).toBe('');
+  });
+
+  it('dit d’où vient un aliment', () => {
+    expect(foodOrigine({ source: 'user' })).toBe('Mon aliment');
+    expect(foodOrigine({ source: 'off', brand: 'Danone' })).toBe('Danone, produit Open Food Facts');
+    expect(foodOrigine({ source: 'off', brand: null })).toBe('produit Open Food Facts');
+    expect(foodOrigine({ source: 'ciqual', category: 'yaourts' })).toBe('Ciqual, yaourts');
+    expect(foodOrigine({ source: 'ciqual', category: null })).toBe('Ciqual');
   });
 });

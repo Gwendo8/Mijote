@@ -16,11 +16,11 @@ import ProposerCopie from './ProposerCopie.jsx';
 
 const ONGLETS = [
   { id: 'recipe', libelle: 'Recettes' },
-  { id: 'idea', libelle: 'Idées' },
+  { id: 'idea', libelle: 'Assiettes' },
   { id: 'libre', libelle: 'Texte libre' },
 ];
 
-// « Ajouter une ligne » : un plat dans un créneau d'un jour : une recette, une idée de plat ou un texte libre.
+// « Ajouter une ligne » : un plat dans un créneau d'un jour : une recette, une assiette ou un texte libre.
 // `slotId` : créneau proposé au départ. `onAdded` : la ligne est enregistrée (la page recharge la semaine).
 // `onClose(message)` ferme la fenêtre ; `message` (peut être vide) est une confirmation à montrer sur la page.
 export default function FenetreAjoutPlat({ date, slots, slotId, userId, onAdded, onClose }) {

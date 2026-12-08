@@ -1,39 +1,65 @@
-import { useId, useState } from 'react';
-import { TicketLigne, TicketPartie, TicketTotal } from '../ui/Ticket.jsx';
-import { formatGrammes, formatKcal, parseDecimal, portionValues } from '../../utils/foods.js';
+import Anneau from '../ui/Anneau.jsx';
+import Puce from '../ui/Puce.jsx';
+import { formatNombre, toFieldText } from '../../utils/foods.js';
+import { mesuresMenageres } from '../../utils/mesures.js';
+import LegendeMacros from './LegendeMacros.jsx';
 
-// « Pour une portion » : on tape des grammes, les calories et les protéines se calculent.
-export default function CalculPortion({ food, initial = '100' }) {
-  const id = useId();
-  const [text, setText] = useState(initial);
-  const { kcal, proteinsG } = portionValues(food, parseDecimal(text) ?? NaN);
+// « Ta portion » : on tape ses grammes, ou on touche une mesure ménagère, et le résultat se calcule en direct
+// (anneau et macros). L'état (les grammes tapés) est tenu par la page, avec le hook `usePortion`.
+export default function CalculPortion({ food, portion, tailleAnneau = 96 }) {
+  const { text, setText, grams, values } = portion;
+  const choix = [{ id: 'cent', libelle: '100 g', grammes: 100 }, ...mesuresMenageres(food)];
+  const kcal = values.kcal === null ? null : Math.round(values.kcal);
 
   return (
-    <>
-      <TicketPartie>Pour une portion</TicketPartie>
-      <div className="my-2 flex items-center gap-2.5">
-        <label htmlFor={id} className="sr-only">
-          Poids de la portion, en grammes
-        </label>
+    <div className="space-y-3 lg:space-y-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-ticket-titre-pc font-bold">Ta portion</h2>
+        <span className="hidden text-ui text-encre-2 lg:inline">
+          tape les grammes ou choisis une mesure
+        </span>
+      </div>
+      <div className="flex h-12.5 w-28 items-center gap-1.5 rounded-coin border-2 border-encre bg-surface px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus">
         <input
-          id={id}
           value={text}
           onChange={(event) => setText(event.target.value)}
+          aria-label="Poids de la portion, en grammes"
           inputMode="decimal"
           autoComplete="off"
-          className="min-h-11 w-24 rounded-coin border-[1.5px] border-trait bg-surface px-3 font-heading text-lecture text-encre focus:border-2 focus:border-focus lg:text-ui"
+          className="min-w-0 flex-1 bg-transparent font-heading text-[22px] font-bold text-encre outline-none"
         />
-        <span aria-hidden="true" className="text-ui text-encre-2">
+        <span aria-hidden="true" className="text-lecture font-medium text-encre-2">
           g
         </span>
       </div>
-      <div aria-live="polite">
-        <TicketTotal libelle="Total" valeur={formatKcal(kcal === null ? null : Math.round(kcal))} />
-        <TicketLigne
-          nom="dont protéines"
-          valeur={formatGrammes(proteinsG === null ? null : Math.round(proteinsG * 10) / 10)}
-        />
+      <div role="group" aria-label="Mesures" className="flex flex-wrap gap-1.5">
+        {choix.map((mesure) => (
+          <Puce
+            key={mesure.id}
+            actif={grams === mesure.grammes}
+            onClick={() => setText(toFieldText(mesure.grammes))}
+          >
+            {mesure.id === 'cent' ? mesure.libelle : `${mesure.libelle} · ${mesure.grammes} g`}
+          </Puce>
+        ))}
       </div>
-    </>
+      <div aria-live="polite" className="flex items-center gap-4 pt-1 lg:gap-6">
+        <Anneau
+          kcal={kcal}
+          proteins={values.proteinsG}
+          carbs={values.carbsG}
+          fats={values.fatsG}
+          taille={tailleAnneau}
+          label={
+            kcal === null
+              ? 'Calories inconnues'
+              : `${formatNombre(kcal, 0)} kcal pour ${formatNombre(grams, 1)} g`
+          }
+        />
+        <div className="flex-1">
+          <LegendeMacros values={values} />
+        </div>
+      </div>
+    </div>
   );
 }

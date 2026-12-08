@@ -114,7 +114,7 @@ export default function FenetreModifierPlat({ entry, slots, onSaved, onClose }) 
                   className="inline-flex items-center gap-1.5 text-ui font-bold underline"
                 >
                   <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
-                  Ouvrir {entry.recipe.kind === 'idea' ? 'l’idée' : 'la recette'}
+                  Ouvrir {entry.recipe.kind === 'idea' ? 'l’assiette' : 'la recette'}
                 </Link>
               )}
               <SelecteurParts value={servings} onChange={setServings} min={0.5} pas={0.5} />

@@ -4,7 +4,7 @@ import { useLoad } from '../common/useLoad.js';
 
 export const LIMIT = 50;
 
-// Liste des recettes (ou des idées avec kind: 'idea') : { items, total, loading, error, reload }.
+// Liste des recettes (ou des assiettes avec kind: 'idea') : { items, total, loading, error, reload }.
 // `filters` : { kind, scope, q, tagIds, maxCalories, minProteins, sort, order }. Un changement de filtre recharge.
 export function useRecipes(filters) {
   const [version, setVersion] = useState(0);

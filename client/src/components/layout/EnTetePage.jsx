@@ -7,7 +7,7 @@ const bouton =
 
 // Titre d'un écran connecté. Téléphone : le titre, et à droite le bouton du compte, précédé pour un admin du bouton
 // de l'administration (bouclier, à la demande de l'utilisatrice le 2026-12-08 : le lien du profil ne se voyait pas)
-// (un titre long, comme « Idées de plats », est un peu plus petit pour tenir sur une ligne) (ou, avec `retour`, un bouton retour à gauche ; `retour="fermer"` : une croix, pour un formulaire qu'on quitte). PC : le titre seul, le menu latéral fait le reste.
+// (un titre long, comme « Assiettes », est un peu plus petit pour tenir sur une ligne) (ou, avec `retour`, un bouton retour à gauche ; `retour="fermer"` : une croix, pour un formulaire qu'on quitte). PC : le titre seul, le menu latéral fait le reste.
 export default function EnTetePage({ titre, retour = false, children }) {
   const navigate = useNavigate();
   const { user } = useSession();

@@ -128,7 +128,7 @@ export default function ProfilePage() {
           <DeleteAccount />
         </Groupe>
         <p className="mt-1.5 px-1 text-ui leading-[1.5] text-encre-2">
-          Supprimer ton compte efface pour de bon tes recettes, idées, aliments perso et ton
+          Supprimer ton compte efface pour de bon tes recettes, assiettes, aliments perso et ton
           planning. Les copies faites par d’autres restent chez eux.
         </p>
         <div className="mt-2">

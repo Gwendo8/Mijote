@@ -12,7 +12,7 @@ import MessageErreur from '../ui/MessageErreur.jsx';
 import ChoixCreneau from './ChoixCreneau.jsx';
 import ProposerCopie from './ProposerCopie.jsx';
 
-// Bouton « Mettre au planning » d'une fiche (recette ou idée) : ouvre le choix du jour, du créneau et des parts.
+// Bouton « Mettre au planning » d'une fiche (recette ou assiette) : ouvre le choix du jour, du créneau et des parts.
 export default function MettreAuPlanning({ recipe }) {
   const [open, setOpen] = useState(false);
   return (

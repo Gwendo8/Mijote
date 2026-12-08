@@ -4,8 +4,8 @@ import { nutritionView } from '../../utils/recipes.js';
 import Bouton from '../ui/Bouton.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
 
-// Carte « Correction » d'une idée dont les calories ont été corrigées à la main : rappelle l'écart avec le calcul
-// et permet d'y revenir. Rien n'est affiché si la correction n'existe pas, ou si l'idée n'est pas à moi.
+// Carte « Correction » d'une assiette dont les calories ont été corrigées à la main : rappelle l'écart avec le calcul
+// et permet d'y revenir. Rien n'est affiché si la correction n'existe pas, ou si l'assiette n'est pas à moi.
 // `onChanged(message)` : prévenu après le retour au calcul, pour recharger la fiche.
 export default function CorrectionCalories({ recipe, onChanged }) {
   const revert = useRevertManual(recipe);

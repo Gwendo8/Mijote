@@ -40,8 +40,8 @@ export default function RecetteFormPage({ kind = 'recipe' }) {
   const action = editing ? update : create;
   const titre = idee
     ? editing
-      ? 'Modifier l’idée'
-      : 'Nouvelle idée'
+      ? 'Modifier l’assiette'
+      : 'Nouvelle assiette'
     : editing
       ? 'Modifier la recette'
       : 'Nouvelle recette';
@@ -58,12 +58,12 @@ export default function RecetteFormPage({ kind = 'recipe' }) {
     let notice = editing
       ? 'Modifications enregistrées.'
       : idee
-        ? 'Idée enregistrée.'
+        ? 'Assiette enregistrée.'
         : 'Recette enregistrée.';
     if (photo.file) {
       const sent = await upload.run(saved.id, photo.file);
       if (!sent.ok)
-        notice = `${idee ? 'Idée enregistrée' : 'Recette enregistrée'}, mais la photo n’a pas pu être envoyée : ${sent.error?.status === 400 ? 'elle n’est pas lisible ou trop lourde.' : 'réessaie depuis « Modifier ».'}`;
+        notice = `${idee ? 'Assiette enregistrée' : 'Recette enregistrée'}, mais la photo n’a pas pu être envoyée : ${sent.error?.status === 400 ? 'elle n’est pas lisible ou trop lourde.' : 'réessaie depuis « Modifier ».'}`;
     } else if (photo.removed && editing) {
       await removePhoto.run();
     }
@@ -71,7 +71,7 @@ export default function RecetteFormPage({ kind = 'recipe' }) {
   }
 
   if (editing && loading)
-    return <Chargement label={idee ? 'Chargement de l’idée…' : 'Chargement de la recette…'} />;
+    return <Chargement label={idee ? 'Chargement de l’assiette…' : 'Chargement de la recette…'} />;
   if (editing && error) {
     return (
       <div>
@@ -86,10 +86,10 @@ export default function RecetteFormPage({ kind = 'recipe' }) {
         <EnTetePage titre={titre} retour="fermer" />
         <div className="max-w-md">
           <EtatVide
-            texte={`Cette ${idee ? 'idée' : 'recette'} n’est pas à toi : tu ne peux pas la modifier. Copie-la chez toi pour en faire une version à toi.`}
+            texte={`Cette ${idee ? 'assiette' : 'recette'} n’est pas à toi : tu ne peux pas la modifier. Copie-la chez toi pour en faire une version à toi.`}
           >
             <Bouton as={Link} to={retour} type="contour">
-              {idee ? 'Retour à l’idée' : 'Retour à la recette'}
+              {idee ? 'Retour à l’assiette' : 'Retour à la recette'}
             </Bouton>
           </EtatVide>
         </div>
@@ -105,7 +105,7 @@ export default function RecetteFormPage({ kind = 'recipe' }) {
             Annuler
           </Bouton>
           <Bouton htmlType="submit" form={FORM_ID} pending={saving} pendingLabel="Enregistrement…">
-            {idee ? 'Enregistrer l’idée' : 'Enregistrer la recette'}
+            {idee ? 'Enregistrer l’assiette' : 'Enregistrer la recette'}
           </Bouton>
         </div>
       </EnTetePage>

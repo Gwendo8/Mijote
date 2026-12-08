@@ -6,6 +6,7 @@ import { HttpError } from '../utils/HttpError.js';
 import { offsetOf, paginated } from '../utils/pagination.js';
 import { normalizeSearchText } from '../utils/text.js';
 import { measuresFor } from '../data/measures/index.js';
+import { photoUrl } from './recipes.service.js';
 
 const OFF_CACHE_MS = 90 * 24 * 60 * 60 * 1000; // un produit gardé plus de 90 jours est rafraîchi
 
@@ -84,6 +85,28 @@ export async function get(userId, id) {
   const food = await readableOrNull(await foodsRepository.findById(id), userId);
   if (!food) throw new HttpError(404, 'Aliment introuvable');
   return toFood(food, userId);
+}
+
+// « Souvent dans tes recettes » : mes aliments les plus utilisés, avec le nombre de recettes/idées
+export async function listFrequent(userId, { limit }) {
+  const frequent = await foodsRepository.findFrequent(userId, limit);
+  const foods = new Map(
+    (await foodsRepository.findManyByIds(frequent.map((f) => f.foodId))).map((f) => [f.id, f]),
+  );
+  return frequent.map(({ foodId, uses }) => ({ food: toFood(foods.get(foodId), userId), uses }));
+}
+
+// « Dans tes recettes » : mes recettes et idées qui utilisent cet aliment (404 si je ne peux pas le lire)
+export async function listMyRecipes(userId, id) {
+  await get(userId, id);
+  const uses = await foodsRepository.findMyRecipesUsing(userId, id);
+  return uses.map(({ recipe, grams }) => ({
+    id: recipe.id,
+    kind: recipe.kind,
+    title: recipe.title,
+    photoUrl: photoUrl(recipe),
+    grams: num(grams),
+  }));
 }
 
 // ---------- Aliments perso ----------

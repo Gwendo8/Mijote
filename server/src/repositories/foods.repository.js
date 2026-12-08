@@ -1,4 +1,4 @@
-import { literal, Op } from 'sequelize';
+import { fn, col, literal, Op } from 'sequelize';
 import { Food, FoodCorrection, Recipe, RecipeIngredient, sequelize } from '../models/index.js';
 import { contains, escapeLike, words } from '../utils/search.js';
 
@@ -118,6 +118,50 @@ export async function isUsedInRecipeVisibleTo(foodId, userId) {
       ],
     }),
   );
+}
+
+// Les aliments qui reviennent le plus dans les recettes et idées de cette personne (la sienne uniquement).
+// `uses` = nombre de recettes ou idées différentes qui l'utilisent. Les aliments archivés sont écartés.
+export async function findFrequent(userId, limit) {
+  const rows = await RecipeIngredient.findAll({
+    attributes: [
+      'foodId',
+      [fn('COUNT', fn('DISTINCT', col('RecipeIngredient.recipe_id'))), 'uses'],
+    ],
+    where: { foodId: { [Op.ne]: null } },
+    include: [
+      { model: Recipe, as: 'recipe', required: true, attributes: [], where: { ownerId: userId } },
+      { model: Food, as: 'food', required: true, attributes: [], where: { archivedAt: null } },
+    ],
+    group: ['RecipeIngredient.food_id'],
+    order: [
+      [literal('"uses"'), 'DESC'],
+      [literal('MAX("food"."name")'), 'ASC'],
+      ['foodId', 'ASC'],
+    ],
+    limit,
+    raw: true,
+  });
+  return rows.map((row) => ({ foodId: row.foodId, uses: Number(row.uses) }));
+}
+
+// Mes recettes et idées qui utilisent cet aliment, avec les grammes (somme si l'aliment revient sur plusieurs lignes)
+export async function findMyRecipesUsing(userId, foodId) {
+  const rows = await RecipeIngredient.findAll({
+    where: { foodId },
+    include: [{ model: Recipe, as: 'recipe', required: true, where: { ownerId: userId } }],
+    order: [
+      ['recipeId', 'ASC'],
+      ['position', 'ASC'],
+    ],
+  });
+  const byRecipe = new Map();
+  for (const row of rows) {
+    const entry = byRecipe.get(row.recipeId) ?? { recipe: row.recipe, grams: null };
+    if (row.grams !== null) entry.grams = (entry.grams ?? 0) + Number(row.grams);
+    byRecipe.set(row.recipeId, entry);
+  }
+  return [...byRecipe.values()].sort((a, b) => a.recipe.title.localeCompare(b.recipe.title, 'fr'));
 }
 
 // Garde un produit Open Food Facts en cache : le crée, ou met à jour ses valeurs d'origine (jamais la correction).

@@ -9,7 +9,14 @@ import {
   RecipeIngredient,
   RecipeShare,
 } from '../../src/models/index.js';
-import { createAdmin, createFood, createUser, loginAgent, resetAll } from '../helpers.js';
+import {
+  createAdmin,
+  createFood,
+  createRecipe,
+  createUser,
+  loginAgent,
+  resetAll,
+} from '../helpers.js';
 
 beforeEach(resetAll);
 afterEach(() => vi.unstubAllGlobals());
@@ -25,6 +32,8 @@ describe('routes /api/foods : droits', () => {
   it('refusent sans session (401)', async () => {
     expect((await request(app).get('/api/foods?q=poulet')).status).toBe(401);
     expect((await request(app).get('/api/foods/mine')).status).toBe(401);
+    expect((await request(app).get('/api/foods/frequent')).status).toBe(401);
+    expect((await request(app).get('/api/foods/1/recipes')).status).toBe(401);
     expect((await request(app).get('/api/foods/1')).status).toBe(401);
     expect((await request(app).get('/api/foods/barcode/3017620422003')).status).toBe(401);
     expect((await request(app).get('/api/foods/off/search?q=nutella')).status).toBe(401);
@@ -754,5 +763,94 @@ describe('Open Food Facts', () => {
     }
     expect((await agent.get('/api/foods/barcode/30000099')).status).toBe(429);
     expect(fetchMock).toHaveBeenCalledTimes(15);
+  });
+});
+
+describe('GET /api/foods/frequent et /api/foods/:id/recipes', () => {
+  it('compte les aliments de mes recettes et idées seulement, triés, limités', async () => {
+    const { user, agent } = await userAgent();
+    const other = await createUser({ email: 'autre@example.fr' });
+    const riz = await createFood({ name: 'Riz' });
+    const poulet = await createFood({ name: 'Poulet' });
+    const sel = await createFood({ name: 'Sel' });
+    await createRecipe(user, {
+      title: 'A',
+      ingredients: [
+        { food: riz, grams: 100 },
+        { food: poulet, grams: 150 },
+      ],
+    });
+    await createRecipe(user, {
+      title: 'B',
+      kind: 'idea',
+      ingredients: [
+        { food: riz, grams: 80 },
+        { food: riz, grams: 20 },
+      ],
+    });
+    await createRecipe(other, {
+      title: 'C',
+      ingredients: [
+        { food: sel, grams: 5 },
+        { food: poulet, grams: 5 },
+      ],
+    });
+
+    const res = await agent.get('/api/foods/frequent');
+    expect(res.status).toBe(200);
+    expect(res.body.map((r) => [r.food.name, r.uses])).toEqual([
+      ['Riz', 2],
+      ['Poulet', 1],
+    ]);
+    expect(res.body[0].food).toMatchObject({ id: riz.id, source: 'ciqual' });
+
+    const limited = await agent.get('/api/foods/frequent?limit=1');
+    expect(limited.body).toHaveLength(1);
+    expect((await agent.get('/api/foods/frequent?limit=0')).status).toBe(400);
+  });
+
+  it('renvoie une liste vide quand je n’ai aucune recette', async () => {
+    const { agent } = await userAgent();
+    expect((await agent.get('/api/foods/frequent')).body).toEqual([]);
+  });
+
+  it('liste mes recettes qui utilisent l’aliment, avec les grammes (jamais celles des autres)', async () => {
+    const { user, agent } = await userAgent();
+    const other = await createUser({ email: 'autre@example.fr' });
+    const riz = await createFood({ name: 'Riz' });
+    const a = await createRecipe(user, {
+      title: 'Riz cantonais',
+      ingredients: [{ food: riz, grams: 100 }],
+    });
+    await createRecipe(user, {
+      title: 'Idée riz',
+      kind: 'idea',
+      ingredients: [
+        { food: riz, grams: 80 },
+        { food: riz, grams: 20 },
+      ],
+    });
+    await createRecipe(user, { title: 'Sans riz', ingredients: [] });
+    await createRecipe(other, {
+      title: 'Chez l’autre',
+      visibility: 'public',
+      ingredients: [{ food: riz, grams: 300 }],
+    });
+
+    const res = await agent.get(`/api/foods/${riz.id}/recipes`);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([
+      { id: expect.any(Number), kind: 'idea', title: 'Idée riz', photoUrl: null, grams: 100 },
+      { id: a.id, kind: 'recipe', title: 'Riz cantonais', photoUrl: null, grams: 100 },
+    ]);
+  });
+
+  it('404 si l’aliment n’existe pas ou si c’est l’aliment perso d’un autre', async () => {
+    const { agent } = await userAgent();
+    const other = await createUser({ email: 'autre@example.fr' });
+    const secret = await createFood({ name: 'Secret', source: 'user', ownerId: other.id });
+    expect((await agent.get('/api/foods/9999/recipes')).status).toBe(404);
+    expect((await agent.get(`/api/foods/${secret.id}/recipes`)).status).toBe(404);
+    expect((await agent.get('/api/foods/abc/recipes')).status).toBe(400);
   });
 });

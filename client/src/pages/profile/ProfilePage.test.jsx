@@ -287,7 +287,7 @@ describe('Navigation et droits', () => {
       within(nav)
         .getAllByRole('link')
         .map((l) => l.textContent.trim()),
-    ).toEqual(expect.arrayContaining(['Recettes', 'Idées', 'Planning', 'Aliments']));
+    ).toEqual(expect.arrayContaining(['Recettes', 'Assiettes', 'Planning', 'Aliments']));
     expect(within(nav).queryByRole('link', { name: 'Courses' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Administration' })).not.toBeInTheDocument();
   });

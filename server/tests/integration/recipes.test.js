@@ -466,6 +466,30 @@ describe('GET /api/recipes (liste, recherche et filtres)', () => {
     expect(page.body.items.map((i) => i.title)).toEqual(['Publique']);
   });
 
+  it('donne les aliments pesés d’une assiette et le nombre d’étapes d’une recette', async () => {
+    const { user, agent } = await userAgent();
+    const pain = await createFood({ name: 'Pain complet' });
+    await createRecipe(user, {
+      title: 'Assiette',
+      kind: 'idea',
+      ingredients: [
+        { food: pain, grams: 70 },
+        { label: 'Avocat', grams: 80 },
+      ],
+    });
+    await createRecipe(user, { title: 'Recette', instructions: 'Couper.\n\n  \nCuire.\nServir.' });
+
+    const { items } = (await agent.get('/api/recipes?sort=title')).body;
+    const [assiette, recette] = items;
+    expect(assiette.ingredients).toEqual([
+      { label: 'Pain complet', grams: 70 },
+      { label: 'Avocat', grams: 80 },
+    ]);
+    expect(assiette.stepsCount).toBeUndefined();
+    expect(recette.stepsCount).toBe(3);
+    expect(recette.ingredients).toBeUndefined();
+  });
+
   it('filtre par type et par étiquettes (toutes celles demandées)', async () => {
     const { user, agent } = await userAgent();
     const plat = await createTag('Plat', 0);

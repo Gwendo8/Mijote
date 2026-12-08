@@ -97,3 +97,13 @@ export const correctionBody = z
       ),
     { error: 'Indique au moins une valeur à corriger' },
   );
+
+// Aliments les plus utilisés dans mes recettes : 12 par défaut, 50 au plus
+export const frequentQuery = z.object({
+  limit: z.coerce
+    .number({ error: 'Nombre d’aliments invalide' })
+    .int({ error: 'Nombre d’aliments invalide' })
+    .min(1, { error: 'Nombre d’aliments invalide' })
+    .max(50, { error: 'Pas plus de 50 aliments' })
+    .default(12),
+});

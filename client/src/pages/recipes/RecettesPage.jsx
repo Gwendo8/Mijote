@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Link2, Plus, X } from 'lucide-react';
+import { BookOpen, Link2, Plus, Salad, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import ChampRecherche from '../../components/foods/ChampRecherche.jsx';
 import EnTetePage from '../../components/layout/EnTetePage.jsx';
@@ -7,6 +7,7 @@ import FenetreImport from '../../components/recipes/FenetreImport.jsx';
 import ApercuRecette, { LARGEUR_APERCU } from '../../components/recipes/ApercuRecette.jsx';
 import BandeauJour from '../../components/recipes/BandeauJour.jsx';
 import { BarreFiltres, ColonneFiltres } from '../../components/recipes/FiltresRecettes.jsx';
+import ListeAssiettes from '../../components/recipes/ListeAssiettes.jsx';
 import ListeRecettes from '../../components/recipes/ListeRecettes.jsx';
 import FormulaireImport from '../../components/recipes/FormulaireImport.jsx';
 import Bouton from '../../components/ui/Bouton.jsx';
@@ -126,12 +127,12 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       className="lg:w-85"
       value={q}
       onChange={(value) => update({ q: value })}
-      label={idee ? 'Chercher une idée' : 'Chercher une recette'}
+      label={idee ? 'Chercher une assiette' : 'Chercher une recette'}
       placeholder={
         idee
           ? isDesktop
-            ? 'Chercher une idée, un aliment'
-            : 'Chercher une idée'
+            ? 'Chercher une assiette, un aliment'
+            : 'Chercher une assiette'
           : isDesktop
             ? 'Chercher une recette, un ingrédient'
             : 'Chercher une recette'
@@ -148,7 +149,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
 
   return (
     <div style={placeApercu}>
-      <EnTetePage titre={idee ? 'Idées de plats' : 'Recettes'}>
+      <EnTetePage titre={idee ? 'Assiettes' : 'Recettes'}>
         <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
           {isDesktop && champRecherche}
           {!idee && (
@@ -159,15 +160,46 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
           )}
           <Bouton as={Link} to={`${base}/nouveau`}>
             <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-            {idee ? 'Nouvelle idée' : 'Nouvelle recette'}
+            {idee ? 'Nouvelle assiette' : 'Nouvelle recette'}
           </Bouton>
         </div>
       </EnTetePage>
-      {idee && (
-        <p className="mb-4 font-text text-lecture text-encre-2">
-          Des assiettes sans étapes : des aliments et leurs grammes, les calories sont calculées.
-        </p>
-      )}
+      <p className="-mt-1 mb-4 flex items-start gap-2 text-ui text-encre-2">
+        {idee ? (
+          <Salad
+            size={18}
+            strokeWidth={1.8}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-encre"
+          />
+        ) : (
+          <BookOpen
+            size={18}
+            strokeWidth={1.8}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-encre"
+          />
+        )}
+        {idee ? (
+          <span>
+            <b className="font-semibold text-encre">À assembler.</b>{' '}
+            <span className="hidden lg:inline">
+              Des aliments pesés, posés dans l’assiette, sans cuisson ni étapes. Les calories se
+              calculent toutes seules.
+            </span>
+            <span className="lg:hidden">Des aliments pesés, sans étapes.</span>
+          </span>
+        ) : (
+          <span>
+            <b className="font-semibold text-encre">À cuisiner.</b>{' '}
+            <span className="hidden lg:inline">
+              Des ingrédients, des étapes, un temps de préparation. Écrites par toi ou importées
+              depuis un lien.
+            </span>
+            <span className="lg:hidden">Avec des étapes.</span>
+          </span>
+        )}
+      </p>
 
       {notice && (
         <div className="mb-4">
@@ -237,7 +269,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
         className="fixed right-4 bottom-[calc(max(0.375rem,env(safe-area-inset-bottom))+5rem)] z-10 inline-flex min-h-12 items-center gap-2 rounded-coin bg-tomate px-5 font-heading text-ui font-extrabold text-sur-tomate shadow-[0_6px_16px_-6px_rgb(28_34_48/0.35)] hover:brightness-90 lg:hidden"
       >
         <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-        {idee ? 'Nouvelle idée' : 'Nouvelle recette'}
+        {idee ? 'Nouvelle assiette' : 'Nouvelle recette'}
       </Link>
 
       {apercuId && (
@@ -255,9 +287,9 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   );
 }
 
-// « 3 idées », « 1 recette » : le nom suit le type d'écran et le nombre.
+// « 3 assiettes », « 1 recette » : le nom suit le type d'écran et le nombre.
 const nom = (idee, total) =>
-  idee ? (total > 1 ? 'idées' : 'idée') : total > 1 ? 'recettes' : 'recette';
+  idee ? (total > 1 ? 'assiettes' : 'assiette') : total > 1 ? 'recettes' : 'recette';
 
 function Resultats({
   search,
@@ -271,7 +303,7 @@ function Resultats({
   onReset,
 }) {
   if (search.loading)
-    return <Chargement label={idee ? 'Chargement des idées…' : 'Chargement des recettes…'} />;
+    return <Chargement label={idee ? 'Chargement des assiettes…' : 'Chargement des recettes…'} />;
   if (search.error) {
     return (
       <div className="space-y-3">
@@ -285,7 +317,7 @@ function Resultats({
   if (search.items.length === 0) {
     return filtered ? (
       <EtatVide
-        titre={idee ? 'Aucune idée' : 'Aucune recette'}
+        titre={idee ? 'Aucune assiette' : 'Aucune recette'}
         texte="Rien ne correspond à cette recherche. Essaie un autre mot, retire une étiquette ou un filtre."
       >
         <Bouton type="contour" onClick={onReset}>
@@ -297,20 +329,21 @@ function Resultats({
       <EtatVide
         texte={
           idee
-            ? 'Tu n’as pas encore d’idée de plat. Compose une assiette avec des aliments et leurs grammes.'
+            ? 'Tu n’as pas encore d’assiette. Compose une assiette avec des aliments et leurs grammes.'
             : 'Tu n’as pas encore de recette. Écris la première, ou importe-la depuis un lien.'
         }
       >
         <Bouton onClick={onCreate}>
           <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-          {idee ? 'Créer une idée' : 'Créer une recette'}
+          {idee ? 'Créer une assiette' : 'Créer une recette'}
         </Bouton>
       </EtatVide>
     );
   }
+  const Liste = idee ? ListeAssiettes : ListeRecettes;
   return (
     <>
-      <ListeRecettes
+      <Liste
         recipes={search.items}
         userId={userId}
         talons={talons}
@@ -319,8 +352,8 @@ function Resultats({
       />
       {search.total > LIMIT && (
         <p className="mt-3 text-ui text-encre-2">
-          {search.items.length} {idee ? 'idées affichées' : 'recettes affichées'} sur {search.total}{' '}
-          : précise ta recherche pour trouver les autres.
+          {search.items.length} {idee ? 'assiettes affichées' : 'recettes affichées'} sur{' '}
+          {search.total} : précise ta recherche pour trouver les autres.
         </p>
       )}
     </>

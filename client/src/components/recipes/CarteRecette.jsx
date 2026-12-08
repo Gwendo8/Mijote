@@ -1,4 +1,4 @@
-import { Clock, Users } from 'lucide-react';
+import { Clock, ListOrdered, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import Anneau from '../ui/Anneau.jsx';
 import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
@@ -7,6 +7,7 @@ import { displayNameFor } from '../../utils/names.js';
 
 // Une recette dans la liste : carte blanche centrée (anneau avec photo, titre, calories par part,
 // protéines, durée et parts), qui est un lien vers la fiche (DESIGN.md § 6).
+// `recipe.stepsCount` (nombre d'étapes, renvoyé par la liste de l'API) : « 6 étapes » à côté de la durée, s'il est là.
 // `userId` sert à écrire « de Léa » sous les recettes des autres.
 // `talon` : { libelle: 'Mer. midi', papier: 'menthe' }, posé en haut à gauche si la recette est au planning.
 // `onOpen(id)` (PC) : un clic ouvre l'aperçu à droite au lieu de la fiche ; Ctrl ou Cmd + clic ouvre toujours la fiche.
@@ -67,6 +68,12 @@ export default function CarteRecette({ recipe, userId, talon, onOpen, choisie = 
             <span className="inline-flex items-center gap-1">
               <Clock size={14} strokeWidth={1.9} aria-hidden="true" />
               {formatMinutes(total)}
+            </span>
+          )}
+          {recipe.stepsCount > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <ListOrdered size={14} strokeWidth={1.9} aria-hidden="true" />
+              {recipe.stepsCount} {recipe.stepsCount > 1 ? 'étapes' : 'étape'}
             </span>
           )}
           <span className="inline-flex items-center gap-1">

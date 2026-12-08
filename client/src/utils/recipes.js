@@ -1,4 +1,4 @@
-// Petits outils d'affichage et de calcul des recettes (et des idées de plats, qui ont la même forme).
+// Petits outils d'affichage et de calcul des recettes (et des assiettes, qui ont la même forme).
 import { ApiError } from '../services/api.js';
 import { formatNombre, parseDecimal } from './foods.js';
 
@@ -14,14 +14,14 @@ export function formatMinutes(minutes) {
 export const totalMinutes = (recipe) =>
   (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
 
-// Où vivent les écrans : les recettes sous /recettes, les idées de plats sous /idees.
-export const basePath = (kind) => (kind === 'idea' ? '/idees' : '/recettes');
+// Où vivent les écrans : les recettes sous /recettes, les assiettes sous /assiettes.
+export const basePath = (kind) => (kind === 'idea' ? '/assiettes' : '/recettes');
 
-// Recettes et idées partagent les mêmes numéros : /idees/12 peut désigner une recette. Dans ce cas, l'écran
+// Recettes et assiettes partagent les mêmes numéros : /assiettes/12 peut désigner une recette. Dans ce cas, l'écran
 // répond comme si rien n'existait à cette adresse (choix de l'utilisatrice, 2026-11-22).
 export const introuvable = (kind) =>
   kind === 'idea'
-    ? 'Idée introuvable : elle n’existe pas ou a été supprimée.'
+    ? 'Assiette introuvable : elle n’existe pas ou a été supprimée.'
     : 'Recette introuvable : elle n’existe pas ou a été supprimée.';
 
 export const formatParts = (servings) => `${servings} ${servings > 1 ? 'parts' : 'part'}`;

@@ -15,7 +15,7 @@ import MessageErreur from '../ui/MessageErreur.jsx';
 import AlimentLigne from './AlimentLigne.jsx';
 import ChampRecherche from './ChampRecherche.jsx';
 
-// Sélecteur d'aliment réutilisable (formulaire de recette, idées de plats, planning) :
+// Sélecteur d'aliment réutilisable (formulaire de recette, assiettes, planning) :
 // 1. on cherche, 2. on touche un aliment, 3. on donne les grammes, 4. « Ajouter » appelle `onAdd({ food, grams })`.
 // `demanderPoids` (« Relier ») : sans calcul possible, un message demande le poids réel.
 // Avec `quantite` (lue dans le texte d'une ligne, voir utils/quantites.js), le choix de l'aliment remplit les grammes

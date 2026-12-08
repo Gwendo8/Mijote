@@ -27,11 +27,11 @@ export default function SupprimerRecette({ recipe }) {
     <>
       <Bouton type="contour" onClick={() => setAsking(true)}>
         <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
-        Supprimer {idee ? 'l’idée' : 'la recette'}
+        Supprimer {idee ? 'l’assiette' : 'la recette'}
       </Bouton>
       {asking && (
         <DialogueConfirmation
-          titre={`Supprimer ${idee ? 'l’idée' : 'la recette'} ?`}
+          titre={`Supprimer ${idee ? 'l’assiette' : 'la recette'} ?`}
           message={`« ${recipe.title} » sera supprimée pour de bon, avec sa photo. Les copies faites par d’autres personnes restent. Dans le planning, les cases qui l’utilisaient gardent son titre en texte libre.`}
           confirmLabel={`Supprimer « ${recipe.title} »`}
           pending={remove.pending}

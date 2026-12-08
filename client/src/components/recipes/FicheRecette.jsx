@@ -38,7 +38,7 @@ export default function FicheRecette({ recipe, avecEtapes = false }) {
         as="h2"
         sousTitre={[
           idee
-            ? `idée de plat, ${formatParts(recipe.servings)}`
+            ? `assiette, ${formatParts(recipe.servings)}`
             : `recette pour ${formatParts(recipe.servings)}`,
           temps,
         ]
@@ -68,16 +68,16 @@ export default function FicheRecette({ recipe, avecEtapes = false }) {
       {!(idee && recipe.servings === 1) && (
         <SelecteurParts value={servings} onChange={setServings} />
       )}
-      {idee && <TicketPartie>Dans l’assiette</TicketPartie>}
+      {idee && <TicketPartie>À peser</TicketPartie>}
       <ul className="mt-3">
         {recipe.ingredients.map((ingredient) =>
           idee ? (
             <LigneIngredient
               key={ingredient.id}
               label={ingredient.label}
-              cochable={false}
+              grams={scaleGrams(ingredient.grams, factor)}
+              grand
               detail={detailAliment(ingredient, factor)}
-              valeur={kcalAliment(ingredient, factor)}
             />
           ) : (
             <LigneIngredient
@@ -133,21 +133,18 @@ export default function FicheRecette({ recipe, avecEtapes = false }) {
   );
 }
 
-// Idée de plat : sous le nom, « Ciqual, 150 g » (l'origine de l'aliment et ses grammes).
+// Assiette : sous le nom, l'origine de l'aliment et les calories de la ligne pour les grammes affichés
+// (« Ciqual, 105 kcal ») ; les grammes eux-mêmes sont en gros à droite.
 function detailAliment(ingredient, factor) {
   const grams = scaleGrams(ingredient.grams, factor);
+  const kcal = ingredient.food?.energyKcal;
   return [
     ingredient.food ? sourceLabel(ingredient.food.source) : null,
-    grams !== null ? `${formatNombre(grams)} g` : 'grammes à compléter',
+    grams === null ? 'grammes à compléter' : null,
+    grams !== null && kcal !== null && kcal !== undefined
+      ? `${formatNombre((kcal * grams) / 100, 0)} kcal`
+      : null,
   ]
     .filter(Boolean)
     .join(', ');
-}
-
-// Les calories de la ligne, pour les grammes affichés ; « ? » si l'aliment ou les grammes manquent.
-function kcalAliment(ingredient, factor) {
-  const grams = scaleGrams(ingredient.grams, factor);
-  const kcal = ingredient.food?.energyKcal;
-  if (grams === null || kcal === null || kcal === undefined) return '?';
-  return formatNombre((kcal * grams) / 100, 0);
 }

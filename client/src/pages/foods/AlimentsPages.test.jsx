@@ -31,6 +31,12 @@ const siggis = {
 const mine = { ...skyr, id: 4, source: 'user', name: 'Skyr maison', category: null, isMine: true };
 const page = (items) => ({ body: { items, total: items.length, page: 1, limit: 50 } });
 
+// Avant toute recherche, la page charge le carnet ; sur une fiche, mes recettes qui utilisent l'aliment.
+const carnet = {
+  'GET /foods/mine?limit=6': page([]),
+  'GET /foods/frequent?limit=12': { body: [] },
+};
+
 function setDesktop(matches) {
   window.matchMedia = vi.fn().mockImplementation(() => ({
     matches,
@@ -50,10 +56,11 @@ describe.each([
 ])('Aliments, recherche (%s)', (_name, desktop) => {
   beforeEach(() => setDesktop(desktop));
 
-  it('invite à chercher tant qu’il n’y a pas 2 lettres, et est accessible', async () => {
-    mockApi({ 'GET /auth/me': { body: alice } });
+  it('montre le carnet tant qu’il n’y a pas 2 lettres, et est accessible', async () => {
+    mockApi({ 'GET /auth/me': { body: alice }, ...carnet });
     const { container } = renderApp('/aliments');
-    expect(await screen.findByText('Cherche un aliment')).toBeInTheDocument();
+    expect(await screen.findByText(/pas encore créé d’aliment/)).toBeInTheDocument();
+    expect(screen.getByText(/apparaîtront ici/)).toBeInTheDocument();
     await expectNoA11yViolations(container);
   });
 
@@ -64,7 +71,8 @@ describe.each([
     });
     const { container } = renderApp('/aliments?q=skyr');
     expect(await screen.findByText('Skyr nature')).toBeInTheDocument();
-    expect(screen.getByText("Skyr nature 0 %, Siggi's")).toBeInTheDocument();
+    expect(screen.getByText('Skyr nature 0 %')).toBeInTheDocument();
+    expect(screen.getByText("Siggi's, produit Open Food Facts")).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([u]) => String(u).includes('q=skyr'))).toBe(true);
     await expectNoA11yViolations(container);
   });
@@ -96,7 +104,7 @@ describe.each([
     renderApp('/aliments?q=skyr');
     await screen.findByText('Skyr nature');
     await userEvent.click(screen.getByRole('button', { name: /Open Food Facts/ }));
-    expect(await screen.findByText("Skyr nature 0 %, Siggi's")).toBeInTheDocument();
+    expect(await screen.findByText('Skyr nature 0 %')).toBeInTheDocument();
   });
 
   it('cherche tout seul chez Open Food Facts quand la base trouve moins de 3 aliments', async () => {
@@ -106,9 +114,7 @@ describe.each([
       'GET /foods/off/search?q=skyr': page([siggis]),
     });
     renderApp('/aliments?q=skyr');
-    expect(
-      await screen.findByText("Skyr nature 0 %, Siggi's", {}, { timeout: 3000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Skyr nature 0 %', {}, { timeout: 3000 })).toBeInTheDocument();
     const offCalls = fetchMock.mock.calls.filter(([u]) => String(u).includes('/off/search'));
     expect(offCalls).toHaveLength(1);
   });
@@ -167,10 +173,10 @@ describe('Aliments, scan du code-barres', () => {
   beforeEach(() => setDesktop(true));
 
   async function openScan(handlers) {
-    mockApi({ 'GET /auth/me': { body: alice }, ...handlers });
+    mockApi({ 'GET /auth/me': { body: alice }, ...carnet, ...handlers });
     renderApp('/aliments');
     // Deux boutons existent (PC et téléphone, un seul visible grâce au CSS) : on prend le premier
-    await screen.findByText('Cherche un aliment');
+    await screen.findByText(/pas encore créé d’aliment/);
     await userEvent.click(screen.getAllByRole('button', { name: 'Scanner un code-barres' })[0]);
     return screen.findByRole('dialog');
   }
@@ -179,12 +185,13 @@ describe('Aliments, scan du code-barres', () => {
     const dialog = await openScan({
       'GET /foods/barcode/5060334870123': { body: siggis },
       'GET /foods/2': { body: siggis },
+      'GET /foods/2/recipes': { body: [] },
     });
     await userEvent.type(within(dialog).getByLabelText('Code-barres'), '5 060 334 870 123');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Chercher' }));
     expect(await within(dialog).findByText(/Skyr nature 0 %/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Utiliser cet aliment' }));
-    expect(await screen.findByText(/pour une portion/i)).toBeInTheDocument();
+    expect(await screen.findByText('Ta portion')).toBeInTheDocument();
   });
 
   it('refuse un numéro trop court sans appeler l’API', async () => {
@@ -217,7 +224,11 @@ describe('Fiche d’un aliment', () => {
       isCorrected: true,
       original: { name: 'Skyr nature', energyKcal: 65, proteinsG: 10.4 },
     };
-    mockApi({ 'GET /auth/me': { body: alice }, 'GET /foods/1': { body: corrected } });
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/1': { body: corrected },
+      'GET /foods/1/recipes': { body: [] },
+    });
     const { container } = renderApp('/aliments/1');
     const input = await screen.findByLabelText('Poids de la portion, en grammes');
     await userEvent.clear(input);
@@ -230,13 +241,21 @@ describe('Fiche d’un aliment', () => {
   });
 
   it('montre « Corriger » seulement à un admin, sur un aliment commun', async () => {
-    mockApi({ 'GET /auth/me': { body: alice }, 'GET /foods/1': { body: skyr } });
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/1': { body: skyr },
+      'GET /foods/1/recipes': { body: [] },
+    });
     const { unmount } = renderApp('/aliments/1');
-    await screen.findByText(/pour une portion/i);
+    await screen.findByText('Ta portion');
     expect(screen.queryByRole('button', { name: 'Corriger' })).not.toBeInTheDocument();
     unmount();
 
-    mockApi({ 'GET /auth/me': { body: admin }, 'GET /foods/1': { body: skyr } });
+    mockApi({
+      'GET /auth/me': { body: admin },
+      'GET /foods/1': { body: skyr },
+      'GET /foods/1/recipes': { body: [] },
+    });
     renderApp('/aliments/1');
     expect(await screen.findByRole('button', { name: 'Corriger' })).toBeInTheDocument();
   });
@@ -245,6 +264,7 @@ describe('Fiche d’un aliment', () => {
     const fetchMock = mockApi({
       'GET /auth/me': { body: admin },
       'GET /foods/1': { body: skyr },
+      'GET /foods/1/recipes': { body: [] },
       'PUT /admin/foods/1/correction': { body: { ...skyr, energyKcal: 65 } },
     });
     renderApp('/aliments/1');
@@ -263,7 +283,11 @@ describe('Fiche d’un aliment', () => {
   });
 
   it('propose « Modifier » pour mon aliment', async () => {
-    mockApi({ 'GET /auth/me': { body: alice }, 'GET /foods/4': { body: mine } });
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/4': { body: mine },
+      'GET /foods/4/recipes': { body: [] },
+    });
     renderApp('/aliments/4');
     expect(await screen.findByRole('link', { name: 'Modifier' })).toHaveAttribute(
       'href',
@@ -364,6 +388,7 @@ describe('Aliment perso (formulaire)', () => {
     mockApi({
       'GET /auth/me': { body: alice },
       'GET /foods/4': { body: mine },
+      'GET /foods/4/recipes': { body: [] },
       'DELETE /foods/4': { body: { result: 'archived' } },
       'GET /foods/mine?limit=50': page([]),
     });
@@ -376,8 +401,93 @@ describe('Aliment perso (formulaire)', () => {
   });
 
   it('refuse de modifier l’aliment d’un autre', async () => {
-    mockApi({ 'GET /auth/me': { body: alice }, 'GET /foods/1': { body: skyr } });
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/1': { body: skyr },
+      'GET /foods/1/recipes': { body: [] },
+    });
     renderApp('/aliments/1/modifier');
     expect(await screen.findByText(/que tes propres aliments/)).toBeInTheDocument();
+  });
+});
+
+describe('Aliments, le carnet et la fiche en pleine page', () => {
+  beforeEach(() => {
+    setDesktop(false);
+    window.localStorage.clear();
+  });
+
+  const yaourt = {
+    ...skyr,
+    id: 9,
+    name: 'Yaourt nature',
+    energyKcal: 46,
+    measures: {
+      gramsPerMl: 1.03,
+      gramsPerMlSource: 'reference',
+      pieceGrams: null,
+      source: 'USDA FoodData Central (densité : fdc 1)',
+    },
+  };
+
+  it('montre mes aliments et ceux qui reviennent dans mes recettes', async () => {
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/mine?limit=6': page([mine]),
+      'GET /foods/frequent?limit=12': { body: [{ food: skyr, uses: 5 }] },
+    });
+    const { container } = renderApp('/aliments');
+    expect(await screen.findByText('Skyr maison')).toBeInTheDocument();
+    expect(screen.getByText('Skyr nature')).toBeInTheDocument();
+    expect(screen.getByText('5 recettes')).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+  });
+
+  it('garde les aliments ouverts dans « Vus récemment », qu’on peut effacer', async () => {
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/9': { body: yaourt },
+      'GET /foods/9/recipes': { body: [] },
+      ...carnet,
+    });
+    const { router, unmount } = renderApp('/aliments/9');
+    await screen.findByText('Ta portion');
+    unmount();
+    renderApp('/aliments');
+    expect(await screen.findByText('Vus récemment')).toBeInTheDocument();
+    expect(screen.getByText('Yaourt nature')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer' }));
+    expect(screen.queryByText('Vus récemment')).not.toBeInTheDocument();
+    expect(router).toBeDefined();
+  });
+
+  it('une mesure ménagère remplit les grammes, et l’étiquette suit', async () => {
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/9': { body: yaourt },
+      'GET /foods/9/recipes': {
+        body: [{ id: 3, kind: 'recipe', title: 'Sauce yaourt', photoUrl: null, grams: 150 }],
+      },
+    });
+    const { container } = renderApp('/aliments/9');
+    await userEvent.click(await screen.findByRole('button', { name: /1 c\. à soupe · 15 g/ }));
+    expect(screen.getByLabelText('Poids de la portion, en grammes')).toHaveValue('15');
+    expect(screen.getByText('Pour 15 g')).toBeInTheDocument();
+    expect(screen.getByText('7 kcal')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Sauce yaourt/ })).toHaveAttribute(
+      'href',
+      '/recettes/3',
+    );
+    await expectNoA11yViolations(container);
+  });
+
+  it('dit quand l’aliment n’est dans aucune recette', async () => {
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/9': { body: yaourt },
+      'GET /foods/9/recipes': { body: [] },
+    });
+    renderApp('/aliments/9');
+    expect(await screen.findByText(/n’est dans aucune de tes recettes/)).toBeInTheDocument();
   });
 });

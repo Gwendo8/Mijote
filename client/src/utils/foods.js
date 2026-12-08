@@ -51,11 +51,27 @@ export function foodSummary(food) {
   return [sourceLabel(food.source), proteins].filter(Boolean).join(', ');
 }
 
-// Pour une portion en grammes : calories et protéines (null si la valeur de l'aliment est inconnue).
+// Pour une portion en grammes : calories et macros (null si la valeur de l'aliment est inconnue).
 export function portionValues(food, grams) {
   const factor = Number.isFinite(grams) ? grams / 100 : null;
-  const scale = (value) => (factor === null || value === null ? null : value * factor);
-  return { kcal: scale(food.energyKcal), proteinsG: scale(food.proteinsG) };
+  const scale = (value) =>
+    factor === null || value === null || value === undefined ? null : value * factor;
+  return {
+    kcal: scale(food.energyKcal),
+    proteinsG: scale(food.proteinsG),
+    carbsG: scale(food.carbsG),
+    fatsG: scale(food.fatsG),
+  };
+}
+
+// Sous le nom d'un aliment (liste, tableau, fiche) : d'où il vient.
+// « Ciqual, yaourts et spécialités laitières », « Mon aliment », « Danone, produit Open Food Facts ».
+export function foodOrigine(food) {
+  if (food.source === 'user') return 'Mon aliment';
+  if (food.source === 'off') {
+    return [food.brand?.trim(), 'produit Open Food Facts'].filter(Boolean).join(', ');
+  }
+  return [sourceLabel(food.source), food.category].filter(Boolean).join(', ');
 }
 
 // Code-barres saisi : chiffres seulement (les espaces et tirets sont ignorés).

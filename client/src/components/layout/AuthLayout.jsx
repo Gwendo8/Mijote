@@ -9,7 +9,7 @@ import PHOTO_DAL from '../../assets/photos/dal.webp';
 
 const SOURCES = 'Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central';
 const PHRASE =
-  'Tes recettes, tes idées de plats et ta semaine de repas. Les calories sont déjà comptées.';
+  'Tes recettes, tes assiettes et ta semaine de repas. Les calories sont déjà comptées.';
 
 // Cadre des écrans publics (connexion, inscription, mot de passe), DESIGN.md § 6 « Connexion ».
 // Téléphone : anneau avec photo et « Mijote », trois petits tickets de couleur en biais, puis le formulaire.

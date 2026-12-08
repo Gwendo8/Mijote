@@ -11,6 +11,7 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage.jsx';
 import AlimentFormPage from './pages/foods/AlimentFormPage.jsx';
 import AlimentPage from './pages/foods/AlimentPage.jsx';
 import AlimentsPage from './pages/foods/AlimentsPage.jsx';
+import RedirectionAssiette from './components/recipes/RedirectionAssiette.jsx';
 import RecetteFormPage from './pages/recipes/RecetteFormPage.jsx';
 import RecettePage from './pages/recipes/RecettePage.jsx';
 import RecettesPage from './pages/recipes/RecettesPage.jsx';
@@ -68,18 +69,21 @@ export const routes = [
                 element: <RecetteFormPage />,
                 handle: PLEINE_LARGEUR,
               },
-              { path: '/idees', element: <RecettesPage kind="idea" /> },
+              { path: '/assiettes', element: <RecettesPage kind="idea" /> },
               {
-                path: '/idees/nouveau',
+                path: '/assiettes/nouveau',
                 element: <RecetteFormPage kind="idea" />,
                 handle: PLEINE_LARGEUR,
               },
-              { path: '/idees/:id', element: <RecettePage kind="idea" /> },
+              { path: '/assiettes/:id', element: <RecettePage kind="idea" /> },
               {
-                path: '/idees/:id/modifier',
+                path: '/assiettes/:id/modifier',
                 element: <RecetteFormPage kind="idea" />,
                 handle: PLEINE_LARGEUR,
               },
+              // Ancien nom des assiettes : les anciennes adresses renvoient vers les nouvelles
+              { path: '/idees/*', element: <RedirectionAssiette /> },
+              { path: '/idees', element: <RedirectionAssiette /> },
               { path: '/planning', element: <PlanningPage /> },
               { path: '/planning/reglages', element: <ReglagesPlanningPage /> },
               { path: '/planning/partages', element: <PlanningsPartagesPage /> },

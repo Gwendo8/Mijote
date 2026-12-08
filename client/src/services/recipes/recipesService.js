@@ -1,6 +1,6 @@
 import { apiFetch } from '../api.js';
 
-// Recettes et idées de plats (API.md, section 5) : une seule famille de routes, `kind` dit laquelle.
+// Recettes et assiettes (API.md, section 5) : une seule famille de routes, `kind` dit laquelle.
 function query(params) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
