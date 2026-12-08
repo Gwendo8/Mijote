@@ -32,6 +32,24 @@ describe('Profil', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('ouvre la ligne choisie dans le panneau de droite (Mes infos par défaut)', async () => {
+    mockApi({ 'GET /auth/me': { body: alice } });
+    renderApp('/profil');
+    expect(await screen.findByRole('heading', { name: 'Modifier mes infos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Prénom, Alice' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Mot de passe' }));
+    expect(screen.getByRole('heading', { name: 'Changer le mot de passe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mot de passe' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(screen.queryByLabelText('Prénom')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('enregistre le nom et pose le tampon de confirmation', async () => {
     const fetchMock = mockApi({
       'GET /auth/me': { body: alice },
@@ -95,6 +113,7 @@ describe('Profil', () => {
       'PUT /me/password': { status: 204 },
     });
     renderApp('/profil');
+    await userEvent.click(await screen.findByRole('button', { name: 'Mot de passe' }));
     const current = (await screen.findAllByLabelText('Mot de passe actuel'))[0];
     await userEvent.type(current, 'ancien1!');
     await userEvent.type(screen.getByLabelText('Nouveau'), 'court');
@@ -116,6 +135,7 @@ describe('Profil', () => {
   it('garde le thème choisi sur l’appareil (clair par défaut)', async () => {
     mockApi({ 'GET /auth/me': { body: alice } });
     renderApp('/profil');
+    await userEvent.click(await screen.findByRole('button', { name: /^Thème/ }));
     expect(await screen.findByRole('button', { name: 'Clair' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -153,6 +173,7 @@ describe('Profil', () => {
       },
     });
     renderApp('/profil');
+    await userEvent.click(await screen.findByRole('button', { name: 'Déconnecter mes appareils' }));
     await userEvent.click(
       await screen.findByRole('button', { name: 'Me déconnecter de tous les appareils' }),
     );
@@ -218,8 +239,8 @@ describe('Nom manquant', () => {
     setDesktop(false);
     mockApi({ 'GET /auth/me': { body: { ...alice, lastName: '' } } });
     renderApp('/profil');
-    await userEvent.click(await screen.findByRole('button', { name: 'complète-le' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Nom, à compléter' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Modifier mes infos');
   });
 
   it('ne dit rien quand le nom est là', async () => {
@@ -239,11 +260,12 @@ describe('Profil sur téléphone', () => {
       'PATCH /me': { body: { ...alice, firstName: 'Alice D.' } },
     });
     const { container } = renderApp('/profil');
-    expect(await screen.findByText('compte créé le')).toBeInTheDocument();
+    expect(await screen.findByText(/sur Mijote depuis le/)).toBeInTheDocument();
+    expect(screen.getByText('Alice Martin')).toBeInTheDocument();
     expect(screen.queryByLabelText('Prénom')).not.toBeInTheDocument();
     await expectNoA11yViolations(container);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Modifier' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Prénom, Alice' }));
     const dialog = screen.getByRole('dialog');
     const name = within(dialog).getByLabelText('Prénom');
     await userEvent.clear(name);
@@ -324,6 +346,7 @@ describe('Navigation et droits', () => {
       },
     });
     renderApp('/profil');
+    await userEvent.click(await screen.findByRole('button', { name: 'Mot de passe' }));
     await userEvent.type((await screen.findAllByLabelText('Mot de passe actuel'))[0], 'ancien1!');
     await userEvent.type(screen.getByLabelText('Nouveau'), 'nouveau1!');
     await userEvent.click(screen.getByRole('button', { name: 'Changer le mot de passe' }));

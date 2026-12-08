@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import Bouton from '../../components/ui/Bouton.jsx';
 import Champ from '../../components/ui/Champ.jsx';
 import DialogueConfirmation from '../../components/ui/DialogueConfirmation.jsx';
 import { useDeleteAccount } from '../../hooks/me/useDeleteAccount.js';
 import { deleteAccountSchema } from '../../schemas/auth.js';
 import { validate } from '../../utils/validate.js';
+import Ligne from './Ligne.jsx';
 
-// Zone « Supprimer mon compte » : encadré rouge, puis une fenêtre qui demande le mot de passe.
+// Ligne rouge « Supprimer mon compte » (dans la liste de Mon compte), puis une fenêtre qui demande le mot de passe.
 export default function DeleteAccount() {
   const navigate = useNavigate();
   const del = useDeleteAccount();
@@ -35,21 +35,14 @@ export default function DeleteAccount() {
   }
 
   return (
-    <section
-      aria-labelledby="supprimer-compte"
-      className="rounded-coin border-[1.5px] border-erreur bg-erreur-fond p-4"
-    >
-      <h2 id="supprimer-compte" className="text-ui font-extrabold text-erreur">
-        Supprimer mon compte
-      </h2>
-      <p className="mt-2 mb-3 font-text text-ui leading-[1.5]">
-        Tout ce qui t’appartient sera supprimé pour de bon : recettes, idées, aliments perso,
-        planning. Les copies faites par d’autres restent chez eux.
-      </p>
-      <Bouton type="danger" onClick={() => setOpen(true)} className="lg:min-h-10">
-        <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
-        Supprimer mon compte
-      </Bouton>
+    <>
+      <Ligne
+        icone={Trash2}
+        libelle="Supprimer mon compte"
+        rouge
+        chevron={false}
+        onClick={() => setOpen(true)}
+      />
       {open && (
         <DialogueConfirmation
           titre="Supprimer le compte"
@@ -70,6 +63,6 @@ export default function DeleteAccount() {
           />
         </DialogueConfirmation>
       )}
-    </section>
+    </>
   );
 }
