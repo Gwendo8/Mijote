@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijote, variante 18 : Mon compte sans pointillés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fond: #F4F6FA; --surface: #FFFFFF; --encre: #1C2230; --encre-2: #5A6275; --trait: #E3E7EF;
+  --tomate: #D63A2F; --tomate-fonce: #B92F25; --tomate-clair: #FDE8E5;
+  --prot: #3B6FE0; --gluc: #F5B82E; --lip: #EC5B8C;
+  --erreur: #A3211A; --erreur-fond: #FBEAEA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Rubik", system-ui, sans-serif; background: #E6EAF2; color: var(--encre); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.chiffre { font-variant-numeric: tabular-nums; }
+
+/* Page d'aperçu */
+.intro { max-width: 1180px; margin: 0 auto; padding: 36px 24px 8px; }
+.intro h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.intro p { max-width: 80ch; margin-top: 10px; font-size: 16px; color: #3E4558; }
+section.zone { max-width: 1500px; margin: 0 auto; padding: 36px 24px; border-top: 2px dashed #c9cfdb; }
+.zone > h2 { font-size: 26px; font-weight: 800; }
+.zone > p.but { color: #3E4558; margin: 6px 0 22px; max-width: 86ch; }
+.rangee { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.rangee + .rangee { margin-top: 28px; }
+figure { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { color: #3E4558; font-size: 14px; max-width: 62ch; }
+figure:has(> .tel) { width: 360px; }
+figcaption b { color: var(--encre); font-size: 16px; display: block; margin-bottom: 2px; }
+.capture { border: 1px solid #c9cfdb; border-radius: 12px; display: block; }
+.avis { background: #fff; border-radius: 16px; padding: 22px 26px; max-width: 900px; }
+.avis p + p, .avis ul { margin-top: 10px; }
+.avis ul { padding-left: 20px; }
+.avis li { margin-top: 4px; }
+
+/* Anneau des macros */
+.anneau { position: relative; border-radius: 50%; flex: none; }
+.anneau::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--prot) 0 30%, var(--gluc) 0 72%, var(--lip) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); }
+.anneau .centre { position: absolute; inset: calc(var(--ep) + var(--jeu)); border-radius: 50%; background: var(--tomate-clair); color: var(--tomate-fonce); display: grid; place-items: center; font-weight: 800; letter-spacing: -.02em; }
+.anneau.logo-a .centre { background: var(--surface); }
+
+/* Boutons, champs, puces */
+.btn { height: 50px; padding: 0 18px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; border: 1.5px solid var(--trait); background: var(--surface); white-space: nowrap; color: var(--encre); }
+.btn .ico { width: 18px; height: 18px; }
+.btn.principal { background: var(--tomate); color: #fff; border-color: var(--tomate); }
+.btn.noir { background: var(--encre); color: #fff; border-color: var(--encre); }
+.btn.danger { background: var(--erreur); color: #fff; border-color: var(--erreur); }
+.btn.petit { height: 40px; padding: 0 14px; font-size: 15px; }
+.btn.large { width: 100%; }
+.lien { color: var(--encre); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--tomate); text-decoration-thickness: 2px; }
+.champ { display: flex; flex-direction: column; gap: 6px; }
+.champ label { font-size: 14px; font-weight: 600; }
+.saisie { display: flex; align-items: center; gap: 10px; height: 50px; border-radius: 8px; background: var(--fond); border: 1.5px solid var(--trait); padding: 0 14px; font-size: 16px; color: var(--encre); }
+.saisie.focus { border-color: var(--encre); background: #fff; }
+.saisie .vide { color: var(--encre-2); }
+.saisie .ico { margin-left: auto; color: var(--encre-2); width: 18px; height: 18px; }
+.points { letter-spacing: .12em; font-size: 18px; }
+.regles { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.regles li { display: flex; align-items: center; gap: 8px; color: var(--encre-2); }
+.regles li.ok { color: var(--tomate); font-weight: 700; }
+.regles .ico { width: 14px; height: 14px; stroke-width: 2.4; }
+.aide { font-size: 14px; color: var(--encre-2); }
+.puces3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.puce { height: 40px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--trait); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.puce.actif { background: var(--encre); border-color: var(--encre); color: #fff; }
+.puce .ico { width: 16px; height: 16px; }
+
+/* Cadre ordinateur */
+.pc { width: 1440px; height: 900px; zoom: .6; border: 14px solid #12151C; border-radius: 20px; overflow: hidden; background: var(--fond); display: flex; flex: none; position: relative; }
+.menu { width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--trait); padding: 26px 16px 22px; display: flex; flex-direction: column; gap: 4px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; letter-spacing: -.02em; padding: 0 10px 22px; }
+.menu a { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; border-radius: 14px; font-weight: 600; color: var(--encre-2); font-size: 17px; }
+.menu a.actif { background: var(--tomate-clair); color: var(--tomate-fonce); }
+.menu .pousse { margin-top: auto; }
+.menu .sources { font-size: 12px; color: var(--encre-2); padding: 10px 12px 0; }
+.contenu { padding: 30px 34px; flex: 1; min-width: 0; }
+.pc h3.ecran { font-size: 32px; font-weight: 800; letter-spacing: -.025em; margin-bottom: 22px; }
+.version { font-size: 14px; color: var(--encre-2); font-variant-numeric: tabular-nums; }
+
+/* Cadre téléphone */
+.tel { width: 360px; height: 760px; border: 10px solid #12151C; border-radius: 42px; overflow: hidden; background: var(--fond); flex: none; position: relative; display: flex; flex-direction: column; }
+.etat { height: 30px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 600; }
+.defile { padding: 4px 16px 100px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; flex: 1; }
+.defile.suite { padding-top: 0; }
+.defile > * { flex: none; }
+.tel .puce { font-size: 13px; padding: 0 4px; }
+.entete { display: flex; align-items: center; gap: 12px; margin: 4px 0 4px; }
+.retour { width: 44px; height: 44px; border-radius: 50%; background: var(--tomate-clair); color: var(--tomate-fonce); display: grid; place-items: center; flex: none; }
+.entete h3 { font-size: 26px; font-weight: 800; letter-spacing: -.025em; }
+.onglets { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--trait); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 18px; z-index: 1; }
+.onglets a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--encre-2); padding: 4px 0; }
+.repere { font-size: 12.5px; color: var(--encre-2); text-align: center; border: 1.5px dashed #C5CBD8; border-radius: 10px; padding: 4px 8px; background: rgba(255,255,255,.5); }
+.voile { position: absolute; inset: 0; background: rgba(28,34,48,.45); z-index: 2; }
+.feuille { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 20px 26px; display: flex; flex-direction: column; gap: 14px; z-index: 3; }
+.feuille .poignee { width: 44px; height: 5px; border-radius: 3px; background: #C5CBD8; align-self: center; }
+.feuille .f-tete { display: flex; align-items: center; justify-content: space-between; }
+.feuille h4 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.fermer { width: 40px; height: 40px; border-radius: 50%; background: var(--fond); display: grid; place-items: center; color: var(--encre-2); }
+
+/* ===== A : liste de réglages ===== */
+.a-profil { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 14px; padding: 14px; }
+.initiales { width: 52px; height: 52px; border-radius: 50%; background: var(--tomate-clair); color: var(--tomate-fonce); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.a-profil b { display: block; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.a-profil small { display: block; font-size: 14px; color: var(--encre-2); }
+.groupe { display: flex; flex-direction: column; gap: 6px; }
+.groupe > h5 { font-size: 13px; font-weight: 600; color: var(--encre-2); padding: 0 4px; }
+.liste { background: var(--surface); border-radius: 14px; overflow: hidden; }
+.ligne { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; font-size: 15px; }
+.ligne + .ligne { border-top: 1px solid var(--trait); }
+.ligne > .ico { width: 18px; height: 18px; color: var(--encre-2); }
+.ligne .lib { font-weight: 500; white-space: nowrap; }
+.ligne .val { margin-left: auto; color: var(--encre-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ligne .chev { width: 16px; height: 16px; color: #9AA1B1; margin-left: 2px; }
+.ligne .lib + .chev { margin-left: auto; }
+.ligne.choisie { background: var(--tomate-clair); }
+.ligne.choisie .lib { color: var(--tomate-fonce); font-weight: 700; }
+.ligne.choisie .chev { color: var(--tomate-fonce); }
+.ligne.rouge, .ligne.rouge > .ico { color: var(--erreur); }
+.ligne.rouge .lib { font-weight: 700; }
+.ligne.forte .lib { font-weight: 700; }
+.ligne .bientot { margin-left: auto; font-size: 12.5px; color: var(--encre-2); border: 1.5px dashed #C5CBD8; border-radius: 8px; padding: 1px 8px; }
+.groupe > .pied { font-size: 13px; color: var(--encre-2); padding: 0 4px; line-height: 1.45; }
+.a-pc { display: grid; grid-template-columns: 420px minmax(0, 640px); gap: 30px; align-items: start; }
+.a-pc .colonne { display: flex; flex-direction: column; gap: 16px; }
+.a-pc .ligne { min-height: 52px; font-size: 16px; }
+.detail { background: var(--surface); border-radius: 16px; padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+.detail h4 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.detail .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ===== B : en-tête de profil et cartes ===== */
+.b-tete { background: var(--surface); border-radius: 16px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.b-tete b { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.b-tete small { font-size: 14px; color: var(--encre-2); display: block; }
+.b-carte { background: var(--surface); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.b-carte .c-tete { display: flex; align-items: center; gap: 10px; }
+.b-carte .c-tete h4 { font-size: 17px; font-weight: 700; margin-right: auto; }
+.b-carte .c-tete > .ico { color: var(--encre-2); width: 18px; height: 18px; }
+.b-carte .c-tete .btn { height: 36px; padding: 0 12px; font-size: 14px; }
+.b-carte .c-tete .btn .ico { width: 15px; height: 15px; }
+.infos { display: grid; grid-template-columns: auto 1fr; font-size: 15px; }
+.infos dt, .infos dd { padding: 9px 0; border-top: 1px solid var(--trait); }
+.infos dt { color: var(--encre-2); padding-right: 16px; white-space: nowrap; }
+.infos dd { text-align: right; font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.infos dt:first-of-type, .infos dd:first-of-type { border-top: 0; }
+.b-carte p.txt { font-size: 15px; color: var(--encre-2); }
+.b-carte.sensible { background: var(--erreur-fond); border: 1.5px solid var(--erreur); }
+.b-carte.sensible h4, .b-carte.sensible .c-tete > .ico { color: var(--erreur); }
+.b-carte.sensible p.txt { color: var(--encre); }
+.b-carte.bientot { background: transparent; border: 1.5px dashed #C5CBD8; }
+.b-pc-tete { background: var(--surface); border-radius: 16px; padding: 22px 26px; display: flex; align-items: center; gap: 22px; margin-bottom: 22px; }
+.b-pc-tete b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; display: block; line-height: 1.2; }
+.b-pc-tete small { font-size: 15px; color: var(--encre-2); display: block; margin-top: 2px; }
+.b-pc-tete .actions { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.b-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1120px; }
+.b-grille .b-carte { padding: 20px 22px; gap: 12px; }
+.b-grille .infos { font-size: 16px; }
+.b-grille .infos dt, .b-grille .infos dd { padding: 11px 0; }
+.b-grille .sensible { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 22px; }
+.fenetre-pc { position: absolute; inset: 0; background: rgba(28,34,48,.45); display: grid; place-items: center; z-index: 2; }
+.fenetre-pc .carte-f { width: 480px; background: var(--surface); border-radius: 26px; padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 16px; }
+.fenetre-pc .f-tete { display: flex; align-items: center; justify-content: space-between; }
+.fenetre-pc h4 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+
+/* ===== C : libellés au-dessus, édition en place ===== */
+.c-section { display: flex; flex-direction: column; gap: 6px; }
+.c-section > h4 { font-size: 17px; font-weight: 700; padding: 0 2px; }
+.c-fiche { background: var(--surface); border-radius: 14px; padding: 2px 16px; }
+.c-champ { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+.c-champ + .c-champ, .c-champ + .c-edition, .c-edition + .c-champ { border-top: 1px solid var(--trait); }
+.c-champ .bloc-v { flex: 1; min-width: 0; }
+.c-champ small { display: block; font-size: 13px; color: var(--encre-2); font-weight: 500; }
+.c-champ span.v { display: block; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.c-champ span.v.points { letter-spacing: .14em; }
+.crayon { width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--trait); display: grid; place-items: center; color: var(--encre); flex: none; }
+.crayon .ico { width: 17px; height: 17px; }
+.c-champ .changer { font-size: 15px; font-weight: 700; border: 1.5px solid var(--trait); border-radius: 8px; height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+.c-champ .changer .ico { width: 16px; height: 16px; }
+.c-edition { padding: 12px 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.c-edition .boutons { display: flex; gap: 8px; }
+.c-edition .boutons .btn { height: 42px; font-size: 15px; padding: 0 16px; }
+.c-pc { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 26px; align-items: start; max-width: 1200px; }
+.c-pc .c-fiche { padding: 4px 24px; border-radius: 16px; }
+.c-pc .c-grille { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+.c-pc .c-grille .c-champ { border-top: 1px solid var(--trait); }
+.c-pc .c-grille .c-champ:nth-child(-n+2) { border-top: 0; }
+.c-pc .colonne { display: flex; flex-direction: column; gap: 20px; }
+.c-pc .c-section > h4 { font-size: 18px; }
+.c-pc .c-champ { padding: 14px 0; }
+.c-pc .c-edition .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cadre-blanc { background: var(--surface); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sensible-c { background: var(--erreur-fond); border: 1.5px solid var(--erreur); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.sensible-c h4 { color: var(--erreur); font-size: 16px; font-weight: 800; }
+.sensible-c p { font-size: 15px; line-height: 1.5; }
+.sensible-c .btn { align-self: flex-start; height: 44px; font-size: 15px; }
+.confirme { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--encre); }
+.confirme .ico { width: 16px; height: 16px; color: var(--tomate); stroke-width: 2.4; }
+</style>
+</head>
+<body>
+
+<!-- Icônes Lucide (licence ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="livre" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="ampoule" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+  <symbol id="agenda" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="pomme" viewBox="0 0 24 24"><path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="bouclier" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="gauche" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="droite" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="crayon" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="cadenas" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="sortie" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="poubelle" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="lune" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+  <symbol id="coche" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="moins" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="oeil" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="croix" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="cible" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="ecran" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="calendrier" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>Mon compte : sans les pointillés</h1>
+  <p>Les pointillés entre « prénom » et « Gwendoline » viennent de l'ancien style ticket de caisse : sur une page de compte, ils font remplissage et rendent la lecture bizarre. Trois façons de ranger la même page (infos, mot de passe, thème, déconnexion, suppression, version), toutes sans pointillés, en téléphone et sur PC. Le contenu ne change pas, seule la présentation change.</p>
+</div>
+
+<!-- ============ Aujourd'hui ============ -->
+<section class="zone">
+  <h2>Aujourd'hui</h2>
+  <p class="but">Téléphone : un ticket avec les lignes à pointillés, puis Affichage, Se déconnecter, la zone rouge. PC : les formulaires ouverts en permanence dans un grand ticket, le reste à droite.</p>
+  <div class="rangee">
+    <figure><img class="capture" src="../ecrans/tel/50-profil.png" width="300" alt="Mon compte actuel sur téléphone"><figcaption><b>Téléphone</b>Le défaut principal : « prénom ........ Camille ». L'e-mail, trop long, passe à la ligne et casse l'alignement.</figcaption></figure>
+    <figure><img class="capture" src="../ecrans/pc/50-profil.png" width="864" alt="Mon compte actuel sur PC"><figcaption><b>PC</b>Champs toujours ouverts : on ne sait pas si on regarde ses infos ou un formulaire à remplir. Le nom affiché en haut n'a que le prénom.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ A ============ -->
+<section class="zone">
+  <h2>A. Une liste de réglages, comme sur le téléphone</h2>
+  <p class="but">Des groupes de lignes dans des cartes blanches : le libellé à gauche, la valeur en gris à droite, un chevron. Toucher une ligne ouvre une feuille du bas pour la modifier. Sur PC, la liste reste à gauche et la ligne choisie s'ouvre dans un panneau à droite.</p>
+  <div class="rangee">
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile">
+        <div class="entete"><span class="retour"><svg class="ico"><use href="#gauche"/></svg></span><h3>Mon compte</h3></div>
+        <div class="a-profil"><span class="initiales">GD</span><div><b>Gwendoline Dardari</b><small>gwendoline@exemple.fr</small></div></div>
+        <div class="groupe"><h5>Mes infos</h5>
+          <div class="liste">
+            <div class="ligne"><span class="lib">Prénom</span><span class="val">Gwendoline</span><svg class="ico chev"><use href="#droite"/></svg></div>
+            <div class="ligne"><span class="lib">Nom</span><span class="val">Dardari</span><svg class="ico chev"><use href="#droite"/></svg></div>
+            <div class="ligne"><span class="lib">E-mail</span><span class="val">gwendoline@exemple.fr</span><svg class="ico chev"><use href="#droite"/></svg></div>
+          </div>
+        </div>
+        <div class="groupe"><h5>Sécurité</h5>
+          <div class="liste">
+            <div class="ligne"><svg class="ico"><use href="#cadenas"/></svg><span class="lib">Mot de passe</span><svg class="ico chev"><use href="#droite"/></svg></div>
+            <div class="ligne"><svg class="ico"><use href="#ecran"/></svg><span class="lib">Déconnecter mes appareils</span><svg class="ico chev"><use href="#droite"/></svg></div>
+          </div>
+        </div>
+        <div class="groupe"><h5>Affichage</h5>
+          <div class="liste">
+            <div class="ligne"><svg class="ico"><use href="#auto"/></svg><span class="lib">Thème</span><span class="val">Automatique</span><svg class="ico chev"><use href="#droite"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <nav class="onglets"><a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a></nav></div>
+      <figcaption><b>A, haut de page (téléphone)</b>Rien à aligner à la main : la valeur se cale à droite, coupée par « … » si elle est trop longue (elle est entière dans la feuille).</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile suite">
+        <div class="groupe"><h5>Affichage</h5>
+          <div class="liste">
+            <div class="ligne"><svg class="ico"><use href="#auto"/></svg><span class="lib">Thème</span><span class="val">Automatique</span><svg class="ico chev"><use href="#droite"/></svg></div>
+          </div>
+        </div>
+        <div class="groupe"><h5>Objectifs</h5>
+          <div class="liste">
+            <div class="ligne"><svg class="ico"><use href="#cible"/></svg><span class="lib">Calories par jour</span><span class="bientot">bientôt</span></div>
+          </div>
+        </div>
+        <div class="groupe">
+          <div class="liste">
+            <div class="ligne forte"><svg class="ico"><use href="#sortie"/></svg><span class="lib">Se déconnecter</span></div>
+          </div>
+        </div>
+        <div class="groupe">
+          <div class="liste">
+            <div class="ligne rouge"><svg class="ico"><use href="#poubelle"/></svg><span class="lib">Supprimer mon compte</span></div>
+          </div>
+          <p class="pied">Supprime pour de bon tes recettes, idées, aliments perso et ton planning. Les copies faites par d'autres restent chez eux.</p>
+        </div>
+        <p class="version" style="text-align:center;margin-top:6px">Compte créé le 25 nov. 2026<br>Version 62bd71e • 08/12/2026 11:03</p>
+      </div>
+      <nav class="onglets"><a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a></nav></div>
+      <figcaption><b>A, bas de page (téléphone)</b>Les actions de sortie sont des lignes à part, sans chevron (elles agissent, elles n'ouvrent pas un écran). La date de création rejoint la version, en petit. « Objectifs » montre où viendrait le réglage, à ne poser que le jour où il existe.</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile">
+        <div class="entete"><span class="retour"><svg class="ico"><use href="#gauche"/></svg></span><h3>Mon compte</h3></div>
+        <div class="a-profil"><span class="initiales">GD</span><div><b>Gwendoline Dardari</b><small>gwendoline@exemple.fr</small></div></div>
+        <div class="groupe"><h5>Mes infos</h5><div class="liste"><div class="ligne"><span class="lib">Prénom</span><span class="val">Gwendoline</span><svg class="ico chev"><use href="#droite"/></svg></div></div></div>
+      </div>
+      <div class="voile"></div>
+      <div class="feuille">
+        <span class="poignee"></span>
+        <div class="f-tete"><h4>Changer le mot de passe</h4><span class="fermer"><svg class="ico"><use href="#croix"/></svg></span></div>
+        <div class="champ"><label>Mot de passe actuel</label><div class="saisie"><span class="points">••••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+        <div class="champ"><label>Nouveau mot de passe</label><div class="saisie focus"><span class="points">•••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+        <ul class="regles">
+          <li class="ok"><svg class="ico"><use href="#coche"/></svg>8 caractères minimum</li>
+          <li class="ok"><svg class="ico"><use href="#coche"/></svg>Au moins un chiffre</li>
+          <li><svg class="ico"><use href="#moins"/></svg>Au moins un caractère spécial (! ? - #)</li>
+        </ul>
+        <p class="aide">Tes autres appareils seront déconnectés.</p>
+        <span class="btn principal large">Changer le mot de passe</span>
+      </div></div>
+      <figcaption><b>A, fenêtre « Mot de passe » (téléphone)</b>Feuille du bas, comme les filtres. Les règles se cochent pendant la saisie. Même principe pour Prénom, Nom, E-mail (une feuille « Modifier mes infos » avec les trois) et pour Thème (trois choix).</figcaption>
+    </figure>
+  </div>
+  <div class="rangee">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><div class="anneau logo-a" style="width:30px;height:30px;--ep:5px;--jeu:2px"><div class="centre"></div></div>Mijote</div>
+          <a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées de plats</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a>
+          <a class="pousse"><svg class="ico"><use href="#bouclier"/></svg>Administration</a><a class="actif"><svg class="ico"><use href="#user"/></svg>Mon compte</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <h3 class="ecran">Mon compte</h3>
+          <div class="a-pc">
+            <div class="colonne">
+              <div class="a-profil"><span class="initiales">GD</span><div><b>Gwendoline Dardari</b><small>gwendoline@exemple.fr</small></div></div>
+              <div class="groupe"><h5>Mes infos</h5><div class="liste">
+                <div class="ligne"><span class="lib">Prénom</span><span class="val">Gwendoline</span><svg class="ico chev"><use href="#droite"/></svg></div>
+                <div class="ligne"><span class="lib">Nom</span><span class="val">Dardari</span><svg class="ico chev"><use href="#droite"/></svg></div>
+                <div class="ligne"><span class="lib">E-mail</span><span class="val">gwendoline@exemple.fr</span><svg class="ico chev"><use href="#droite"/></svg></div>
+              </div></div>
+              <div class="groupe"><h5>Sécurité</h5><div class="liste">
+                <div class="ligne choisie"><svg class="ico"><use href="#cadenas"/></svg><span class="lib">Mot de passe</span><svg class="ico chev"><use href="#droite"/></svg></div>
+                <div class="ligne"><svg class="ico"><use href="#ecran"/></svg><span class="lib">Déconnecter mes appareils</span><svg class="ico chev"><use href="#droite"/></svg></div>
+              </div></div>
+              <div class="groupe"><h5>Affichage</h5><div class="liste">
+                <div class="ligne"><svg class="ico"><use href="#auto"/></svg><span class="lib">Thème</span><span class="val">Automatique</span><svg class="ico chev"><use href="#droite"/></svg></div>
+              </div></div>
+              <div class="groupe"><div class="liste">
+                <div class="ligne forte"><svg class="ico"><use href="#sortie"/></svg><span class="lib">Se déconnecter</span></div>
+                <div class="ligne rouge"><svg class="ico"><use href="#poubelle"/></svg><span class="lib">Supprimer mon compte</span></div>
+              </div></div>
+            </div>
+            <div class="colonne">
+              <div class="detail">
+                <h4>Changer le mot de passe</h4>
+                <div class="deux">
+                  <div class="champ"><label>Mot de passe actuel</label><div class="saisie"><span class="points">••••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+                  <div class="champ"><label>Nouveau mot de passe</label><div class="saisie focus"><span class="points">•••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+                </div>
+                <ul class="regles">
+                  <li class="ok"><svg class="ico"><use href="#coche"/></svg>8 caractères minimum</li>
+                  <li class="ok"><svg class="ico"><use href="#coche"/></svg>Au moins un chiffre</li>
+                  <li><svg class="ico"><use href="#moins"/></svg>Au moins un caractère spécial (! ? - #)</li>
+                </ul>
+                <p class="aide">Une fois changé, tes autres appareils sont déconnectés : il faudra t'y reconnecter avec le nouveau.</p>
+                <div style="display:flex;gap:12px"><span class="btn principal">Changer le mot de passe</span><span class="btn">Annuler</span></div>
+              </div>
+              <p class="version">Compte créé le 25 nov. 2026 • Version 62bd71e • 08/12/2026 11:03</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>A, PC</b>La liste à gauche, la ligne choisie (ici Mot de passe) s'ouvre à droite. Sans ligne choisie, le panneau de droite montre « Mes infos ». Limite : beaucoup de clics pour un écran qu'on ouvre rarement, et un air un peu « réglages système ».</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="zone">
+  <h2>B. Un en-tête de profil et une carte par thème</h2>
+  <p class="but">En haut, les initiales dans l'anneau de Mijote, le nom complet et l'e-mail. Dessous, une carte par thème : Mes infos, Sécurité, Affichage, Zone sensible. Les infos se lisent en deux colonnes alignées (libellé gris, valeur en gras) séparées par un trait fin. Les modifications s'ouvrent dans une fenêtre, sur téléphone comme sur PC.</p>
+  <div class="rangee">
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile">
+        <div class="entete"><span class="retour"><svg class="ico"><use href="#gauche"/></svg></span><h3>Mon compte</h3></div>
+        <div class="b-tete">
+          <div class="anneau" style="width:84px;height:84px;--ep:9px;--jeu:3px"><div class="centre" style="font-size:24px">GD</div></div>
+          <div><b>Gwendoline Dardari</b><small>gwendoline@exemple.fr</small><small style="font-size:13px">sur Mijote depuis le 25 nov. 2026</small></div>
+        </div>
+        <div class="b-carte">
+          <div class="c-tete"><svg class="ico"><use href="#user"/></svg><h4>Mes infos</h4><span class="btn"><svg class="ico"><use href="#crayon"/></svg>Modifier</span></div>
+          <dl class="infos">
+            <dt>Prénom</dt><dd>Gwendoline</dd>
+            <dt>Nom</dt><dd>Dardari</dd>
+            <dt>E-mail</dt><dd>gwendoline@exemple.fr</dd>
+          </dl>
+        </div>
+        <div class="b-carte">
+          <div class="c-tete"><svg class="ico"><use href="#cadenas"/></svg><h4>Sécurité</h4></div>
+          <span class="btn large" style="height:46px">Changer le mot de passe</span>
+          <span class="lien" style="font-size:15px;align-self:center">Me déconnecter de tous les appareils</span>
+        </div>
+      </div>
+      <nav class="onglets"><a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a></nav></div>
+      <figcaption><b>B, haut de page (téléphone)</b>L'anneau reprend celui du logo : la page a l'air d'être de Mijote. Le jour où les objectifs existent, il pourra montrer la journée en cours.</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile suite">
+        <div class="b-carte">
+          <div class="c-tete"><svg class="ico"><use href="#cadenas"/></svg><h4>Sécurité</h4></div>
+          <span class="btn large" style="height:46px">Changer le mot de passe</span>
+          <span class="lien" style="font-size:15px;align-self:center">Me déconnecter de tous les appareils</span>
+        </div>
+        <div class="b-carte">
+          <div class="c-tete"><svg class="ico"><use href="#soleil"/></svg><h4>Affichage</h4></div>
+          <div class="puces3"><span class="puce actif"><svg class="ico"><use href="#auto"/></svg>Auto</span><span class="puce"><svg class="ico"><use href="#soleil"/></svg>Clair</span><span class="puce"><svg class="ico"><use href="#lune"/></svg>Sombre</span></div>
+          <p class="aide">Automatique : suit le réglage de ton appareil.</p>
+        </div>
+        <span class="btn noir large"><svg class="ico"><use href="#sortie"/></svg>Se déconnecter</span>
+        <div class="b-carte sensible">
+          <div class="c-tete"><svg class="ico"><use href="#poubelle"/></svg><h4>Zone sensible</h4></div>
+          <p class="txt">Supprimer ton compte efface pour de bon tes recettes, idées, aliments perso et ton planning. Les copies faites par d'autres restent chez eux.</p>
+          <span class="btn danger" style="height:44px;font-size:15px;align-self:flex-start">Supprimer mon compte</span>
+        </div>
+        <p class="version">Version 62bd71e • 08/12/2026 11:03</p>
+      </div>
+      <nav class="onglets"><a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a></nav></div>
+      <figcaption><b>B, bas de page (téléphone)</b>Proche de l'actuel pour le bas (bouton noir, zone rouge), qui marchait. « Auto » au lieu d'« Automatique » pour que les trois puces tiennent avec leur icône.</figcaption>
+    </figure>
+  </div>
+  <div class="rangee">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><div class="anneau logo-a" style="width:30px;height:30px;--ep:5px;--jeu:2px"><div class="centre"></div></div>Mijote</div>
+          <a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées de plats</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a>
+          <a class="pousse"><svg class="ico"><use href="#bouclier"/></svg>Administration</a><a class="actif"><svg class="ico"><use href="#user"/></svg>Mon compte</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <h3 class="ecran">Mon compte</h3>
+          <div class="b-pc-tete" style="max-width:1120px">
+            <div class="anneau" style="width:96px;height:96px;--ep:10px;--jeu:3px"><div class="centre" style="font-size:28px">GD</div></div>
+            <div><b>Gwendoline Dardari</b><small>gwendoline@exemple.fr • sur Mijote depuis le 25 nov. 2026</small></div>
+            <div class="actions"><span class="lien" style="font-size:15px">Me déconnecter de tous les appareils</span><span class="btn noir"><svg class="ico"><use href="#sortie"/></svg>Se déconnecter</span></div>
+          </div>
+          <div class="b-grille">
+            <div class="b-carte">
+              <div class="c-tete"><svg class="ico"><use href="#user"/></svg><h4>Mes infos</h4><span class="btn"><svg class="ico"><use href="#crayon"/></svg>Modifier</span></div>
+              <dl class="infos"><dt>Prénom</dt><dd>Gwendoline</dd><dt>Nom</dt><dd>Dardari</dd><dt>E-mail</dt><dd>gwendoline@exemple.fr</dd></dl>
+            </div>
+            <div class="b-carte">
+              <div class="c-tete"><svg class="ico"><use href="#cadenas"/></svg><h4>Sécurité</h4></div>
+              <dl class="infos"><dt>Mot de passe</dt><dd class="points" style="font-size:16px">••••••••••</dd></dl>
+              <p class="txt" style="font-size:15px">Le changer déconnecte tes autres appareils.</p>
+              <span class="btn" style="align-self:flex-start">Changer le mot de passe</span>
+            </div>
+            <div class="b-carte">
+              <div class="c-tete"><svg class="ico"><use href="#soleil"/></svg><h4>Affichage</h4></div>
+              <div class="puces3"><span class="puce actif"><svg class="ico"><use href="#auto"/></svg>Automatique</span><span class="puce"><svg class="ico"><use href="#soleil"/></svg>Clair</span><span class="puce"><svg class="ico"><use href="#lune"/></svg>Sombre</span></div>
+              <p class="aide">Automatique : suit le réglage de ton appareil.</p>
+            </div>
+            <div class="b-carte bientot">
+              <div class="c-tete"><svg class="ico"><use href="#cible"/></svg><h4>Objectifs</h4></div>
+              <p class="txt">Plus tard : tes calories par jour, pour suivre ton déficit dans le planning. Cette carte n'apparaît que le jour où le réglage existe.</p>
+            </div>
+            <div class="b-carte sensible">
+              <svg class="ico" style="color:var(--erreur);width:22px;height:22px"><use href="#poubelle"/></svg>
+              <div style="flex:1"><h4 style="color:var(--erreur);font-size:17px;font-weight:700">Zone sensible</h4><p class="txt">Supprimer ton compte efface pour de bon tes recettes, idées, aliments perso et ton planning. Les copies faites par d'autres restent chez eux.</p></div>
+              <span class="btn danger">Supprimer mon compte</span>
+            </div>
+          </div>
+          <p class="version" style="margin-top:18px">Version 62bd71e • 08/12/2026 11:03</p>
+        </div>
+      </div>
+      <figcaption><b>B, PC</b>L'en-tête porte qui on est et la déconnexion ; dessous, deux cartes par ligne. La carte en tirets marque la place des objectifs (règle « à compléter » de DESIGN.md), à ne pas montrer avant qu'ils existent.</figcaption>
+    </figure>
+  </div>
+  <div class="rangee">
+    <figure>
+      <div class="pc" style="height:760px">
+        <div class="menu"><div class="logo"><div class="anneau logo-a" style="width:30px;height:30px;--ep:5px;--jeu:2px"><div class="centre"></div></div>Mijote</div>
+          <a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées de plats</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a>
+          <a class="pousse"><svg class="ico"><use href="#bouclier"/></svg>Administration</a><a class="actif"><svg class="ico"><use href="#user"/></svg>Mon compte</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <h3 class="ecran">Mon compte</h3>
+          <div class="b-pc-tete" style="max-width:1120px">
+            <div class="anneau" style="width:96px;height:96px;--ep:10px;--jeu:3px"><div class="centre" style="font-size:28px">GD</div></div>
+            <div><b>Gwendoline Dardari</b><small>gwendoline@exemple.fr • sur Mijote depuis le 25 nov. 2026</small></div>
+          </div>
+        </div>
+        <div class="fenetre-pc"><div class="carte-f">
+          <div class="f-tete"><h4>Changer le mot de passe</h4><span class="fermer"><svg class="ico"><use href="#croix"/></svg></span></div>
+          <div class="champ"><label>Mot de passe actuel</label><div class="saisie"><span class="points">••••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+          <div class="champ"><label>Nouveau mot de passe</label><div class="saisie focus"><span class="points">•••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+          <ul class="regles">
+            <li class="ok"><svg class="ico"><use href="#coche"/></svg>8 caractères minimum</li>
+            <li class="ok"><svg class="ico"><use href="#coche"/></svg>Au moins un chiffre</li>
+            <li><svg class="ico"><use href="#moins"/></svg>Au moins un caractère spécial (! ? - #)</li>
+          </ul>
+          <p class="aide">Tes autres appareils seront déconnectés.</p>
+          <div style="display:flex;gap:12px"><span class="btn principal" style="flex:1">Changer le mot de passe</span><span class="btn">Annuler</span></div>
+        </div></div>
+      </div>
+      <figcaption><b>B, fenêtre « Mot de passe » (PC)</b>Carte centrée de 480 px sur fond assombri. « Modifier » (Mes infos) ouvre la même fenêtre avec Prénom, Nom, E-mail.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="zone">
+  <h2>C. Le libellé au-dessus de la valeur, modifiée sur place</h2>
+  <p class="but">Une fiche : chaque info a son petit libellé gris au-dessus et un crayon à droite. Le crayon transforme la ligne en champ, avec Enregistrer et Annuler juste dessous ; pas de fenêtre. Le mot de passe se déplie de la même façon.</p>
+  <div class="rangee">
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile">
+        <div class="entete"><span class="retour"><svg class="ico"><use href="#gauche"/></svg></span><h3>Mon compte</h3></div>
+        <div class="c-section"><h4>Mes infos</h4>
+          <div class="c-fiche">
+            <div class="c-champ"><div class="bloc-v"><small>Prénom</small><span class="v">Gwendoline</span></div><span class="crayon"><svg class="ico"><use href="#crayon"/></svg></span></div>
+            <div class="c-edition">
+              <div class="champ"><label>Nom</label><div class="saisie focus">Dardari</div></div>
+              <div class="boutons"><span class="btn principal">Enregistrer</span><span class="btn">Annuler</span></div>
+            </div>
+            <div class="c-champ"><div class="bloc-v"><small>E-mail</small><span class="v">gwendoline@exemple.fr</span></div><span class="crayon"><svg class="ico"><use href="#crayon"/></svg></span></div>
+            <div class="c-champ"><div class="bloc-v"><small>Compte créé le</small><span class="v">25 nov. 2026</span></div></div>
+          </div>
+        </div>
+        <div class="c-section"><h4>Sécurité</h4>
+          <div class="c-fiche">
+            <div class="c-champ"><div class="bloc-v"><small>Mot de passe</small><span class="v points">••••••••••</span></div><span class="changer"><svg class="ico"><use href="#cadenas"/></svg>Changer</span></div>
+          </div>
+        </div>
+      </div>
+      <nav class="onglets"><a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a></nav></div>
+      <figcaption><b>C, haut de page, « Nom » en cours de modification (téléphone)</b>Le libellé au-dessus laisse toute la largeur à la valeur : l'e-mail tient sans être coupé. Changer l'e-mail fait apparaître, sous le champ, « Mot de passe actuel ».</figcaption>
+    </figure>
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div><div class="defile suite">
+        <div class="c-section"><h4>Sécurité</h4>
+          <div class="c-fiche">
+            <div class="c-edition" style="padding-top:14px">
+              <div class="champ"><label>Mot de passe actuel</label><div class="saisie"><span class="points">••••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+              <div class="champ"><label>Nouveau mot de passe</label><div class="saisie focus"><span class="points">•••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+              <ul class="regles">
+                <li class="ok"><svg class="ico"><use href="#coche"/></svg>8 caractères minimum</li>
+                <li class="ok"><svg class="ico"><use href="#coche"/></svg>Au moins un chiffre</li>
+                <li><svg class="ico"><use href="#moins"/></svg>Au moins un caractère spécial (! ? - #)</li>
+              </ul>
+              <div class="boutons"><span class="btn principal">Changer</span><span class="btn">Annuler</span></div>
+            </div>
+            <div class="c-champ"><div class="bloc-v"><small>Mes appareils</small><span class="v" style="font-size:15px">Déconnecter partout</span></div><span class="crayon"><svg class="ico"><use href="#sortie"/></svg></span></div>
+          </div>
+        </div>
+        <div class="c-section"><h4>Affichage</h4>
+          <div class="cadre-blanc">
+            <div class="puces3"><span class="puce actif">Automatique</span><span class="puce">Clair</span><span class="puce">Sombre</span></div>
+            <p class="aide">Suit le réglage de ton appareil.</p>
+          </div>
+        </div>
+        <span class="btn noir large"><svg class="ico"><use href="#sortie"/></svg>Se déconnecter</span>
+      </div>
+      <nav class="onglets"><a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a></nav></div>
+      <figcaption><b>C, « Mot de passe » déplié (téléphone)</b>Le formulaire s'ouvre dans la fiche, à la place de la ligne. Risque : la page s'allonge et le clavier peut cacher le bouton ; il faut faire défiler jusqu'au champ ouvert. Plus bas : la zone « Supprimer mon compte » et la version, comme aujourd'hui.</figcaption>
+    </figure>
+  </div>
+  <div class="rangee">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><div class="anneau logo-a" style="width:30px;height:30px;--ep:5px;--jeu:2px"><div class="centre"></div></div>Mijote</div>
+          <a><svg class="ico"><use href="#livre"/></svg>Recettes</a><a><svg class="ico"><use href="#ampoule"/></svg>Idées de plats</a><a><svg class="ico"><use href="#agenda"/></svg>Planning</a><a><svg class="ico"><use href="#pomme"/></svg>Aliments</a>
+          <a class="pousse"><svg class="ico"><use href="#bouclier"/></svg>Administration</a><a class="actif"><svg class="ico"><use href="#user"/></svg>Mon compte</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <h3 class="ecran">Mon compte</h3>
+          <div class="c-pc">
+            <div class="colonne">
+              <div class="c-section"><h4>Mes infos</h4>
+                <div class="c-fiche"><div class="c-grille">
+                  <div class="c-champ"><div class="bloc-v"><small>Prénom</small><span class="v">Gwendoline</span></div><span class="crayon"><svg class="ico"><use href="#crayon"/></svg></span></div>
+                  <div class="c-champ"><div class="bloc-v"><small>Nom</small><span class="v">Dardari</span></div><span class="crayon"><svg class="ico"><use href="#crayon"/></svg></span></div>
+                  <div class="c-champ"><div class="bloc-v"><small>E-mail</small><span class="v">gwendoline@exemple.fr</span></div><span class="crayon"><svg class="ico"><use href="#crayon"/></svg></span></div>
+                  <div class="c-champ"><div class="bloc-v"><small>Compte créé le</small><span class="v">25 nov. 2026</span></div></div>
+                </div></div>
+              </div>
+              <div class="c-section"><h4>Sécurité</h4>
+                <div class="c-fiche">
+                  <div class="c-edition" style="padding:18px 0 20px;gap:14px">
+                    <div class="deux">
+                      <div class="champ"><label>Mot de passe actuel</label><div class="saisie"><span class="points">••••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+                      <div class="champ"><label>Nouveau mot de passe</label><div class="saisie focus"><span class="points">•••••••••</span><svg class="ico"><use href="#oeil"/></svg></div></div>
+                    </div>
+                    <ul class="regles">
+                      <li class="ok"><svg class="ico"><use href="#coche"/></svg>8 caractères minimum</li>
+                      <li class="ok"><svg class="ico"><use href="#coche"/></svg>Au moins un chiffre</li>
+                      <li><svg class="ico"><use href="#moins"/></svg>Au moins un caractère spécial (! ? - #)</li>
+                    </ul>
+                    <p class="aide">Tes autres appareils seront déconnectés.</p>
+                    <div class="boutons"><span class="btn principal">Changer le mot de passe</span><span class="btn">Annuler</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="colonne">
+              <div class="c-section"><h4>Affichage</h4>
+                <div class="cadre-blanc" style="border-radius:16px;padding:18px">
+                  <div class="puces3"><span class="puce actif">Automatique</span><span class="puce">Clair</span><span class="puce">Sombre</span></div>
+                  <p class="aide">Automatique : suit le réglage de ton appareil.</p>
+                </div>
+              </div>
+              <span class="btn noir large"><svg class="ico"><use href="#sortie"/></svg>Se déconnecter</span>
+              <span class="lien" style="font-size:15px;align-self:center;margin-top:-6px">Me déconnecter de tous les appareils</span>
+              <div class="sensible-c">
+                <h4>Supprimer mon compte</h4>
+                <p>Tout ce qui t'appartient sera supprimé pour de bon : recettes, idées, aliments perso, planning. Les copies faites par d'autres restent chez eux.</p>
+                <span class="btn danger"><svg class="ico"><use href="#poubelle"/></svg>Supprimer mon compte</span>
+              </div>
+              <p class="version">Version 62bd71e • 08/12/2026 11:03</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>C, PC, « Mot de passe » déplié</b>Même disposition qu'aujourd'hui (fiche à gauche, le reste à droite), mais les champs ne sont plus ouverts en permanence : on lit ses infos, on clique sur un crayon pour en changer une. Replié, « Sécurité » n'est qu'une ligne « Mot de passe •••••••••• Changer ».</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Mon avis ============ -->
+<section class="zone">
+  <h2>Mon avis</h2>
+  <div class="avis">
+    <p><b>Je recommande B.</b> C'est celle qui garde le plus l'identité de Mijote (l'anneau autour des initiales, les cartes blanches arrondies, le bouton noir et la zone rouge que tu as déjà) tout en réglant le vrai problème : les infos se lisent en deux colonnes propres, sans pointillés. Elle réutilise les fenêtres qui existent déjà (« Modifier mes infos », « Changer le mot de passe »), donc peu de travail, et elle a une place naturelle pour les objectifs (une carte de plus, et l'anneau du haut qui pourra montrer la journée).</p>
+    <ul>
+      <li><b>A</b> est la plus rangée et la plus « téléphone », mais elle ressemble à l'écran Réglages de n'importe quelle appli : on perd le côté Mijote, et sur PC le panneau à droite demande un clic de plus pour tout.</li>
+      <li><b>C</b> est agréable pour corriger une info vite, mais l'édition en place se complique pour l'e-mail (mot de passe demandé) et le mot de passe (deux champs, des règles) : la page bouge beaucoup, et le clavier du téléphone gêne.</li>
+      <li>À garder quelle que soit la piste : sur PC, le nom complet en haut (aujourd'hui seul le prénom s'affiche) et la date de création en petit plutôt qu'en ligne d'info.</li>
+    </ul>
+  </div>
+</section>
+
+</body>
+</html>

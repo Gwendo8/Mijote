@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijote, variante 15 : recette ou idée de plat ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fond: #F4F6FA; --surface: #FFFFFF; --encre: #1C2230; --encre-2: #5A6275; --trait: #E3E7EF;
+  --tomate: #D63A2F; --tomate-fonce: #B92F25; --tomate-clair: #FDE8E5;
+  --prot: #3B6FE0; --prot-texte: #2F5FD0; --gluc: #F5B82E; --lip: #EC5B8C;
+  /* Papiers des créneaux : réservés aux moments de la journée */
+  --beurre: #FFF1C2; --menthe: #D7F5E3; --peche: #FFE0D1; --ciel: #DCE9FF;
+  --tiret: #C5CBD8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Rubik", system-ui, sans-serif; background: #E6EAF2; color: var(--encre); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.chiffre, b, .v { font-variant-numeric: tabular-nums; }
+
+/* ---------- Page d'aperçu ---------- */
+.intro { max-width: 1180px; margin: 0 auto; padding: 36px 24px 8px; }
+.intro h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.intro p { max-width: 80ch; margin-top: 10px; font-size: 16px; color: #3E4558; }
+.intro ul { margin: 10px 0 0 20px; max-width: 80ch; color: #3E4558; }
+.intro li { margin-top: 4px; }
+section.zone { max-width: 1500px; margin: 0 auto; padding: 36px 24px; border-top: 2px dashed #c9cfdb; }
+.zone > h2 { font-size: 26px; font-weight: 800; }
+.zone > p.but { color: #3E4558; margin: 6px 0 8px; max-width: 86ch; }
+.zone > p.change { color: #3E4558; margin: 0 0 22px; max-width: 86ch; font-size: 15px; background: #fff; border-radius: 12px; padding: 10px 14px; border: 1.5px solid #c9cfdb; }
+.zone > p.change b { color: var(--encre); }
+.rangee { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.rangee + .rangee { margin-top: 28px; }
+figure { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { color: #3E4558; font-size: 14px; max-width: 64ch; }
+.tel + figcaption { max-width: 360px; }
+figcaption b { color: var(--encre); font-size: 16px; display: block; margin-bottom: 2px; }
+.capture { overflow: hidden; border-radius: 14px; border: 1px solid #c9cfdb; background: #fff; }
+.capture img { display: block; width: 100%; }
+.avis { background: #fff; border-radius: 16px; padding: 22px 26px; max-width: 900px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+.avis b { font-weight: 700; }
+
+/* ---------- Cadres ---------- */
+.pc { width: 1440px; height: 900px; zoom: .6; border: 14px solid #12151C; border-radius: 20px; overflow: hidden; background: var(--fond); display: grid; grid-template-columns: 248px 1fr; flex: none; }
+.tel { width: 360px; height: 760px; border: 10px solid #12151C; border-radius: 42px; overflow: hidden; background: var(--fond); flex: none; position: relative; display: flex; flex-direction: column; }
+.etat { height: 32px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 600; flex: none; }
+.defile { flex: 1; overflow: hidden; padding: 4px 16px 110px; }
+.onglets { z-index: 5; position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--trait); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px 20px; }
+.onglets a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--encre-2); padding: 6px 0; }
+.onglets a.actif { color: var(--tomate); }
+.haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.titre { font-size: 32px; font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
+.tel .titre.long { font-size: 26px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--tomate-clair); color: var(--tomate-fonce); display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; }
+.def { font-size: 14px; color: var(--encre-2); margin: -4px 0 12px; display: flex; gap: 8px; align-items: flex-start; }
+.def .ico { width: 18px; height: 18px; margin-top: 1px; color: var(--encre); }
+.def b { color: var(--encre); font-weight: 600; }
+
+/* Menu PC */
+.cote { background: var(--surface); border-right: 1px solid var(--trait); padding: 26px 16px; display: flex; flex-direction: column; gap: 4px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; padding: 0 10px 22px; }
+.cote a { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; border-radius: 14px; color: var(--encre-2); font-weight: 600; font-size: 16px; }
+.cote a.actif { background: var(--tomate-clair); color: var(--tomate-fonce); }
+.cote .bas { margin-top: auto; font-size: 12px; color: var(--encre-2); padding: 0 12px; }
+.contenu { padding: 30px 34px; overflow: hidden; max-width: 1200px; min-width: 0; }
+.pc-tete { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
+.pc-tete .actions { display: flex; gap: 12px; align-items: center; }
+.pc-liste { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: start; }
+
+/* Champs, boutons, puces */
+.saisie { white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 10px; height: 50px; border-radius: 8px; background: var(--surface); border: 1.5px solid var(--trait); padding: 0 14px; color: var(--encre-2); font-size: 16px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 8px; padding: 0 20px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+.btn.principal { background: var(--tomate); color: #fff; }
+.btn.second { background: var(--surface); border: 1.5px solid var(--trait); }
+.btn.petit { height: 44px; width: 44px; padding: 0; }
+.lien { color: var(--encre); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--tomate); text-decoration-thickness: 2px; }
+.puces { display: flex; gap: 8px; overflow: hidden; margin-bottom: 12px; }
+.puce { flex: none; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--trait); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.puce .ico { width: 16px; height: 16px; }
+.compte { font-size: 14px; color: var(--encre-2); margin-bottom: 10px; }
+.flottant { z-index: 6; position: absolute; right: 16px; bottom: 92px; height: 54px; border-radius: 18px; box-shadow: 0 6px 16px -6px rgba(28,34,48,.35); }
+
+/* Anneau des macros */
+.anneau { position: relative; border-radius: 50%; flex: none; }
+.anneau::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--prot) 0 var(--a), var(--gluc) 0 var(--b), var(--lip) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); }
+.anneau .centre { position: absolute; inset: calc(var(--ep) + var(--jeu)); border-radius: 50%; overflow: hidden; background: var(--surface); display: grid; place-items: center; text-align: center; }
+.anneau .centre img { width: 100%; height: 100%; object-fit: cover; }
+.anneau .centre b { display: block; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.anneau .centre small { display: block; color: var(--encre-2); font-weight: 500; }
+.legende { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.legende span { display: flex; align-items: center; gap: 8px; }
+.legende i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* Filtres (comme l'appli actuelle) */
+.panneau { background: var(--surface); border-radius: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; align-self: start; }
+.panneau h3 { font-size: 18px; font-weight: 800; }
+.panneau h4 { font-size: 14px; font-weight: 700; margin-top: 8px; }
+.radio { display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 30px; }
+.radio i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--tiret); flex: none; }
+.radio.on i { border: 6px solid var(--encre); }
+.panneau .saisie { background: var(--fond); height: 46px; }
+.panneau .aide { font-size: 13px; color: var(--encre-2); }
+.panneau .grise { opacity: .45; }
+
+/* Bandeau du jour */
+.bandeau { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; }
+.bandeau p { font-size: 14px; color: var(--encre-2); }
+.bandeau b { color: var(--encre); font-size: 17px; }
+.bandeau .papiers { display: flex; gap: 8px; margin-left: auto; }
+.bandeau .papiers span { border-radius: 10px; padding: 6px 12px; font-size: 13px; color: var(--encre-2); line-height: 1.25; }
+.bandeau .papiers span b { display: block; font-size: 15px; }
+
+/* Carte recette (la carte ronde actuelle) */
+.cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.pc .cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.carte { position: relative; background: var(--surface); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.carte h3 { font-size: 15px; font-weight: 700; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
+.kcal { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.kcal small { font-size: 12px; font-weight: 500; color: var(--encre-2); letter-spacing: 0; }
+.meta { font-size: 12.5px; color: var(--encre-2); display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.meta span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.meta .ico { width: 14px; height: 14px; }
+.prot { color: var(--prot-texte); font-weight: 600; font-size: 13px; }
+.talon { position: absolute; z-index: 1; top: 10px; left: 8px; transform: rotate(-6deg); font-size: 11.5px; font-weight: 600; padding: 3px 8px 4px; border-radius: 3px; white-space: nowrap;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 3px, #000 3.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 3px, #000 3.5px) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle at 0 50%, transparent 3px, #000 3.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 3px, #000 3.5px) right / 51% 100% no-repeat; }
+.talon.dans { position: static; display: inline-block; align-self: flex-start; margin: 0 0 2px 2px; }
+
+/* Ticket blanc dentelé (composition d'une idée) */
+.dentele { -webkit-mask: radial-gradient(circle at 7px 0, transparent 5px, #000 5.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 5px, #000 5.5px) -7px 100% / 14px 51% repeat-x;
+                   mask: radial-gradient(circle at 7px 0, transparent 5px, #000 5.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 5px, #000 5.5px) -7px 100% / 14px 51% repeat-x; }
+.tk { background: var(--surface); padding: 18px 16px; display: flex; flex-direction: column; gap: 7px; border-radius: 4px; min-width: 0; }
+.tk-tete { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 4px; }
+.tk-tete .txt { flex: 1; min-width: 0; }
+.tk-tete h3 { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.tk-tete small { display: block; font-size: 12.5px; color: var(--encre-2); margin-top: 2px; }
+.ali { display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
+.ali .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.ali .pts { flex: 1; min-width: 10px; border-bottom: 2px dotted rgba(28,34,48,.25); transform: translateY(-4px); }
+.ali .g { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tk-pied { border-top: 1.5px dashed var(--tiret); padding-top: 10px; margin-top: 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tk.large { flex-direction: row; align-items: center; gap: 14px; padding: 16px; }
+.tk.large .corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.tk.large h3 { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.tk.large .liste { font-size: 13.5px; color: var(--encre-2); line-height: 1.4; }
+.tk.large .liste b { color: var(--encre); font-weight: 600; }
+
+/* Liste en rangées (piste B) */
+.rangs { background: var(--surface); border-radius: 16px; padding: 2px 18px; }
+.rang { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--trait); position: relative; }
+.rang:first-child { border-top: 0; }
+.rang .milieu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.rang h3 { font-size: 17px; font-weight: 700; line-height: 1.25; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rang h3 .talon { position: static; font-size: 11.5px; }
+.compo { display: flex; flex-wrap: wrap; gap: 6px; }
+.compo span { font-size: 14px; background: var(--fond); border-radius: 6px; padding: 3px 9px; color: var(--encre-2); white-space: nowrap; }
+.compo span b { color: var(--encre); font-weight: 600; }
+.rang .droite { text-align: right; flex: none; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.rang .droite .meta { justify-content: flex-end; }
+.tel .rang .compo { gap: 4px; }
+.tel .rang .compo span { font-size: 12.5px; padding: 2px 6px; }
+
+/* Sélecteur Recettes | Assiettes (piste C) */
+.segment { display: inline-grid; grid-auto-flow: column; background: var(--surface); border: 1.5px solid var(--trait); border-radius: 10px; padding: 3px; gap: 2px; }
+.segment span { height: 38px; padding: 0 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--encre-2); white-space: nowrap; }
+.segment span .ico { width: 17px; height: 17px; }
+.segment span.on { background: var(--encre); color: #fff; }
+.segment small { font-size: 13px; font-weight: 500; opacity: .85; font-variant-numeric: tabular-nums; }
+.tel .segment { display: grid; grid-template-columns: .8fr 1fr 1.1fr; width: 100%; margin-bottom: 12px; }
+.tel .segment span { padding: 0 6px; font-size: 14px; gap: 4px; }
+.mixte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; grid-auto-flow: dense; }
+.pc .mixte { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.pc .mixte .tk.large { padding: 20px 22px; gap: 20px; }
+.pc .mixte .tk.large h3 { font-size: 17px; }
+.pc .mixte .tk.large .liste { font-size: 14.5px; }
+.mixte .tk.large { grid-column: span 2; }
+
+/* Fiches */
+.retour { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 10px; border-radius: 8px; border: 1.5px solid var(--trait); background: var(--surface); font-weight: 700; font-size: 15px; }
+.bloc { background: var(--surface); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+.parts { display: flex; align-items: center; gap: 12px; }
+.parts b { font-size: 18px; width: 20px; text-align: center; }
+.ligne { display: flex; align-items: baseline; gap: 8px; font-size: 16px; }
+.ligne .n { min-width: 0; }
+.ligne .n small { display: block; font-size: 12.5px; color: var(--encre-2); }
+.ligne .pts { flex: 1; min-width: 14px; border-bottom: 2px dotted rgba(28,34,48,.25); transform: translateY(-5px); }
+.ligne .v { font-weight: 700; white-space: nowrap; }
+.case { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--tiret); flex: none; align-self: center; display: grid; place-items: center; }
+.case.on { background: var(--encre); border-color: var(--encre); }
+.case.on::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.barre-n { text-decoration: line-through; color: var(--encre-2); }
+.encart { font-size: 14px; color: var(--encre-2); border: 1.5px dashed var(--tiret); border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
+.encart .ico { width: 18px; height: 18px; color: var(--encre); margin-top: 1px; }
+.encart b { color: var(--encre); }
+
+/* Feuille du bas */
+.voile { z-index: 7; position: absolute; inset: 0; background: rgba(28,34,48,.45); }
+.feuille { z-index: 8; position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 18px 26px; display: flex; flex-direction: column; gap: 12px; }
+.poignee { width: 44px; height: 5px; border-radius: 3px; background: var(--tiret); align-self: center; }
+.choix-type { display: flex; gap: 14px; align-items: flex-start; border: 1.5px solid var(--trait); border-radius: 14px; padding: 14px; }
+.choix-type .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--fond); display: grid; place-items: center; flex: none; }
+.choix-type b { font-size: 16px; display: block; }
+.choix-type p { font-size: 13.5px; color: var(--encre-2); line-height: 1.4; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Recette ou idée de plat : que la différence saute aux yeux</h1>
+  <p>Aujourd'hui, les deux listes sont presque identiques : même carte ronde avec l'anneau, mêmes filtres, seule une phrase sous « Idées de plats » explique. Pourtant ce sont deux choses différentes :</p>
+  <ul>
+    <li><b>Une recette</b> se cuisine : des ingrédients écrits librement (« 4 œufs »), des étapes, un temps, souvent une photo, parfois importée depuis un lien.</li>
+    <li><b>Une idée de plat</b> s'assemble : quelques aliments de la base et leurs grammes, pas d'étapes, pas de photo. Les calories se calculent seules.</li>
+  </ul>
+  <p>Trois pistes, de la plus légère à la plus profonde. Les exemples (6 recettes, 6 idées, mercredi au planning) sont inventés mais plausibles.</p>
+</div>
+
+<section class="zone">
+  <h2>Aujourd'hui</h2>
+  <p class="but">Les écrans réels du 2 décembre (compte démo). Recettes, idées, puis la fiche d'une idée : il faut lire la phrase sous le titre pour voir la différence.</p>
+  <div class="rangee">
+    <figure><div class="capture" style="width:250px;height:560px"><img src="../ecrans/tel/10-recettes.png" alt="Recettes, téléphone, aujourd'hui"></div><figcaption><b>Recettes (téléphone)</b></figcaption></figure>
+    <figure><div class="capture" style="width:250px;height:560px"><img src="../ecrans/tel/20-idees.png" alt="Idées de plats, téléphone, aujourd'hui"></div><figcaption><b>Idées (téléphone)</b></figcaption></figure>
+    <figure><div class="capture" style="width:250px;height:560px"><img src="../ecrans/tel/21-idee.png" alt="Fiche d'une idée, téléphone, aujourd'hui"></div><figcaption><b>Fiche d'une idée (téléphone)</b></figcaption></figure>
+  </div>
+  <div class="rangee">
+    <figure><div class="capture" style="width:640px"><img src="../ecrans/pc/10-recettes.png" alt="Recettes, PC, aujourd'hui"></div><figcaption><b>Recettes (PC)</b></figcaption></figure>
+    <figure><div class="capture" style="width:640px"><img src="../ecrans/pc/20-idees.png" alt="Idées de plats, PC, aujourd'hui"></div><figcaption><b>Idées de plats (PC)</b>Même carte, mêmes filtres. Seuls l'absence de photo et l'absence de durée trahissent le type.</figcaption></figure>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>A. Deux cartes, deux natures</h2>
+  <p class="but">On garde les noms et la navigation. Ce qui change, c'est la forme : la recette reste une assiette ronde avec sa photo et dit combien elle a d'étapes ; l'idée devient un ticket blanc dentelé qui montre ce qu'il y a dedans, aliment par aliment, avec les grammes.</p>
+  <p class="change"><b>Ce que ça change :</b> front surtout (nouvelle carte d'idée, fiche d'idée en « composition ») ; côté API, la liste doit renvoyer pour chaque idée ses aliments en court (nom, grammes) et pour chaque recette son nombre d'étapes, deux petits ajouts dans <code>toListItem</code> (les ingrédients sont déjà chargés).</p>
+  <div class="rangee" id="a1"></div>
+  <div class="rangee" id="a2"></div>
+  <div class="rangee" id="a3"></div>
+</section>
+
+<section class="zone">
+  <h2>B. Renommer : « Assiettes », à assembler</h2>
+  <p class="but">« Idée de plat » ne dit pas ce que c'est (une recette aussi est une idée de plat). On l'appelle « Assiettes », avec sa propre icône, et chaque écran dit en une ligne ce qu'on y range : « à cuisiner » d'un côté, « à assembler » de l'autre. Les assiettes passent en liste : une rangée par assiette, ses aliments en étiquettes, pas de grille de cartes rondes. La fiche devient une liste de pesée.</p>
+  <p class="change"><b>Ce que ça change :</b> renommage partout (menu, onglet, titres, boutons « Nouvelle assiette », messages, adresse <code>/assiettes</code> avec renvoi depuis <code>/idees</code>) ; nouvelle liste en rangées et nouvelle fiche ; même petit ajout d'API que A (aliments en court dans la liste). Aucun nouveau champ en base.</p>
+  <div class="rangee" id="b1"></div>
+  <div class="rangee" id="b2"></div>
+  <div class="rangee" id="b3"></div>
+</section>
+
+<section class="zone">
+  <h2>C. Un seul onglet « Plats », avec un sélecteur</h2>
+  <p class="but">Recettes et assiettes vivent au même endroit, avec un sélecteur Tout | Recettes | Assiettes. Dans « Tout », les deux formes se côtoient : la recette ronde sur une case, l'assiette en ticket large sur deux cases, si bien qu'on ne peut pas les confondre. Le bouton « Ajouter » demande d'abord ce qu'on crée, et c'est là que la différence est expliquée.</p>
+  <p class="change"><b>Ce que ça change :</b> la navigation (un onglet en moins, la place libérée sert aux Courses) ; une seule page <code>/plats?type=</code> qui remplace <code>/recettes</code> et <code>/idees</code> (avec renvois) ; l'API liste doit accepter « les deux types » en un appel (aujourd'hui elle filtre par <code>kind</code>) et renvoyer les aliments en court ; le filtre « Temps » ne s'applique qu'aux recettes. Le plus gros chantier des trois.</p>
+  <div class="rangee" id="c1"></div>
+  <div class="rangee" id="c2"></div>
+  <div class="rangee" id="c3"></div>
+</section>
+
+<section class="zone">
+  <h2>Mon avis</h2>
+  <div class="avis">
+    <p><b>Je recommande B.</b> Le vrai souci est double : le nom « Idées de plats » ne dit rien (une recette aussi est une idée de plat), et les deux écrans ont la même forme. B règle les deux : un nom qui décrit l'objet (« Assiettes », à assembler) et une forme qui n'a rien à voir avec la carte ronde des recettes. La fiche en liste de pesée colle à l'usage réel : devant la balance, on coche.</p>
+    <p><b>A</b> est la moins coûteuse et le ticket de composition est très parlant, mais tant que le nom reste « Idées de plats », la question « c'est quoi déjà ? » reviendra. Si tu veux, on peut d'ailleurs prendre le ticket de A pour la grille de B sur PC : les deux se marient bien.</p>
+    <p><b>C</b> est séduisante (un onglet libéré pour les Courses, le choix expliqué au moment de créer), mais elle mélange ce qu'on cherche justement à séparer, et elle touche à la navigation, aux adresses, aux filtres et à l'API. Je la garderais pour plus tard, quand les Courses arriveront et qu'il faudra de la place dans la barre d'onglets.</p>
+  </div>
+</section>
+
+<script>
+/* Icônes Lucide (trait 1,9) */
+const P = {
+  loupe: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  moins: '<path d="M5 12h14"/>',
+  livre: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  ampoule: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>',
+  salade: '<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/>',
+  agenda: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  pomme: '<path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>',
+  horloge: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  gens: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  moi: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  etapes: '<path d="M10 12h11M10 18h11M10 6h11M4 10h2M4 6h1v4M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  gauche: '<path d="m15 18-6-6 6-6"/>', droite: '<path d="m9 18 6-6-6-6"/>',
+  couverts: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  panier: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  lien: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  reglages: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+  partager: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+  crayon: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+  balance: '<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/>',
+  agendaPlus: '<path d="M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M3 10h18M16 19h6M19 16v6"/>',
+};
+const ico = (n, s = "") => `<svg class="ico" ${s ? `style="${s}"` : ""} viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const PAPIER = { "Petit-déj": "var(--beurre)", "Midi": "var(--menthe)", "Collation": "var(--peche)", "Soir": "var(--ciel)" };
+const nb = n => n.toLocaleString("fr-FR").replace(/\s/g, " ");
+const duree = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
+const partsTxt = n => `${n} part${n > 1 ? "s" : ""}`;
+
+/* ---------- Données d'exemple ---------- */
+const RECETTES = [
+  { t: "Poulet, riz, patate douce", img: "poulet.jpg", min: 35, parts: 2, kcal: 520, prot: 42, m: [42, 58, 10], etapes: 6, ing: 8, prevu: ["Mer. midi", "Midi"] },
+  { t: "Shakshuka", img: "shakshuka.jpg", min: 35, parts: 2, kcal: 270, prot: 17, m: [17, 15, 16], etapes: 5, ing: 7 },
+  { t: "Dal aux épinards", img: "dal.jpg", min: 40, parts: 4, kcal: 398, prot: 19, m: [19, 52, 11], etapes: 7, ing: 11, prevu: ["Mer. soir", "Soir"] },
+  { t: "Bolognaise aux petits pois", img: "bolognaise.jpg", min: 45, parts: 4, kcal: 486, prot: 31, m: [31, 55, 14], etapes: 8, ing: 10 },
+  { t: "Banana bread", img: "bananabread.jpg", min: 70, parts: 8, kcal: 245, prot: 5, m: [5, 36, 9], etapes: 6, ing: 8 },
+  { t: "Soupe de lentilles corail", img: null, min: 30, parts: 4, kcal: 310, prot: 16, m: [16, 44, 7], etapes: 5, ing: 9, par: "Léa" },
+];
+// al : [nom court, grammes, kcal pour ces grammes, nom Ciqual / OFF, source]
+const IDEES = [
+  { t: "Tartines avocat œuf", parts: 1, kcal: 395, prot: 15, m: [15, 36, 20], prevu: ["Mer. petit-déj", "Petit-déj"],
+    al: [["Pain complet", 70, 172], ["Avocat", 70, 143], ["Œuf dur", 55, 80]] },
+  { t: "Salade quinoa feta concombre", parts: 2, kcal: 367, prot: 14, m: [14, 48, 12],
+    al: [["Quinoa cuit", 300, 447, "Quinoa, bouilli/cuit à l'eau, sans sel ajouté", "Ciqual"], ["Feta", 80, 227, "Feta, au lait de brebis 70 % minimum et lait de chèvre", "Ciqual"], ["Concombre", 200, 34, "Concombre, chair et peau, cru", "Ciqual"], ["Tomate", 150, 26, "Tomate ronde, crue", "Ciqual"]] },
+  { t: "Bol fromage blanc, fruits rouges et granola", parts: 1, kcal: 322, prot: 15, m: [15, 40, 10], prevu: ["Ven. petit-déj", "Petit-déj"],
+    al: [["Fromage blanc 3 %", 150, 120], ["Framboises", 80, 42], ["Granola", 35, 160]] },
+  { t: "Riz, thon et maïs", parts: 1, kcal: 340, prot: 26, m: [26, 48, 4],
+    al: [["Riz basmati cuit", 150, 195], ["Thon au naturel", 80, 90], ["Maïs doux", 60, 55]] },
+  { t: "Pomme et amandes", parts: 1, kcal: 228, prot: 6, m: [6, 24, 13],
+    al: [["Pomme", 150, 78], ["Amandes", 25, 150]] },
+  { t: "Skyr, banane, beurre de cacahuète", parts: 1, kcal: 275, prot: 20, m: [20, 32, 8],
+    al: [["Skyr nature", 150, 90], ["Banane", 100, 90], ["Beurre de cacahuète", 15, 95]] },
+];
+const JOUR = [["Petit-déj", 395], ["Midi", 520], ["Soir", 398]];
+const mJour = [76, 146, 41];
+const totalJour = JOUR.reduce((s, j) => s + j[1], 0);
+
+/* ---------- Anneau ---------- */
+const decoupe = m => { const k = [m[0] * 4, m[1] * 4, m[2] * 9], t = k[0] + k[1] + k[2]; return [k[0] / t * 100, (k[0] + k[1]) / t * 100]; };
+function anneau(m, taille, { ep = taille * .11, jeu = taille * .035, img = null, centre = "" } = {}) {
+  const [a, b] = decoupe(m);
+  return `<div class="anneau" style="width:${taille}px;height:${taille}px;--a:${a}%;--b:${b}%;--ep:${ep}px;--jeu:${jeu}px"><div class="centre">${img ? `<img src="img/${img}" alt="">` : centre}</div></div>`;
+}
+const centreKcal = (k, taille) => `<div><b style="font-size:${taille / 4.4}px">${nb(k)}</b><small style="font-size:${Math.max(10, taille / 12)}px">kcal</small></div>`;
+const talon = (p, cls = "") => p ? `<span class="talon ${cls}" style="background:${PAPIER[p[1]]}">${p[0]}</span>` : "";
+
+/* ---------- Cadres et navigation ---------- */
+const NAV = {
+  A: [["livre", "Recettes", "Recettes"], ["ampoule", "Idées de plats", "Idées"], ["agenda", "Planning", "Planning"], ["pomme", "Aliments", "Aliments"]],
+  B: [["livre", "Recettes", "Recettes"], ["salade", "Assiettes", "Assiettes"], ["agenda", "Planning", "Planning"], ["pomme", "Aliments", "Aliments"]],
+  C: [["couverts", "Plats", "Plats"], ["agenda", "Planning", "Planning"], ["panier", "Courses", "Courses"], ["pomme", "Aliments", "Aliments"]],
+};
+const onglets = (nav, actif) => `<nav class="onglets">${NAV[nav].map(([i, , n]) => `<a class="${n === actif ? "actif" : ""}">${ico(i)}${n}</a>`).join("")}</nav>`;
+const cote = (nav, actif) => `<aside class="cote"><div class="logo">${anneau([30, 50, 12], 30, { ep: 5, jeu: 2 })}Mijote</div>${NAV[nav].map(([i, n]) => `<a class="${n === actif ? "actif" : ""}">${ico(i)}${n}</a>`).join("")}<a style="margin-top:auto">${ico("moi")}Mon compte</a><p class="bas" style="margin-top:14px">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></aside>`;
+const tel = (contenu, titre, legende, nav, actif, dessus = "") => `<figure><div class="tel"><div class="etat"><span>9:41</span><span>5G</span></div>${contenu}${nav ? onglets(nav, actif) : ""}${dessus}</div><figcaption><b>${titre}</b>${legende}</figcaption></figure>`;
+const pc = (nav, actif, contenu, titre, legende) => `<figure><div class="pc">${cote(nav, actif)}<main class="contenu">${contenu}</main></div><figcaption><b>${titre}</b>${legende}</figcaption></figure>`;
+const enTeteTel = (t, long = false) => `<div class="haut"><h2 class="titre ${long ? "long" : ""}">${t}</h2><span class="avatar">C</span></div>`;
+
+/* ---------- Morceaux communs ---------- */
+const filtres = (mot, temps = false) => `<div class="panneau"><h3>Filtres</h3>
+  <h4>De qui</h4>
+  <div class="radio on"><i></i>Tout</div><div class="radio"><i></i>Les miennes</div><div class="radio"><i></i>Partagées avec moi</div><div class="radio"><i></i>Publiques</div>
+  <h4>Calories par part, au plus</h4><div class="saisie">500</div>
+  <h4>Protéines par part, au moins</h4><div class="saisie">20 g</div>
+  ${temps ? `<div class="${temps === "grise" ? "grise" : ""}"><h4>Temps total, au plus</h4><div class="saisie" style="margin-top:6px">45 min</div>${temps === "grise" ? `<p class="aide" style="margin-top:6px">Recettes seulement</p>` : ""}</div>` : ""}
+</div>`;
+const bandeauPc = `<div class="bandeau">${anneau(mJour, 54, { ep: 7, jeu: 3 })}<div><p>Aujourd'hui, mercredi</p><b>${nb(totalJour)} kcal prévues</b></div>
+  <div class="papiers">${JOUR.map(([n, k]) => `<span style="background:${PAPIER[n]}">${n}<b>${k}</b></span>`).join("")}</div><span class="lien" style="font-size:15px;margin:0 6px 0 10px">Voir le planning</span></div>`;
+const bandeauTel = `<div class="bandeau">${anneau(mJour, 46, { ep: 6, jeu: 2 })}<div><p>Aujourd'hui, mercredi</p><b>${nb(totalJour)} kcal prévues</b></div><span style="margin-left:auto">${ico("droite")}</span></div>`;
+const recherche = (txt, style = "") => `<div class="saisie" style="${style}">${ico("loupe")}${txt}</div>`;
+const filtresTel = `<div class="puces"><span class="puce">${ico("reglages")}Filtres</span></div>`;
+
+// Carte recette ronde, avec le nombre d'étapes (A, B, C)
+const carteRecette = (r, taille = 96) => `<article class="carte">${talon(r.prevu)}
+  ${anneau(r.m, taille, { img: r.img, centre: centreKcal(r.kcal, taille) })}
+  <h3>${r.t}</h3>
+  <div class="kcal">${r.kcal} <small>kcal/part</small></div>
+  <div class="prot">${r.prot} g prot.</div>
+  <div class="meta"><span>${ico("horloge")}${duree(r.min)}</span><span>${ico("etapes")}${r.etapes} étapes</span>${r.par ? `<span>de ${r.par}</span>` : `<span>${ico("gens")}${r.parts}</span>`}</div>
+</article>`;
+
+// Ticket de composition (A) : vertical
+const ticketIdee = (i, max = 4) => `<article class="tk dentele">
+  ${talon(i.prevu, "dans")}
+  <div class="tk-tete"><div class="txt"><h3>${i.t}</h3><small>${i.al.length} aliments${i.parts > 1 ? `, pour ${i.parts} parts` : ""}</small></div>${anneau(i.m, 40, { ep: 5.5, jeu: 2 })}</div>
+  ${i.al.slice(0, max).map(([n, g]) => `<div class="ali"><span class="n">${n}</span><span class="pts"></span><span class="g">${g} g</span></div>`).join("")}
+  <div class="tk-pied"><span class="kcal">${i.kcal} <small>kcal/part</small></span><span class="prot">${i.prot} g prot.</span></div>
+</article>`;
+
+// Ticket large (C) : horizontal, sur deux cases
+const ticketLarge = (i, taille = 66) => `<article class="tk large dentele">
+  ${anneau(i.m, taille, { centre: centreKcal(i.kcal, taille) })}
+  <div class="corps">${talon(i.prevu, "dans")}<h3>${i.t}</h3>
+    <p class="liste">${i.al.map(([n, g]) => `<span style="white-space:nowrap">${n} <b>${g} g</b></span>`).join(" · ")}</p>
+    <div class="meta" style="justify-content:flex-start"><span class="prot">${i.prot} g prot.</span><span>${ico("salade")}assiette, ${partsTxt(i.parts)}</span></div></div>
+</article>`;
+
+// Rangée d'assiette (B)
+const rangPc = i => `<div class="rang">${anneau(i.m, 76, { centre: centreKcal(i.kcal, 76) })}
+  <div class="milieu"><h3>${i.t}${talon(i.prevu)}</h3><div class="compo">${i.al.map(([n, g]) => `<span>${n} <b>${g} g</b></span>`).join("")}</div></div>
+  <div class="droite"><span class="kcal">${i.kcal} <small>kcal/part</small></span><span class="prot">${i.prot} g prot.</span><div class="meta"><span>${ico("gens")}${partsTxt(i.parts)}</span></div></div></div>`;
+const rangTel = i => `<div class="rang" style="align-items:flex-start;gap:10px">${anneau(i.m, 48, { centre: centreKcal(i.kcal, 48) })}
+  <div class="milieu" style="gap:5px"><h3 style="font-size:15px">${i.t}</h3>${i.prevu ? `<div>${talon(i.prevu, "dans")}</div>` : ""}<div class="compo">${i.al.map(([n, g]) => `<span>${n} <b>${g} g</b></span>`).join("")}</div><span class="prot">${i.prot} g prot. par part</span></div></div>`;
+
+/* ================= Piste A ================= */
+const aRecPc = `<div class="pc-tete"><h2 class="titre">Recettes</h2><div class="actions">${recherche("Chercher une recette, un ingrédient", "width:320px")}<span class="btn second">${ico("lien")}Importer par lien</span><span class="btn principal">${ico("plus")}Nouvelle recette</span></div></div>
+  <div class="pc-liste">${filtres("recettes", true)}<div>${bandeauPc}<p class="compte">6 recettes</p><div class="cartes">${RECETTES.map(r => carteRecette(r, 104)).join("")}</div></div></div>`;
+const aIdPc = `<div class="pc-tete"><h2 class="titre">Idées de plats</h2><div class="actions">${recherche("Chercher une idée, un aliment", "width:320px")}<span class="btn principal">${ico("plus")}Nouvelle idée</span></div></div>
+  <div class="pc-liste">${filtres("idées")}<div><p class="compte">6 idées : des aliments pesés, sans étapes</p><div class="cartes">${IDEES.map(i => ticketIdee(i)).join("")}</div></div></div>`;
+const aRecTel = `<div class="defile">${enTeteTel("Recettes")}${recherche("Chercher une recette", "margin-bottom:12px")}${bandeauTel}${filtresTel}<div class="cartes">${RECETTES.slice(0, 4).map(r => carteRecette(r)).join("")}</div></div><span class="btn principal flottant">${ico("plus")}Nouvelle recette</span>`;
+const aIdTel = `<div class="defile">${enTeteTel("Idées de plats", true)}${recherche("Chercher une idée", "margin-bottom:12px")}${filtresTel}<div style="display:flex;flex-direction:column;gap:12px">${IDEES.slice(0, 3).map(i => ticketIdee(i)).join("")}</div></div><span class="btn principal flottant">${ico("plus")}Nouvelle idée</span>`;
+
+const sal = IDEES[1];
+const aFichePc = `<div class="pc-tete"><span class="retour">${ico("gauche")}Idées de plats</span><div class="actions"><span class="btn second">${ico("partager")}Partager</span><span class="btn second">${ico("crayon")}Modifier</span></div></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start;max-width:1060px">
+    <div class="tk dentele" style="padding:26px 28px;gap:14px">
+      <div><h2 style="font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15">${sal.t}</h2><p style="color:var(--encre-2);margin-top:4px">Idée de plat : 4 aliments pesés, pour 2 parts. Pas d'étapes, il suffit d'assembler.</p></div>
+      <div class="tk-pied" style="margin:0;padding-top:12px;font-size:14px;color:var(--encre-2);font-weight:600"><span>Dans l'assiette</span><span>pour 2 parts</span></div>
+      ${sal.al.map(([n, g, k, long, src]) => `<div class="ligne"><span class="n">${long}<small>${src}, ${g} g</small></span><span class="pts"></span><span class="v">${k} kcal</span></div>`).join("")}
+      <div class="tk-pied" style="align-items:flex-end"><span style="color:var(--encre-2);font-weight:600">Total, 2 parts</span><b style="font-size:20px">734 kcal</b></div>
+      <div class="encart">${ico("balance")}<span>Tu veux une seule part ? Mets 1 dans « Parts » : les grammes se divisent par deux.</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="bloc" style="align-items:center;text-align:center">
+      ${anneau(sal.m, 150, { centre: centreKcal(sal.kcal, 150) })}
+      <p style="font-weight:700">${sal.kcal} kcal par part, <span class="prot" style="font-size:16px">${sal.prot} g prot.</span></p>
+      <div class="legende" style="flex-direction:row;gap:14px"><span><i style="background:var(--prot)"></i>Prot. <b>14 g</b></span><span><i style="background:var(--gluc)"></i>Gluc. <b>48 g</b></span><span><i style="background:var(--lip)"></i>Lip. <b>12 g</b></span></div>
+      <div class="parts" style="margin-top:6px"><span style="font-weight:600;margin-right:8px">Parts</span><span class="btn second petit">${ico("moins")}</span><b>2</b><span class="btn second petit">${ico("plus")}</span></div>
+      <span class="btn principal" style="width:100%;margin-top:6px">${ico("agendaPlus")}Mettre au planning</span>
+    </div>
+    <div class="bloc" style="gap:10px">
+      <b style="font-size:16px">Au planning</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="background:var(--menthe);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600">Jeu. 3 déc., midi</span><span style="background:var(--ciel);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600">Sam. 5 déc., soir</span></div>
+      <b style="font-size:16px;margin-top:6px">Étiquettes</b>
+      <div class="puces" style="margin:0"><span class="puce">Rapide</span><span class="puce">Végé</span><span class="puce">À emporter</span></div>
+    </div>
+    </div>
+  </div>`;
+
+document.getElementById("a1").innerHTML =
+  pc("A", "Recettes", aRecPc, "A, Recettes (PC)", "La carte ronde ne change presque pas : elle annonce maintenant « 6 étapes ». La photo dans l'anneau reste la marque de la recette.") +
+  tel(aRecTel, "A, Recettes (téléphone)", "Pareil : durée, nombre d'étapes et parts sous chaque recette.", "A", "Recettes");
+document.getElementById("a2").innerHTML =
+  pc("A", "Idées de plats", aIdPc, "A, Idées de plats (PC)", "Chaque idée est un ticket blanc dentelé, aligné à gauche : on lit ce qu'il y a dedans et combien, avant même les calories. Le petit anneau à droite garde le lien avec le reste de l'appli.") +
+  tel(aIdTel, "A, Idées (téléphone)", "Un ticket par ligne, sur toute la largeur : à deux colonnes, les noms d'aliments seraient coupés.", "A", "Idées");
+document.getElementById("a3").innerHTML =
+  pc("A", "Idées de plats", aFichePc, "A, fiche d'une idée (PC)", "La fiche reprend le ticket : la composition d'abord, en grand, avec le total. L'anneau et « Mettre au planning » passent à droite. Une phrase rappelle qu'il n'y a pas d'étapes.");
+
+/* ================= Piste B ================= */
+const bRecPc = `<div class="pc-tete"><h2 class="titre">Recettes</h2><div class="actions">${recherche("Chercher une recette, un ingrédient", "width:320px")}<span class="btn second">${ico("lien")}Importer par lien</span><span class="btn principal">${ico("plus")}Nouvelle recette</span></div></div>
+  <p class="def">${ico("livre")}<span><b>À cuisiner.</b> Des ingrédients, des étapes, un temps de préparation. Écrites par toi ou importées depuis un lien.</span></p>
+  <div class="pc-liste">${filtres("recettes", true)}<div>${bandeauPc}<div class="cartes">${RECETTES.map(r => carteRecette(r, 104)).join("")}</div></div></div>`;
+const bAsPc = `<div class="pc-tete"><h2 class="titre">Assiettes</h2><div class="actions">${recherche("Chercher une assiette, un aliment", "width:320px")}<span class="btn principal">${ico("plus")}Nouvelle assiette</span></div></div>
+  <p class="def">${ico("salade")}<span><b>À assembler.</b> Des aliments pesés, posés dans l'assiette, sans cuisson ni étapes. Les calories se calculent toutes seules.</span></p>
+  <div class="pc-liste">${filtres("assiettes")}<div><p class="compte">6 assiettes</p><div class="rangs">${IDEES.map(rangPc).join("")}</div></div></div>`;
+const bRecTel = `<div class="defile">${enTeteTel("Recettes")}<p class="def">${ico("livre")}<span><b>À cuisiner</b>, avec des étapes.</span></p>${recherche("Chercher une recette", "margin-bottom:12px")}${filtresTel}<div class="cartes">${RECETTES.slice(0, 4).map(r => carteRecette(r)).join("")}</div></div><span class="btn principal flottant">${ico("plus")}Nouvelle recette</span>`;
+const bAsTel = `<div class="defile">${enTeteTel("Assiettes")}<p class="def">${ico("salade")}<span><b>À assembler</b> : des aliments pesés, sans étapes.</span></p>${recherche("Chercher une assiette", "margin-bottom:12px")}${filtresTel}<div class="rangs" style="padding:0 14px">${IDEES.slice(0, 4).map(rangTel).join("")}</div></div><span class="btn principal flottant">${ico("plus")}Nouvelle assiette</span>`;
+const tart = IDEES[0];
+const bFicheTel = `<div class="defile" style="padding-bottom:100px">
+  <div class="haut" style="margin-bottom:10px"><span class="btn second petit">${ico("gauche")}</span><div style="display:flex;gap:8px"><span class="btn second petit">${ico("partager")}</span><span class="btn second petit">${ico("crayon")}</span></div></div>
+  <p style="font-size:13px;color:var(--encre-2);display:flex;gap:6px;align-items:center">${ico("salade", "width:16px;height:16px")}Assiette, ${partsTxt(tart.parts)}</p>
+  <h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0 10px">${tart.t}</h2>
+  <div class="bloc" style="flex-direction:row;align-items:center;gap:16px;padding:16px;margin-bottom:12px">${anneau(tart.m, 96, { centre: centreKcal(tart.kcal, 96) })}<div class="legende"><span><i style="background:var(--prot)"></i>Protéines <b>15 g</b></span><span><i style="background:var(--gluc)"></i>Glucides <b>36 g</b></span><span><i style="background:var(--lip)"></i>Lipides <b>20 g</b></span></div></div>
+  <div class="bloc" style="padding:14px 16px;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px;display:flex;gap:8px;align-items:center">${ico("balance")}À peser</b><div class="parts" style="gap:8px"><span style="font-size:13px;color:var(--encre-2)">parts</span><span class="btn second petit" style="width:36px;height:36px">${ico("moins")}</span><b>1</b><span class="btn second petit" style="width:36px;height:36px">${ico("plus")}</span></div></div>
+    <div class="ligne"><span class="case on"></span><span class="n barre-n">Pain complet<small>Ciqual</small></span><span class="pts"></span><span class="v barre-n" style="font-size:20px">70 g</span></div>
+    <div class="ligne"><span class="case"></span><span class="n">Avocat<small>Ciqual</small></span><span class="pts"></span><span class="v" style="font-size:20px">70 g</span></div>
+    <div class="ligne"><span class="case"></span><span class="n">Œuf dur<small>Ciqual, 1 œuf</small></span><span class="pts"></span><span class="v" style="font-size:20px">55 g</span></div>
+    <p style="font-size:13.5px;color:var(--encre-2);border-top:1.5px dashed var(--tiret);padding-top:10px">Pas d'étapes : pèse, pose dans l'assiette, c'est prêt.</p>
+  </div>
+</div>
+<div style="position:absolute;z-index:6;left:16px;right:16px;bottom:92px"><span class="btn principal" style="width:100%">${ico("agendaPlus")}Mettre au planning</span></div>`;
+
+document.getElementById("b1").innerHTML =
+  pc("B", "Recettes", bRecPc, "B, Recettes (PC)", "Une ligne sous le titre dit ce qu'est une recette : « À cuisiner ». Les cartes rondes restent, avec le nombre d'étapes.") +
+  tel(bRecTel, "B, Recettes (téléphone)", "Même ligne de définition, en court.", "B", "Recettes");
+document.getElementById("b2").innerHTML =
+  pc("B", "Assiettes", bAsPc, "B, Assiettes (PC)", "Nouveau nom, nouvelle icône (une assiette vue de côté), et plus de grille : une rangée par assiette, les aliments en étiquettes avec leurs grammes. Rien à voir avec la page Recettes, même de loin.") +
+  tel(bAsTel, "B, Assiettes (téléphone)", "Les rangées se lisent comme une liste de courses : nom, puis ce qu'il y a dedans.", "B", "Assiettes");
+document.getElementById("b3").innerHTML =
+  tel(bFicheTel, "B, fiche d'une assiette (téléphone)", "La fiche devient une liste de pesée : on coche chaque aliment une fois pesé, les grammes en gros pour les lire de loin. Les parts recalculent les grammes.", "B", "Assiettes");
+
+/* ================= Piste C ================= */
+const seg = (actif, tel = false) => `<div class="segment">${[["Tout", 12], ["Recettes", 6, "livre"], ["Assiettes", 6, "salade"]].map(([n, k, i]) => `<span class="${n === actif ? "on" : ""}">${i && !tel ? ico(i) : ""}${n} <small>${k}</small></span>`).join("")}</div>`;
+const R = RECETTES, I = IDEES;
+const mixPc = [carteRecette(R[0], 104), carteRecette(R[1], 104), ticketLarge(I[0], 96), carteRecette(R[2], 104), ticketLarge(I[1], 96), carteRecette(R[3], 104)].join("");
+const cToutPc = `<div class="pc-tete"><h2 class="titre">Plats</h2><div class="actions">${recherche("Chercher un plat, un ingrédient", "width:320px")}<span class="btn second">${ico("lien")}Importer par lien</span><span class="btn principal">${ico("plus")}Ajouter</span></div></div>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">${seg("Tout")}<p style="font-size:14px;color:var(--encre-2)">Recettes : à cuisiner, avec des étapes. Assiettes : des aliments pesés, à assembler.</p></div>
+  <div class="pc-liste">${filtres("plats", "grise")}<div class="mixte">${mixPc}</div></div>`;
+const cAsPc = `<div class="pc-tete"><h2 class="titre">Plats</h2><div class="actions">${recherche("Chercher une assiette, un aliment", "width:320px")}<span class="btn principal">${ico("plus")}Nouvelle assiette</span></div></div>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">${seg("Assiettes")}<p style="font-size:14px;color:var(--encre-2)">Des aliments pesés, sans étapes. Les calories se calculent seules.</p></div>
+  <div class="pc-liste">${filtres("assiettes")}<div class="mixte">${I.map(i => ticketLarge(i, 84)).join("")}</div></div>`;
+const mixTel = [carteRecette(R[0]), carteRecette(R[1]), ticketLarge(I[0], 60), carteRecette(R[2]), carteRecette(R[3])].join("");
+const cToutTel = `<div class="defile">${enTeteTel("Plats")}${recherche("Chercher un plat", "margin-bottom:12px")}${seg("Tout", true)}<div class="mixte">${mixTel}</div></div><span class="btn principal flottant">${ico("plus")}Ajouter</span>`;
+const cAsTel = `<div class="defile">${enTeteTel("Plats")}${recherche("Chercher une assiette", "margin-bottom:12px")}${seg("Assiettes", true)}<div class="mixte">${I.slice(0, 4).map(i => ticketLarge(i, 60)).join("")}</div></div><span class="btn principal flottant">${ico("plus")}Nouvelle assiette</span>`;
+const feuille = `<div class="voile"></div><div class="feuille"><span class="poignee"></span>
+  <h3 style="font-size:20px;font-weight:800">Que veux-tu ajouter ?</h3>
+  <div class="choix-type"><span class="ic">${ico("livre")}</span><div><b>Une recette</b><p>À cuisiner : ingrédients, étapes, temps, photo. Tu peux aussi l'importer depuis un lien.</p></div></div>
+  <div class="choix-type"><span class="ic">${ico("salade")}</span><div><b>Une assiette</b><p>À assembler : quelques aliments et leurs grammes, sans étapes. Les calories se calculent seules.</p></div></div>
+  <span class="btn second" style="width:100%">${ico("lien")}Importer une recette par lien</span></div>`;
+
+document.getElementById("c1").innerHTML =
+  pc("C", "Plats", cToutPc, "C, Plats, « Tout » (PC)", "Les deux types se mélangent, mais leurs formes ne se ressemblent pas : la recette ronde tient une case, l'assiette en ticket en prend deux. Le filtre « Temps » se grise : il ne vaut que pour les recettes.") +
+  tel(cToutTel, "C, Plats, « Tout » (téléphone)", "L'onglet Idées disparaît ; sa place revient aux Courses.", "C", "Plats");
+document.getElementById("c2").innerHTML =
+  pc("C", "Plats", cAsPc, "C, Plats, « Assiettes » (PC)", "Le sélecteur ne garde que les assiettes, et la phrase à côté change avec lui.") +
+  tel(cAsTel, "C, Plats, « Assiettes » (téléphone)", "Une assiette par ligne, sur toute la largeur.", "C", "Plats");
+document.getElementById("c3").innerHTML =
+  tel(cToutTel, "C, bouton « Ajouter » (téléphone)", "Le moment où la différence est expliquée : on choisit ce qu'on crée, avec une phrase pour chacun.", "C", "Plats", feuille);
+</script>
+</body>
+</html>

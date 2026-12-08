@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijote, variante 16 : nouvelle recette plus simple</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fond: #F4F6FA; --surface: #FFFFFF; --encre: #1C2230; --encre-2: #5A6275; --trait: #E3E7EF; --tirets: #C5CBD8;
+  --tomate: #D63A2F; --tomate-fonce: #B92F25; --tomate-clair: #FDE8E5;
+  --prot: #3B6FE0; --prot-texte: #2F5FD0; --gluc: #F5B82E; --lip: #EC5B8C;
+  --erreur: #A3211A; --erreur-fond: #FBEAEA;
+  --beurre: #FFF1C2; --menthe: #D7F5E3; --peche: #FFE0D1; --ciel: #DCE9FF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Rubik", system-ui, sans-serif; background: #E6EAF2; color: var(--encre); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ico.p { width: 16px; height: 16px; }
+.ico.pp { width: 14px; height: 14px; stroke-width: 2.3; }
+.chiffre, .k { font-variant-numeric: tabular-nums; }
+
+/* ---------- Page d'aperçu ---------- */
+.intro { max-width: 1180px; margin: 0 auto; padding: 36px 24px 8px; }
+.intro h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.intro p { max-width: 80ch; margin-top: 10px; font-size: 16px; color: #3E4558; }
+section.zone { max-width: 1600px; margin: 0 auto; padding: 36px 24px; border-top: 2px dashed #c9cfdb; }
+.zone > h2 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+.zone > p.but { color: #3E4558; margin: 6px 0 8px; max-width: 86ch; font-size: 16px; }
+.zone > ul.points { margin: 0 0 22px 20px; max-width: 86ch; color: #3E4558; font-size: 15px; }
+.zone > ul.points li { margin-top: 3px; }
+.zone > ul.points b { color: var(--encre); }
+.zone h3.sous-zone { font-size: 18px; font-weight: 700; margin: 30px 0 12px; }
+.rangee { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+figure { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { color: #3E4558; font-size: 14px; max-width: 62ch; }
+figcaption b { color: var(--encre); font-size: 16px; display: block; margin-bottom: 2px; }
+.code { margin-top: 22px; background: #fff; border-radius: 14px; padding: 14px 18px; max-width: 980px; font-size: 15px; color: #3E4558; }
+.code b { color: var(--encre); }
+.capture { border-radius: 12px; border: 1px solid #c9cfdb; display: block; background: #fff; }
+.avis { background: #fff; border-radius: 16px; padding: 24px 28px; max-width: 980px; font-size: 16px; color: #3E4558; }
+.avis p + p { margin-top: 10px; }
+.avis b { color: var(--encre); }
+.avis ul { margin: 10px 0 12px 20px; }
+.avis li { margin-top: 4px; }
+
+/* ---------- Cadres ---------- */
+.pc { width: 1440px; height: 900px; zoom: .6; border: 14px solid #12151C; border-radius: 20px; overflow: hidden; background: var(--fond); display: flex; flex: none; position: relative; }
+.pc.court { height: 780px; }
+.menu { width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--trait); padding: 22px 16px; display: flex; flex-direction: column; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; margin: 0 8px 22px; }
+.logo i { width: 28px; height: 28px; border-radius: 50%; border: 3.5px solid var(--tomate); border-right-color: var(--gluc); border-bottom-color: var(--prot); }
+.menu a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px; font-weight: 600; color: var(--encre-2); font-size: 17px; }
+.menu a.actif { background: var(--tomate-clair); color: var(--tomate-fonce); }
+.menu .sources { margin-top: auto; font-size: 13px; color: var(--encre-2); padding: 0 8px; }
+.contenu { padding: 28px 32px; flex: 1; min-width: 0; }
+.entete { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.entete h3 { font-size: 32px; font-weight: 800; letter-spacing: -.025em; margin-right: auto; }
+
+.tel { width: 360px; height: 760px; border: 10px solid #12151C; border-radius: 42px; overflow: hidden; background: var(--fond); flex: none; position: relative; display: flex; flex-direction: column; }
+.etat { height: 30px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 13px; font-weight: 600; }
+.ecran { flex: 1; min-height: 0; overflow: hidden; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.ecran.defile-haut { justify-content: flex-end; }
+.tete-tel { display: flex; align-items: center; gap: 12px; }
+.tete-tel h3 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; flex: 1; }
+.rond { width: 40px; height: 40px; border-radius: 50%; background: var(--tomate-clair); color: var(--tomate-fonce); display: grid; place-items: center; flex: none; }
+.bas { flex: none; background: var(--surface); border-top: 1px solid var(--trait); padding: 10px 16px 16px; display: flex; gap: 10px; align-items: center; }
+.bas .btn { flex: 1; }
+
+/* ---------- Composants communs ---------- */
+.carte { background: var(--surface); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.btn { height: 48px; padding: 0 18px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; border: 1.5px solid var(--trait); background: var(--surface); white-space: nowrap; color: var(--encre); }
+.btn.plein { background: var(--tomate); color: #fff; border-color: var(--tomate); }
+.btn.sm { height: 36px; font-size: 14px; padding: 0 12px; }
+.btn.xs { height: 30px; font-size: 13px; padding: 0 10px; border-radius: 6px; gap: 5px; font-weight: 600; }
+.btn.encre { background: var(--encre); color: #fff; border-color: var(--encre); }
+.lien { color: var(--encre); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--tomate); text-decoration-thickness: 2px; font-size: 14px; white-space: nowrap; }
+.champ { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.champ > label { font-size: 14px; font-weight: 600; }
+.saisie { min-height: 48px; border-radius: 8px; background: var(--fond); border: 1.5px solid var(--trait); padding: 11px 12px; font-size: 16px; line-height: 1.35; color: var(--encre); display: flex; align-items: center; gap: 8px; min-width: 0; }
+.saisie.vide { color: var(--encre-2); }
+.saisie.focus { border-color: var(--encre); background: #fff; border-width: 2px; }
+.saisie .ico { color: var(--encre-2); }
+.curseur { display: inline-block; width: 2px; height: 19px; background: var(--encre); margin-left: 1px; vertical-align: -3px; }
+.aide { font-size: 13.5px; color: var(--encre-2); line-height: 1.4; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puce { height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--trait); background: var(--surface); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.puce.on { background: var(--encre); color: #fff; border-color: var(--encre); }
+.puce.ajout { border-style: dashed; border-color: var(--tirets); color: var(--encre-2); }
+.tirets { border-top: 1.5px dashed #d6dbe4; }
+.ok { color: var(--tomate); }
+.attention { color: var(--erreur); }
+.gris { color: var(--encre-2); }
+
+/* Anneau des macros */
+.anneau { position: relative; border-radius: 50%; flex: none; }
+.anneau::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--prot) 0 var(--a), var(--gluc) 0 var(--b), var(--lip) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); }
+.anneau .centre { position: absolute; inset: calc(var(--ep) + var(--jeu)); border-radius: 50%; overflow: hidden; background: var(--surface); display: grid; place-items: center; text-align: center; }
+.anneau .centre img { width: 100%; height: 100%; object-fit: cover; }
+.anneau .centre b { display: block; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.anneau .centre small { display: block; color: var(--encre-2); font-weight: 500; }
+.curry { --a: 11.5%; --b: 39%; }
+.bol { --a: 24%; --b: 82%; }
+.legende { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.legende span { display: flex; align-items: center; gap: 8px; }
+.legende i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.legende b { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* Sections numérotées (A) */
+.sec-tete { display: flex; align-items: center; gap: 10px; }
+.num { width: 28px; height: 28px; border-radius: 50%; background: var(--tomate); color: #fff; font-weight: 800; font-size: 15px; display: grid; place-items: center; flex: none; }
+.num.fait { background: var(--encre); }
+.num.attente { background: var(--surface); color: var(--encre-2); border: 1.5px solid var(--tirets); }
+.sec-tete h4 { font-size: 17px; font-weight: 700; }
+.sec-tete .etat-sec { margin-left: auto; font-size: 13px; color: var(--encre-2); font-weight: 500; }
+
+/* Ligne d'ingrédient A */
+.ingA { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 2px dotted rgba(28,34,48,.18); }
+.ingA:last-of-type { border-bottom: 0; }
+.ingA .l1 { display: flex; gap: 6px; align-items: center; }
+.ingA .l1 .saisie { flex: 1; min-height: 42px; padding: 8px 9px; font-size: 15px; }
+.ingA .l1 .g { flex: none; width: 62px; justify-content: flex-end; font-weight: 700; white-space: nowrap; padding: 8px; }
+.ingA .l1 .x { width: 22px; display: grid; place-items: center; color: var(--encre-2); flex: none; }
+.ingA .l2 { display: flex; align-items: center; gap: 5px; font-size: 13px; min-width: 0; }
+.ingA .l2 .nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--encre-2); }
+.ingA .l2 .nom b { color: var(--encre); font-weight: 600; }
+.ingA .l2 .lien { font-size: 13px; }
+.ingA.manque .saisie.g { border-color: var(--erreur); background: var(--erreur-fond); color: var(--erreur); justify-content: center; }
+.etiq-manque { display: inline-flex; align-items: center; gap: 5px; color: var(--erreur); font-weight: 600; white-space: nowrap; }
+
+/* Résumé collant (A) */
+.resume-bas { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.resume-bas .txt { line-height: 1.2; min-width: 0; }
+.resume-bas .txt b { font-size: 20px; font-weight: 800; letter-spacing: -.02em; display: block; }
+.resume-bas .txt small { font-size: 12.5px; color: var(--encre-2); display: block; white-space: nowrap; }
+.bas .btn.court { flex: none; padding: 0 14px; }
+.tel .carte { padding: 14px; }
+.tel .titre-papier { font-size: 20px; }
+.tel .meta .puce { font-size: 13px; padding: 0 8px; gap: 4px; height: 30px; }
+
+/* Feuille du bas */
+.voile { position: absolute; inset: 0; background: rgba(28,34,48,.45); }
+.feuille { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.poignee { width: 44px; height: 5px; border-radius: 3px; background: #CDD2DC; align-self: center; }
+.feuille h4 { font-size: 18px; font-weight: 700; line-height: 1.25; }
+
+/* Résultats de recherche d'aliment */
+.resultats { display: flex; flex-direction: column; }
+.res { display: flex; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 2px dotted rgba(28,34,48,.18); }
+.res:last-child { border-bottom: 0; }
+.res .n { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; line-height: 1.25; }
+.res .n small { display: block; font-weight: 400; color: var(--encre-2); font-size: 12.5px; }
+.res .v { font-size: 13.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.res .v small { display: block; font-weight: 400; color: var(--encre-2); font-size: 11.5px; text-align: right; }
+.res.choisi { background: var(--fond); border-radius: 10px; border: 2px solid var(--encre); border-bottom-style: solid; padding: 9px 10px; }
+.src { display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--encre-2); border: 1.5px solid var(--trait); border-radius: 6px; padding: 0 5px; margin-right: 4px; }
+
+/* Assistant (B) */
+.progres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.progres span { height: 6px; border-radius: 3px; background: #D9DEE7; }
+.progres span.on { background: var(--tomate); }
+.progres-lib { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; font-size: 11px; font-weight: 600; color: var(--encre-2); margin-top: -6px; }
+.progres-lib span.on { color: var(--encre); }
+.question { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.pas-tete { display: flex; align-items: center; gap: 10px; }
+.pas-tete .t { flex: 1; font-weight: 700; font-size: 16px; }
+.pas-tete .c { font-size: 13px; color: var(--encre-2); font-weight: 600; }
+.compteur { display: flex; align-items: center; gap: 12px; }
+.compteur .btn { width: 48px; padding: 0; font-size: 22px; }
+.compteur b { font-size: 26px; font-weight: 800; width: 34px; text-align: center; }
+.ticket-l { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 2px dotted rgba(28,34,48,.18); font-size: 15px; }
+.ticket-l:last-child { border-bottom: 0; }
+.ticket-l .n { flex: 1; min-width: 0; font-weight: 600; line-height: 1.25; }
+.ticket-l .n small { display: block; font-weight: 400; color: var(--encre-2); font-size: 12.5px; }
+.ticket-l .v { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 14px; }
+.tag-manque { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 6px; border: 1.5px dashed var(--erreur); color: var(--erreur); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.unites { display: flex; gap: 6px; }
+.total-l { display: flex; justify-content: space-between; align-items: baseline; }
+.total-l small { font-weight: 700; color: var(--encre-2); font-size: 14px; }
+.total-l b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.boite { border: 1.5px dashed var(--tirets); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
+.boite.alerte { border-color: var(--erreur); background: var(--erreur-fond); }
+.boite.alerte p { color: var(--erreur); }
+.radio { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; font-weight: 600; }
+.radio i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9aa1b1; flex: none; margin-top: 1px; }
+.radio i.on { border: 6px solid var(--tomate); }
+.radio small { display: block; font-weight: 400; color: var(--encre-2); font-size: 13px; }
+.etapes-v { display: flex; flex-direction: column; gap: 4px; }
+.etapes-v .e { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; }
+.etapes-v .e.on { background: var(--tomate-clair); }
+.etapes-v .e .t { font-weight: 700; font-size: 16px; line-height: 1.25; }
+.etapes-v .e .t small { display: block; font-weight: 400; font-size: 13.5px; color: var(--encre-2); margin-top: 2px; }
+.etapes-v .e.on .t { color: var(--tomate-fonce); }
+
+/* Comme sur papier (C) */
+.titre-papier { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; border-bottom: 2px solid var(--trait); padding-bottom: 8px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta .puce { height: 32px; font-size: 13.5px; padding: 0 10px; }
+.meta .puce .ico { color: var(--encre-2); }
+.cahier { display: flex; flex-direction: column; }
+.ligC { padding: 8px 0; border-bottom: 1.5px solid #EDF0F5; }
+.ligC .l1 { display: flex; align-items: baseline; gap: 8px; }
+.ligC .t { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; }
+.ligC .k { font-size: 14px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.ligC .k .ico { align-self: center; }
+.ligC .l2 { font-size: 12.5px; color: var(--encre-2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligC.focus { background: #fff; border: 2px solid var(--encre); border-radius: 10px; padding: 8px 10px; margin: 2px -10px 0; }
+.ligC.vide .t { color: var(--encre-2); }
+.preciser { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; border: 1.5px dashed var(--erreur); color: var(--erreur); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.propos { border: 1.5px solid var(--trait); border-radius: 12px; background: #fff; margin: 6px -10px 4px; overflow: hidden; box-shadow: 0 8px 20px -10px rgba(28,34,48,.3); }
+.propos .q { font-size: 13px; font-weight: 700; color: var(--encre-2); padding: 8px 12px 2px; }
+.propos .res { padding: 8px 12px; }
+.propos .res.choisi { margin: 0 6px; padding: 8px 8px; }
+.propos .autres { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px 10px; border-top: 1.5px solid var(--trait); }
+.propos .autres .lien { font-size: 13px; }
+.total-c { display: flex; align-items: center; gap: 10px; background: var(--fond); border-radius: 12px; padding: 10px 12px; }
+.total-c .txt { flex: 1; line-height: 1.25; }
+.total-c .txt b { font-size: 20px; font-weight: 800; }
+.total-c .txt small { display: block; font-size: 12.5px; color: var(--encre-2); }
+.etC { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1.5px solid #EDF0F5; font-size: 15.5px; line-height: 1.35; }
+.etC b { color: var(--tomate); font-weight: 800; width: 16px; flex: none; }
+.etC.vide span { color: var(--encre-2); }
+.segment { display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--trait); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.segment span { text-align: center; padding: 8px 4px; font-size: 13.5px; font-weight: 600; line-height: 1.2; border-left: 1.5px solid var(--trait); }
+.segment span:first-child { border-left: 0; }
+.segment span.on { background: var(--encre); color: #fff; }
+
+/* Aperçu de fiche (C, PC) */
+.apercu { background: var(--surface); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.apercu .bandeau-ap { font-size: 13px; font-weight: 600; color: var(--encre-2); display: flex; align-items: center; gap: 6px; }
+.ticket { background: var(--fond); padding: 14px 16px 16px; border-radius: 4px;
+  -webkit-mask: radial-gradient(circle at 7px 0, transparent 5px, #000 5.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 5px, #000 5.5px) -7px 100% / 14px 51% repeat-x;
+          mask: radial-gradient(circle at 7px 0, transparent 5px, #000 5.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 5px, #000 5.5px) -7px 100% / 14px 51% repeat-x; }
+.ticket h5 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.plat { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14.5px; }
+.plat .n { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plat .pts { flex: 1; min-width: 12px; align-self: flex-end; margin-bottom: 7px; border-bottom: 2px dotted rgba(28,34,48,.25); }
+.plat .v { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plat.manque .v { color: var(--erreur); }
+</style>
+</head>
+<body>
+
+<!-- Icônes Lucide -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>Nouvelle recette : un formulaire qu'on comprend du premier coup</h1>
+  <p>Trois pistes vraiment différentes pour l'écran « Nouvelle recette » (et « Nouvelle idée », qui utilise le même formulaire). Toutes sont montrées en cours de remplissage avec la même recette : <b>Curry de pois chiches au lait de coco</b>, 4 parts, dont un ingrédient dont Mijote ne connaît pas encore les calories (la pâte de curry). Le mot « relier » disparaît partout : on parle de <b>calories trouvées</b> ou <b>à préciser</b>, et de <b>choisir l'aliment</b>.</p>
+</div>
+
+<!-- ============ AUJOURD'HUI ============ -->
+<section class="zone">
+  <h2>Aujourd'hui</h2>
+  <p class="but">L'écran actuel, vide, tel qu'on le découvre.</p>
+  <ul class="points">
+    <li><b>« Pas relié à un aliment » en rouge</b> dès la première ligne, avec un bouton « Relier » : on croit à une erreur, sans savoir à quoi ça sert (compter les calories).</li>
+    <li><b>L'anneau « ? kcal » en tirets</b> à côté de la photo : au départ il ne dit rien, et il fait doublon avec « 0 kcal » plus bas.</li>
+    <li><b>Par où commencer ?</b> Sur PC on lit ingrédients, étapes, puis le titre tout à droite. Sur téléphone, le partage et le total arrivent avant les ingrédients.</li>
+    <li><b>Tout au même niveau</b> : description, lien d'origine, partage et « Négligeable » pèsent autant que le titre.</li>
+    <li><b>Deux champs par ingrédient</b> (texte et grammes) sans dire lequel compte pour les calories.</li>
+  </ul>
+  <div class="rangee">
+    <figure style="width:200px"><img class="capture" src="../ecrans/tel/13-recette-nouvelle.png" alt="Écran actuel Nouvelle recette sur téléphone" style="width:200px"><figcaption><b>Téléphone</b>L'écran entier : les ingrédients sont tout en bas.</figcaption></figure>
+    <figure style="width:760px"><img class="capture" src="../ecrans/pc/13-recette-nouvelle.png" alt="Écran actuel Nouvelle recette sur PC" style="width:760px"><figcaption><b>PC</b>Ingrédients et étapes à gauche, titre et infos à droite.</figcaption></figure>
+    <figure style="width:440px"><img class="capture" src="../ecrans/pc/22-idee-nouvelle.png" alt="Écran actuel Nouvelle idée sur PC" style="width:440px"><figcaption><b>Nouvelle idée (PC)</b>Même formulaire, sans étapes ni ligne libre.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ A ============ -->
+<section class="zone">
+  <h2>A. Une colonne guidée, en 4 parties numérotées</h2>
+  <p class="but">On garde un seul écran, mais rangé dans l'ordre où on pense une recette : <b>1 La recette, 2 Ingrédients, 3 Étapes, 4 Partage</b>. Ce qui est facultatif est replié. Le total par part est toujours visible (barre du bas sur téléphone, carte à droite sur PC), et il dit en clair ce qui manque.</p>
+  <ul class="points">
+    <li><b>Choisir l'aliment</b> : sous chaque ligne, « Calories trouvées : Pois chiche, appertisé, égoutté » ou « Sans calories » avec un bouton <b>Choisir l'aliment</b>. La fenêtre s'ouvre déjà remplie avec le texte de la ligne.</li>
+    <li><b>Pas d'aliment choisi</b> : la ligne reste dans la recette, mais ne compte pas. Le total l'écrit : « sans la pâte de curry ». « Négligeable » devient « Ne pas compter (sel, épices) », proposé dans la fenêtre.</li>
+  </ul>
+  <div class="rangee">
+    <!-- A1 haut -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="tete-tel"><span class="rond"><svg class="ico"><use href="#i-x"/></svg></span><h3>Nouvelle recette</h3></div>
+          <p class="aide">Seul le titre est obligatoire. Le reste peut attendre.</p>
+          <div class="carte">
+            <div class="sec-tete"><span class="num fait">1</span><h4>La recette</h4></div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="anneau curry" style="width:78px;height:78px;--ep:8px;--jeu:3px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <span class="btn sm"><svg class="ico p"><use href="#i-camera"/></svg>Prendre une photo</span>
+                <span class="btn sm"><svg class="ico p"><use href="#i-image"/></svg>Choisir une image</span>
+              </div>
+            </div>
+            <div class="champ"><label>Titre</label><div class="saisie">Curry de pois chiches au lait de coco</div></div>
+            <div class="trois">
+              <div class="champ"><label>Parts</label><div class="saisie">4</div></div>
+              <div class="champ"><label>Prépa.</label><div class="saisie">10 min</div></div>
+              <div class="champ"><label>Cuisson</label><div class="saisie">25 min</div></div>
+            </div>
+            <span class="lien" style="align-self:flex-start">Ajouter une description ou un lien</span>
+          </div>
+          <div class="carte" style="flex:none">
+            <div class="sec-tete"><span class="num">2</span><h4>Ingrédients</h4><span class="etat-sec">4 sur 5 comptés</span></div>
+            <p class="aide">Écris la ligne comme sur ta recette. Pour les calories, Mijote cherche l'aliment qui correspond.</p>
+          </div>
+        </div>
+        <div class="bas">
+          <div class="resume-bas"><div class="anneau curry" style="width:42px;height:42px;--ep:5px;--jeu:2px"><div class="centre"></div></div><div class="txt"><b class="k">314 kcal<span style="font-size:13px;font-weight:500;letter-spacing:0">/part</span></b><small>sans la pâte de curry</small></div></div>
+          <span class="btn plein court">Enregistrer</span>
+        </div>
+      </div>
+      <figcaption><b>A, téléphone : le haut</b>Le titre d'abord. L'anneau n'est plus un « ? » mystérieux : il apparaît dans la barre du bas dès qu'il y a des calories.</figcaption>
+    </figure>
+
+    <!-- A2 ingrédients -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran defile-haut">
+          <div class="carte" style="gap:6px">
+            <div class="sec-tete"><span class="num">2</span><h4>Ingrédients</h4><span class="etat-sec">4 sur 5 comptés</span></div>
+            <p class="aide" style="margin-bottom:2px">La coche veut dire : calories trouvées. L'aliment utilisé est écrit dessous.</p>
+            <div class="ingA">
+              <div class="l1"><div class="saisie">400 g de pois chiches</div><div class="saisie g">400 g</div><span class="x"><svg class="ico p"><use href="#i-x"/></svg></span></div>
+              <div class="l2"><svg class="ico pp ok"><use href="#i-check"/></svg><span class="nom"><b>Pois chiche, appertisé, égoutté</b></span><span class="lien">Changer</span></div>
+            </div>
+            <div class="ingA">
+              <div class="l1"><div class="saisie">400 ml de lait de coco</div><div class="saisie g">400 g</div><span class="x"><svg class="ico p"><use href="#i-x"/></svg></span></div>
+              <div class="l2"><svg class="ico pp ok"><use href="#i-check"/></svg><span class="nom"><b>Lait de coco, en conserve</b></span><span class="lien">Changer</span></div>
+            </div>
+            <div class="ingA">
+              <div class="l1"><div class="saisie">1 oignon</div><div class="saisie g">110 g</div><span class="x"><svg class="ico p"><use href="#i-x"/></svg></span></div>
+              <div class="l2"><svg class="ico pp ok"><use href="#i-check"/></svg><span class="nom"><b>Oignon, cru</b></span><span class="lien">Changer</span></div>
+            </div>
+            <div class="ingA manque">
+              <div class="l1"><div class="saisie">2 c. à s. de pâte de curry</div><div class="saisie g">? g</div><span class="x"><svg class="ico p"><use href="#i-x"/></svg></span></div>
+              <div class="l2"><span class="etiq-manque"><svg class="ico pp"><use href="#i-alerte"/></svg>Sans calories</span><span style="flex:1"></span><span class="btn xs"><svg class="ico pp"><use href="#i-search"/></svg>Choisir l'aliment</span></div>
+            </div>
+            <div class="ingA">
+              <div class="l1"><div class="saisie">Sel</div><div class="saisie g gris">0 g</div><span class="x"><svg class="ico p"><use href="#i-x"/></svg></span></div>
+              <div class="l2"><span class="nom">Pas compté : sel, épices = 0 kcal</span><span class="lien">Changer</span></div>
+            </div>
+            <span class="btn" style="margin-top:6px"><svg class="ico"><use href="#i-plus"/></svg>Ajouter un ingrédient</span>
+          </div>
+        </div>
+        <div class="bas">
+          <div class="resume-bas"><div class="anneau curry" style="width:42px;height:42px;--ep:5px;--jeu:2px"><div class="centre"></div></div><div class="txt"><b class="k">314 kcal<span style="font-size:13px;font-weight:500;letter-spacing:0">/part</span></b><small>sans la pâte de curry</small></div></div>
+          <span class="btn plein court">Enregistrer</span>
+        </div>
+      </div>
+      <figcaption><b>A, téléphone : les ingrédients</b>Chaque ligne dit si ses calories sont trouvées, et avec quel aliment. Les grammes viennent du texte (« 1 oignon » = 110 g) et restent modifiables.</figcaption>
+    </figure>
+
+    <!-- A3 fenêtre -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="carte" style="gap:6px">
+            <div class="sec-tete"><span class="num">2</span><h4>Ingrédients</h4></div>
+            <div class="ingA"><div class="l1"><div class="saisie">400 g de pois chiches</div><div class="saisie g">400 g</div></div></div>
+            <div class="ingA"><div class="l1"><div class="saisie">400 ml de lait de coco</div><div class="saisie g">400 g</div></div></div>
+          </div>
+        </div>
+        <div class="voile"></div>
+        <div class="feuille">
+          <div class="poignee"></div>
+          <h4>Quel aliment pour « 2 c. à s. de pâte de curry » ?</h4>
+          <p class="aide" style="margin-top:-6px">Choisis le plus proche : Mijote s'en sert pour compter les calories.</p>
+          <div class="saisie focus"><svg class="ico"><use href="#i-search"/></svg>pâte de curry<span class="curseur"></span></div>
+          <div class="resultats">
+            <div class="res choisi"><div class="n">Pâte de curry rouge<small><span class="src">Open Food Facts</span>Thai Kitchen</small></div><div class="v">121 kcal<small>pour 100 g</small></div></div>
+            <div class="res"><div class="n">Pâte de curry vert<small><span class="src">Open Food Facts</span>Suzi Wan</small></div><div class="v">153 kcal<small>pour 100 g</small></div></div>
+            <div class="res"><div class="n">Curry, poudre<small><span class="src">Ciqual</span>épice</small></div><div class="v">325 kcal<small>pour 100 g</small></div></div>
+          </div>
+          <div class="champ"><label>Poids pour 2 c. à soupe</label><div class="saisie">30 g<span style="margin-left:auto" class="gris">≈ 36 kcal</span></div><p class="aide">Je ne connais pas le poids d'une cuillère de ce produit : 30 g environ, à vérifier.</p></div>
+          <span class="btn plein">Choisir cet aliment</span>
+          <div style="display:flex;justify-content:space-between;gap:10px"><span class="lien">Ne pas compter (0 kcal)</span><span class="lien">Créer l'aliment</span></div>
+        </div>
+      </div>
+      <figcaption><b>A, téléphone : « Choisir l'aliment »</b>La fenêtre de recherche actuelle, mais remplie d'avance avec le texte de la ligne, et une phrase qui dit à quoi elle sert.</figcaption>
+    </figure>
+
+    <!-- A4 bas -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran defile-haut">
+          <div class="carte">
+            <div class="sec-tete"><span class="num">3</span><h4>Étapes</h4><span class="etat-sec">une par case</span></div>
+            <div class="champ"><label>Étape 1</label><div class="saisie">Faire revenir l'oignon émincé 5 min dans un filet d'huile.</div></div>
+            <div class="champ"><label>Étape 2</label><div class="saisie">Ajouter la pâte de curry, mélanger 1 min.</div></div>
+            <div class="champ"><label>Étape 3</label><div class="saisie">Verser le lait de coco et les pois chiches, laisser mijoter 20 min.</div></div>
+            <span class="btn"><svg class="ico"><use href="#i-plus"/></svg>Ajouter une étape</span>
+          </div>
+          <div class="carte">
+            <div class="sec-tete"><span class="num attente">4</span><h4>Partage et étiquettes</h4></div>
+            <div class="saisie" style="justify-content:space-between"><span style="display:flex;gap:8px;align-items:center"><svg class="ico p"><use href="#i-lock"/></svg>Moi seulement</span><svg class="ico p"><use href="#i-down"/></svg></div>
+            <div class="puces"><span class="puce on">Végé</span><span class="puce">Rapide</span><span class="puce">Batch cooking</span><span class="puce ajout">+ Étiquette</span></div>
+          </div>
+        </div>
+        <div class="bas">
+          <div class="resume-bas"><div class="anneau curry" style="width:42px;height:42px;--ep:5px;--jeu:2px"><div class="centre"></div></div><div class="txt"><b class="k">314 kcal<span style="font-size:13px;font-weight:500;letter-spacing:0">/part</span></b><small>sans la pâte de curry</small></div></div>
+          <span class="btn plein court">Enregistrer</span>
+        </div>
+      </div>
+      <figcaption><b>A, téléphone : le bas</b>Le partage arrive en dernier, replié sur une ligne (« Moi seulement » par défaut).</figcaption>
+    </figure>
+  </div>
+
+  <div class="rangee" style="margin-top:28px">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><i></i>Mijote</div>
+          <a class="actif"><svg class="ico"><use href="#i-book"/></svg>Recettes</a><a><svg class="ico"><use href="#i-bulb"/></svg>Idées de plats</a><a><svg class="ico"><use href="#i-cal"/></svg>Planning</a><a><svg class="ico"><use href="#i-apple"/></svg>Aliments</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <div class="entete"><h3>Nouvelle recette</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer la recette</span></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div class="carte" style="padding:22px">
+                <div class="sec-tete"><span class="num fait">1</span><h4>La recette</h4><span class="etat-sec">seul le titre est obligatoire</span></div>
+                <div style="display:flex;gap:24px;align-items:flex-start">
+                  <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+                    <div class="anneau curry" style="width:120px;height:120px;--ep:12px;--jeu:4px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div>
+                    <span class="lien">Changer la photo</span>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+                    <div class="champ"><label>Titre</label><div class="saisie">Curry de pois chiches au lait de coco</div></div>
+                    <div style="display:grid;grid-template-columns:110px 130px 130px;gap:12px;align-items:end">
+                      <div class="champ"><label>Parts</label><div class="saisie">4</div></div>
+                      <div class="champ"><label>Prépa.</label><div class="saisie">10 min</div></div>
+                      <div class="champ"><label>Cuisson</label><div class="saisie">25 min</div></div>
+                    </div>
+                    <span class="lien" style="align-self:flex-start">Ajouter une description ou un lien d'origine</span>
+                  </div>
+                </div>
+              </div>
+              <div class="carte" style="padding:22px;gap:4px">
+                <div class="sec-tete"><span class="num">2</span><h4>Ingrédients</h4><span class="etat-sec">4 sur 5 comptés</span></div>
+                <p class="aide" style="margin:4px 0 6px">Écris la ligne comme sur ta recette. Pour les calories, Mijote cherche l'aliment qui correspond ; s'il ne trouve pas, choisis-le.</p>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 310px 22px;gap:10px;align-items:center;font-size:13px;color:var(--encre-2);font-weight:600;padding:4px 0"><span>Ce que tu écris</span><span style="text-align:right">Poids</span><span>Calories comptées avec</span><span></span></div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 310px 22px;gap:10px;align-items:center;padding:6px 0;border-top:2px dotted rgba(28,34,48,.18)"><div class="saisie">400 g de pois chiches</div><div class="saisie" style="justify-content:flex-end;font-weight:700">400 g</div><div style="display:flex;gap:6px;align-items:center;font-size:14px;min-width:0"><svg class="ico pp ok"><use href="#i-check"/></svg><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Pois chiche, appertisé, égoutté</span><span class="lien" style="font-size:13px">Changer</span></div><svg class="ico p gris"><use href="#i-x"/></svg></div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 310px 22px;gap:10px;align-items:center;padding:6px 0;border-top:2px dotted rgba(28,34,48,.18)"><div class="saisie">400 ml de lait de coco</div><div class="saisie" style="justify-content:flex-end;font-weight:700">400 g</div><div style="display:flex;gap:6px;align-items:center;font-size:14px"><svg class="ico pp ok"><use href="#i-check"/></svg><span style="flex:1">Lait de coco, en conserve</span><span class="lien" style="font-size:13px">Changer</span></div><svg class="ico p gris"><use href="#i-x"/></svg></div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 310px 22px;gap:10px;align-items:center;padding:6px 0;border-top:2px dotted rgba(28,34,48,.18)"><div class="saisie">1 oignon</div><div class="saisie" style="justify-content:flex-end;font-weight:700">110 g</div><div style="display:flex;gap:6px;align-items:center;font-size:14px"><svg class="ico pp ok"><use href="#i-check"/></svg><span style="flex:1">Oignon, cru</span><span class="lien" style="font-size:13px">Changer</span></div><svg class="ico p gris"><use href="#i-x"/></svg></div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 310px 22px;gap:10px;align-items:center;padding:6px 0;border-top:2px dotted rgba(28,34,48,.18)"><div class="saisie">2 c. à s. de pâte de curry</div><div class="saisie" style="justify-content:center;font-weight:700;border-color:var(--erreur);background:var(--erreur-fond);color:var(--erreur)">? g</div><div style="display:flex;gap:10px;align-items:center;font-size:14px"><span class="etiq-manque"><svg class="ico pp"><use href="#i-alerte"/></svg>Sans calories</span><span class="btn xs"><svg class="ico pp"><use href="#i-search"/></svg>Choisir l'aliment</span></div><svg class="ico p gris"><use href="#i-x"/></svg></div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 310px 22px;gap:10px;align-items:center;padding:6px 0;border-top:2px dotted rgba(28,34,48,.18)"><div class="saisie">Sel</div><div class="saisie gris" style="justify-content:flex-end;font-weight:700">0 g</div><div style="display:flex;gap:6px;align-items:center;font-size:14px" class="gris"><span style="flex:1">Pas compté : sel, épices = 0 kcal</span><span class="lien" style="font-size:13px">Changer</span></div><svg class="ico p gris"><use href="#i-x"/></svg></div>
+                <span class="btn" style="align-self:flex-start;margin-top:8px"><svg class="ico"><use href="#i-plus"/></svg>Ajouter un ingrédient</span>
+              </div>
+              <div class="carte" style="padding:22px">
+                <div class="sec-tete"><span class="num attente">3</span><h4>Étapes</h4><span class="etat-sec">une par case</span></div>
+              </div>
+            </div>
+            <!-- résumé collant -->
+            <div class="carte" style="padding:22px;gap:16px">
+              <div style="display:flex;gap:16px;align-items:center">
+                <div class="anneau curry" style="width:120px;height:120px;--ep:13px;--jeu:4px"><div class="centre"><b style="font-size:28px">314</b><small style="font-size:13px">kcal/part</small></div></div>
+                <div class="legende" style="flex:1"><span><i style="background:var(--prot)"></i>Protéines<b>9 g</b></span><span><i style="background:var(--gluc)"></i>Glucides<b>21 g</b></span><span><i style="background:var(--lip)"></i>Lipides<b>21 g</b></span></div>
+              </div>
+              <div class="boite alerte"><p style="display:flex;gap:6px;align-items:flex-start"><svg class="ico p" style="margin-top:2px"><use href="#i-alerte"/></svg><span><b style="color:inherit">Calcul partiel</b> : la pâte de curry n'est pas comptée, le vrai total est un peu plus haut.</span></p><div style="display:flex;gap:14px;align-items:center"><span class="btn xs" style="background:#fff"><svg class="ico pp"><use href="#i-search"/></svg>Choisir l'aliment</span><span class="lien" style="font-size:13px">Corriger à la main</span></div></div>
+              <div class="tirets"></div>
+              <p style="font-weight:700;font-size:15px">Où tu en es</p>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:15px">
+                <div style="display:flex;gap:10px;align-items:center"><span class="num fait" style="width:24px;height:24px;font-size:13px">1</span>La recette<span class="gris" style="margin-left:auto;font-size:13.5px">titre, 4 parts</span></div>
+                <div style="display:flex;gap:10px;align-items:center"><span class="num" style="width:24px;height:24px;font-size:13px">2</span>Ingrédients<span class="attention" style="margin-left:auto;font-size:13.5px;font-weight:600">1 à préciser</span></div>
+                <div style="display:flex;gap:10px;align-items:center"><span class="num attente" style="width:24px;height:24px;font-size:13px">3</span>Étapes<span class="gris" style="margin-left:auto;font-size:13.5px">à écrire</span></div>
+                <div style="display:flex;gap:10px;align-items:center"><span class="num attente" style="width:24px;height:24px;font-size:13px">4</span>Partage<span class="gris" style="margin-left:auto;font-size:13.5px">moi seulement</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>A, PC</b>Une seule colonne de lecture (titre en haut à gauche), ingrédients en tableau clair : ce que tu écris, le poids, l'aliment utilisé pour les calories. À droite, le résumé reste collé pendant qu'on descend.</figcaption>
+    </figure>
+  </div>
+  <p class="code"><b>Côté code :</b> surtout du rangement et des libellés dans <code>FormulaireRecette.jsx</code> et <code>LignesIngredients.jsx</code> ; la fenêtre de recherche reçoit le texte de la ligne en recherche de départ (le poids est déjà lu par <code>utils/quantites.js</code>). Rien à changer dans l'API.</p>
+</section>
+
+<!-- ============ B ============ -->
+<section class="zone">
+  <h2>B. Un assistant pas à pas</h2>
+  <p class="but">Une question par écran sur téléphone, avec une barre de progression : <b>L'essentiel, Ingrédients, Étapes, Partage</b>. On ne voit jamais plus de 4 ou 5 champs à la fois. Sur PC, les quatre étapes sont listées à gauche et on peut sauter de l'une à l'autre.</p>
+  <ul class="points">
+    <li><b>Choisir l'aliment</b> : on ajoute un ingrédient en le cherchant d'abord (« pâte de curry »), puis on dit combien (« 2 c. à soupe »). L'aliment est choisi dès l'ajout, il n'y a plus d'étape « relier » après coup.</li>
+    <li><b>Pas d'aliment choisi</b> : « Je ne le trouve pas : l'ajouter sans calories ». La ligne porte une étiquette « sans calories » et le dernier écran le rappelle avant d'enregistrer.</li>
+  </ul>
+  <div class="rangee">
+    <!-- B1 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="pas-tete"><span class="rond"><svg class="ico"><use href="#i-x"/></svg></span><span class="t">Nouvelle recette</span><span class="c">1 sur 4</span></div>
+          <div class="progres"><span class="on"></span><span></span><span></span><span></span></div>
+          <div class="progres-lib"><span class="on">L'essentiel</span><span>Ingrédients</span><span>Étapes</span><span>Partage</span></div>
+          <p class="question">C'est quoi, ta recette ?</p>
+          <div style="display:flex;gap:14px;align-items:center">
+            <div class="anneau curry" style="width:96px;height:96px;--ep:10px;--jeu:3px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div>
+            <span class="btn sm"><svg class="ico p"><use href="#i-camera"/></svg>Changer la photo</span>
+          </div>
+          <div class="champ"><label>Titre</label><div class="saisie">Curry de pois chiches au lait de coco</div></div>
+          <div class="champ"><label>Pour combien de parts ?</label><div class="compteur"><span class="btn"><svg class="ico"><use href="#i-minus"/></svg></span><b>4</b><span class="btn"><svg class="ico"><use href="#i-plus"/></svg></span><span class="gris" style="font-size:15px">parts</span></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="champ"><label>Prépa. (facultatif)</label><div class="saisie">10 min</div></div>
+            <div class="champ"><label>Cuisson (facultatif)</label><div class="saisie">25 min</div></div>
+          </div>
+          <span class="lien" style="align-self:flex-start">Ajouter une description ou un lien</span>
+        </div>
+        <div class="bas"><span class="btn plein">Suivant : les ingrédients</span></div>
+      </div>
+      <figcaption><b>B, téléphone : 1 sur 4</b>Une seule question. Le bouton dit où on va ensuite.</figcaption>
+    </figure>
+    <!-- B2 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="pas-tete"><span class="rond"><svg class="ico"><use href="#i-x"/></svg></span><span class="t">Nouvelle recette</span><span class="c">2 sur 4</span></div>
+          <div class="progres"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+          <div class="progres-lib"><span>L'essentiel</span><span class="on">Ingrédients</span><span>Étapes</span><span>Partage</span></div>
+          <p class="question">Qu'est-ce qu'il faut ?</p>
+          <div class="saisie"><svg class="ico"><use href="#i-search"/></svg><span class="gris" style="flex:1">Ajouter : tape un ingrédient</span><svg class="ico"><use href="#i-scan"/></svg></div>
+          <div class="carte" style="gap:0;padding:6px 14px">
+            <div class="ticket-l"><div class="n">Pois chiche, égoutté<small>400 g</small></div><span class="v">500 kcal</span></div>
+            <div class="ticket-l"><div class="n">Lait de coco<small>400 ml (400 g)</small></div><span class="v">720 kcal</span></div>
+            <div class="ticket-l"><div class="n">Oignon<small>1 oignon (110 g)</small></div><span class="v">37 kcal</span></div>
+            <div class="ticket-l"><div class="n">pâte de curry<small>2 c. à soupe</small></div><span class="tag-manque">sans calories</span></div>
+            <div class="ticket-l"><div class="n">Sel<small>pas compté</small></div><span class="v gris">0 kcal</span></div>
+          </div>
+          <div class="total-l"><small>Par part (sur 4)</small><b class="k">314 kcal</b></div>
+          <p class="aide" style="margin-top:-8px">Touche une ligne pour la modifier ou choisir son aliment.</p>
+        </div>
+        <div class="bas"><span class="btn" style="flex:none;width:52px;padding:0"><svg class="ico"><use href="#i-left"/></svg></span><span class="btn plein">Suivant : les étapes</span></div>
+      </div>
+      <figcaption><b>B, téléphone : 2 sur 4</b>La liste se lit comme un ticket : aliment, quantité, calories. Ce qui n'a pas de calories le dit.</figcaption>
+    </figure>
+    <!-- B3 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="pas-tete"><span class="rond"><svg class="ico"><use href="#i-left"/></svg></span><span class="t">Ajouter un ingrédient</span></div>
+          <div class="saisie focus"><svg class="ico"><use href="#i-search"/></svg>pâte de curry<span class="curseur"></span></div>
+          <div class="resultats">
+            <div class="res choisi" style="flex-wrap:wrap">
+              <div class="n">Pâte de curry rouge<small><span class="src">Open Food Facts</span>121 kcal pour 100 g</small></div>
+              <div style="width:100%;display:flex;flex-direction:column;gap:8px;margin-top:6px">
+                <p style="font-size:14px;font-weight:600">Combien ?</p>
+                <div style="display:flex;gap:8px;align-items:center"><div class="saisie" style="width:62px;background:#fff;justify-content:center;font-weight:700">2</div><div class="unites"><span class="puce">g</span><span class="puce on">c. à soupe</span><span class="puce">c. à café</span></div></div>
+                <p class="aide">Environ 30 g, soit 36 kcal. Poids d'une cuillère estimé : modifie-le si tu le connais.</p>
+                <span class="btn plein">Ajouter à la recette</span>
+              </div>
+            </div>
+            <div class="res"><div class="n">Pâte de curry vert<small><span class="src">Open Food Facts</span>153 kcal pour 100 g</small></div></div>
+            <div class="res"><div class="n">Curry, poudre<small><span class="src">Ciqual</span>325 kcal pour 100 g</small></div></div>
+          </div>
+          <div class="boite"><p style="font-weight:600">Tu ne le trouves pas ?</p><span class="lien" style="align-self:flex-start">L'ajouter sans calories</span><span class="lien" style="align-self:flex-start">Ne pas le compter (sel, épices…)</span></div>
+        </div>
+      </div>
+      <figcaption><b>B, téléphone : ajouter un ingrédient</b>On cherche, on touche, on dit combien. Les calories s'affichent avant de valider.</figcaption>
+    </figure>
+    <!-- B4 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="pas-tete"><span class="rond"><svg class="ico"><use href="#i-x"/></svg></span><span class="t">Nouvelle recette</span><span class="c">4 sur 4</span></div>
+          <div class="progres"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+          <div class="progres-lib"><span>L'essentiel</span><span>Ingrédients</span><span>Étapes</span><span class="on">Partage</span></div>
+          <p class="question">On vérifie et c'est fini</p>
+          <div class="carte" style="flex-direction:row;align-items:center;gap:14px;padding:14px">
+            <div class="anneau curry" style="width:78px;height:78px;--ep:8px;--jeu:3px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div>
+            <div style="line-height:1.25"><b style="font-size:24px;font-weight:800" class="k">314 kcal</b><span class="gris" style="font-size:14px;display:block">par part, 9 g de protéines</span></div>
+          </div>
+          <div class="boite alerte"><p>La pâte de curry n'a pas de calories : le total est un peu bas.</p><div style="display:flex;gap:14px;align-items:center"><span class="btn xs" style="background:#fff"><svg class="ico pp"><use href="#i-search"/></svg>Choisir l'aliment</span><span class="lien" style="font-size:13px">Laisser comme ça</span></div></div>
+          <p style="font-weight:700;font-size:16px">Qui peut la voir ?</p>
+          <div class="radio"><i class="on"></i><span>Moi seulement</span></div>
+          <div class="radio"><i></i><span>Des personnes choisies</span></div>
+          <div class="radio"><i></i><span>Tout le monde<small>tous les comptes de Mijote</small></span></div>
+          <div class="puces"><span class="puce on">Végé</span><span class="puce">Rapide</span><span class="puce ajout">+ Étiquette</span></div>
+        </div>
+        <div class="bas"><span class="btn" style="flex:none;width:52px;padding:0"><svg class="ico"><use href="#i-left"/></svg></span><span class="btn plein">Enregistrer la recette</span></div>
+      </div>
+      <figcaption><b>B, téléphone : 4 sur 4</b>Le résumé et ce qui manque, juste avant d'enregistrer. (L'écran 3, les étapes, est une liste de cases numérotées.)</figcaption>
+    </figure>
+  </div>
+
+  <div class="rangee" style="margin-top:28px">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><i></i>Mijote</div>
+          <a class="actif"><svg class="ico"><use href="#i-book"/></svg>Recettes</a><a><svg class="ico"><use href="#i-bulb"/></svg>Idées de plats</a><a><svg class="ico"><use href="#i-cal"/></svg>Planning</a><a><svg class="ico"><use href="#i-apple"/></svg>Aliments</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <div class="entete"><h3>Nouvelle recette</h3><span class="btn">Annuler</span></div>
+          <div class="carte" style="padding:0;flex-direction:row;gap:0;align-items:stretch;min-height:760px">
+            <div style="width:280px;flex:none;border-right:1px solid var(--trait);padding:22px 14px" class="etapes-v">
+              <div class="e"><span class="num fait">1</span><span class="t">L'essentiel<small>Curry de pois chiches…, 4 parts</small></span></div>
+              <div class="e on"><span class="num">2</span><span class="t">Ingrédients<small>4 sur 5 avec calories</small></span></div>
+              <div class="e"><span class="num attente">3</span><span class="t">Étapes<small>à écrire</small></span></div>
+              <div class="e"><span class="num attente">4</span><span class="t">Partage et vérification<small>moi seulement</small></span></div>
+              <div class="tirets" style="margin:14px 10px"></div>
+              <div style="padding:0 14px;display:flex;flex-direction:column;gap:6px">
+                <span class="gris" style="font-size:13.5px;font-weight:600">Par part</span>
+                <b style="font-size:30px;font-weight:800" class="k">314 kcal</b>
+                <span class="attention" style="font-size:13.5px">sans la pâte de curry</span>
+              </div>
+            </div>
+            <div style="flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:16px;min-width:0">
+              <p class="question" style="font-size:30px">Qu'est-ce qu'il faut ?</p>
+              <div style="display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:start">
+                <div>
+                  <div class="ticket-l"><div class="n">Pois chiche, appertisé, égoutté<small>400 g</small></div><span class="v">500 kcal</span><span class="lien" style="font-size:13px">Modifier</span></div>
+                  <div class="ticket-l"><div class="n">Lait de coco, en conserve<small>400 ml (400 g)</small></div><span class="v">720 kcal</span><span class="lien" style="font-size:13px">Modifier</span></div>
+                  <div class="ticket-l"><div class="n">Oignon, cru<small>1 oignon (110 g)</small></div><span class="v">37 kcal</span><span class="lien" style="font-size:13px">Modifier</span></div>
+                  <div class="ticket-l" style="background:var(--tomate-clair);border-radius:8px;padding:9px 10px;margin:0 -10px"><div class="n">pâte de curry<small>2 c. à soupe</small></div><span class="tag-manque">sans calories</span><span class="lien" style="font-size:13px">Chercher</span></div>
+                  <div class="ticket-l"><div class="n">Sel<small>pas compté</small></div><span class="v gris">0 kcal</span><span class="lien" style="font-size:13px">Modifier</span></div>
+                  <div class="total-l" style="margin-top:14px"><small>Total pour 4 parts</small><b class="k">1 257 kcal</b></div>
+                </div>
+                <div class="carte" style="background:var(--fond);padding:18px">
+                  <p style="font-weight:700">Ajouter un ingrédient</p>
+                  <div class="saisie focus"><svg class="ico"><use href="#i-search"/></svg>pâte de curry<span class="curseur"></span></div>
+                  <div class="resultats">
+                    <div class="res choisi" style="background:#fff"><div class="n">Pâte de curry rouge<small><span class="src">Open Food Facts</span>121 kcal pour 100 g</small></div></div>
+                    <div class="res"><div class="n">Pâte de curry vert<small><span class="src">Open Food Facts</span>153 kcal pour 100 g</small></div></div>
+                    <div class="res"><div class="n">Curry, poudre<small><span class="src">Ciqual</span>325 kcal pour 100 g</small></div></div>
+                  </div>
+                  <p style="font-size:14px;font-weight:600">Combien ?</p>
+                  <div style="display:flex;gap:8px;align-items:center"><div class="saisie" style="width:62px;background:#fff;justify-content:center;font-weight:700">2</div><div class="unites"><span class="puce">g</span><span class="puce on">c. à soupe</span><span class="puce">c. à café</span></div></div>
+                  <p class="aide">Environ 30 g, soit 36 kcal.</p>
+                  <span class="btn plein">Ajouter à la recette</span>
+                  <span class="lien" style="align-self:flex-start">Je ne le trouve pas : l'ajouter sans calories</span>
+                </div>
+              </div>
+              <div style="margin-top:auto;display:flex;justify-content:space-between"><span class="btn"><svg class="ico"><use href="#i-left"/></svg>Retour</span><span class="btn plein">Suivant : les étapes</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>B, PC</b>Les 4 étapes à gauche, cliquables, avec le total sous la liste. La recherche d'aliment est posée à côté de la liste, pas dans une fenêtre.</figcaption>
+    </figure>
+  </div>
+  <p class="code"><b>Côté code :</b> refaire le formulaire en 4 écrans qui partagent le même état (et le garder si on quitte en cours de route : brouillon local), revoir la validation étape par étape, et transformer le sélecteur d'aliment en « chercher puis quantité » avec choix de l'unité. L'API ne change pas. Le plus de travail des trois côté front, et la modification d'une recette existante devient moins pratique (il faut passer par les étapes).</p>
+</section>
+
+<!-- ============ C ============ -->
+<section class="zone">
+  <h2>C. On écrit la recette comme sur papier</h2>
+  <p class="but">Plus de cases à remplir : le titre, puis les ingrédients <b>une ligne par ingrédient</b>, comme sur un carnet, puis les étapes. Pendant qu'on tape, Mijote cherche l'aliment et l'accroche tout seul quand il est sûr. Sur PC, la fiche se construit en direct à droite.</p>
+  <ul class="points">
+    <li><b>Choisir l'aliment</b> : il n'y a plus de bouton. Sous la ligne en cours, Mijote propose « C'est lequel ? » avec 2 ou 3 aliments ; s'il est sûr (pois chiches, oignon), il le prend et l'écrit en petit sous la ligne, avec ses calories à droite et une coche.</li>
+    <li><b>Pas d'aliment trouvé</b> : la ligne garde une étiquette « à préciser » ; on la touche pour voir les propositions. Sel, poivre, eau : reconnus tout seuls comme « pas compté ».</li>
+    <li>On peut <b>coller toute une liste</b> d'un coup (depuis un site, un message) : Mijote la coupe en lignes et cherche chaque aliment.</li>
+  </ul>
+  <div class="rangee">
+    <!-- C1 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="tete-tel"><span class="rond"><svg class="ico"><use href="#i-x"/></svg></span><h3 style="font-size:17px;font-weight:700">Nouvelle recette</h3></div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="anneau curry" style="width:72px;height:72px;--ep:8px;--jeu:3px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div>
+            <p class="titre-papier" style="flex:1">Curry de pois chiches au lait de coco</p>
+          </div>
+          <div class="meta"><span class="puce"><svg class="ico pp"><use href="#i-users"/></svg>4 parts</span><span class="puce"><svg class="ico pp"><use href="#i-clock"/></svg>10 min prépa.</span><span class="puce"><svg class="ico pp"><use href="#i-clock"/></svg>25 min cuisson</span></div>
+          <div class="carte" style="gap:2px;padding:12px 14px">
+            <p style="font-weight:700;font-size:16px">Ingrédients <span class="gris" style="font-weight:400;font-size:13px">une ligne chacun</span></p>
+            <div class="cahier">
+              <div class="ligC"><div class="l1"><span class="t">400 g de pois chiches</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>500 kcal</span></div><div class="l2">Pois chiche, appertisé, égoutté</div></div>
+              <div class="ligC"><div class="l1"><span class="t">400 ml de lait de coco</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>720 kcal</span></div><div class="l2">Lait de coco, en conserve · 400 g</div></div>
+              <div class="ligC"><div class="l1"><span class="t">1 oignon</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>37 kcal</span></div><div class="l2">Oignon, cru · 1 oignon = 110 g</div></div>
+              <div class="ligC focus"><div class="l1"><span class="t">2 c. à s. de pâte de curry<span class="curseur"></span></span><span class="preciser">à préciser</span></div>
+                <div class="propos">
+                  <p class="q">C'est lequel ?</p>
+                  <div class="res"><div class="n">Pâte de curry rouge<small><span class="src">Open Food Facts</span>≈ 30 g, 36 kcal</small></div></div>
+                                    <div class="autres"><span class="lien">Plus de choix</span><span class="lien">Ne pas compter</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bas"><span class="btn"><svg class="ico p"><use href="#i-eye"/></svg>Voir la fiche</span><span class="btn plein">Enregistrer</span></div>
+      </div>
+      <figcaption><b>C, téléphone : on tape</b>Les trois premières lignes ont trouvé leur aliment toutes seules. Pour la pâte de curry, Mijote hésite et propose.</figcaption>
+    </figure>
+    <!-- C2 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="carte" style="gap:2px;padding:12px 14px">
+            <p style="font-weight:700;font-size:16px">Ingrédients <span class="gris" style="font-weight:400;font-size:13px">une ligne chacun</span></p>
+            <div class="cahier">
+              <div class="ligC"><div class="l1"><span class="t">1 oignon</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>37 kcal</span></div><div class="l2">Oignon, cru · 1 oignon = 110 g</div></div>
+              <div class="ligC"><div class="l1"><span class="t">2 c. à s. de pâte de curry</span><span class="preciser">à préciser</span></div><div class="l2">Touche la ligne pour choisir l'aliment</div></div>
+              <div class="ligC"><div class="l1"><span class="t">Sel</span><span class="k gris">0 kcal</span></div><div class="l2">Pas compté (sel, épices)</div></div>
+              <div class="ligC vide"><div class="l1"><span class="t">Ajoute une ligne…</span></div></div>
+            </div>
+            <span class="lien" style="align-self:flex-start;margin:8px 0 6px">Coller toute une liste</span>
+            <div class="total-c">
+              <div class="anneau curry" style="width:44px;height:44px;--ep:5px;--jeu:2px"><div class="centre"></div></div>
+              <div class="txt"><b class="k">314 kcal</b> <span class="gris" style="font-size:14px">par part</span><small>dont 9 g de protéines</small><small class="attention">sans la pâte de curry (à préciser)</small></div>
+            </div>
+          </div>
+          <div class="carte" style="gap:2px;padding:12px 14px">
+            <p style="font-weight:700;font-size:16px">Étapes</p>
+            <div class="etC"><b>1</b><span>Faire revenir l'oignon émincé 5 min dans un filet d'huile.</span></div>
+            <div class="etC"><b>2</b><span>Ajouter la pâte de curry, mélanger 1 min.</span></div>
+            <div class="etC"><b>3</b><span>Verser le lait de coco et les pois chiches, laisser mijoter 20 min.</span></div>
+            <div class="etC vide"><b>4</b><span>Étape suivante…</span></div>
+          </div>
+        </div>
+        <div class="bas"><span class="btn"><svg class="ico p"><use href="#i-eye"/></svg>Voir la fiche</span><span class="btn plein">Enregistrer</span></div>
+      </div>
+      <figcaption><b>C, téléphone : un peu plus bas</b>Le total suit les ingrédients et nomme ce qui n'est pas compté. Les étapes s'écrivent pareil : Entrée passe à la suivante.</figcaption>
+    </figure>
+    <!-- C3 -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran defile-haut">
+          <div class="carte" style="gap:2px;padding:12px 14px">
+            <p style="font-weight:700;font-size:16px">Étapes</p>
+            <div class="etC"><b>3</b><span>Verser le lait de coco et les pois chiches, laisser mijoter 20 min.</span></div>
+            <div class="etC vide"><b>4</b><span>Étape suivante…</span></div>
+          </div>
+          <div class="carte">
+            <p style="font-weight:700;font-size:16px">Pour finir</p>
+            <div class="champ"><label>Qui peut la voir ?</label><div class="segment"><span class="on">Moi seulement</span><span>Des personnes choisies</span><span>Tout le monde</span></div></div>
+            <div class="champ"><label>Étiquettes</label><div class="puces"><span class="puce on">Végé</span><span class="puce">Rapide</span><span class="puce">Batch cooking</span><span class="puce ajout">+ Étiquette</span></div></div>
+            <div class="champ"><label>Lien d'origine (facultatif)</label><div class="saisie vide"><svg class="ico p"><use href="#i-link"/></svg>https://</div></div>
+            <span class="lien" style="align-self:flex-start">Ajouter une description</span>
+          </div>
+          <div class="boite alerte"><p>1 ingrédient à préciser : la pâte de curry. Tu peux enregistrer quand même, le total sera un peu bas.</p></div>
+        </div>
+        <div class="bas"><span class="btn"><svg class="ico p"><use href="#i-eye"/></svg>Voir la fiche</span><span class="btn plein">Enregistrer</span></div>
+      </div>
+      <figcaption><b>C, téléphone : le bas</b>Les réglages tiennent dans une carte « Pour finir ». Le rappel de ce qui manque se place juste au-dessus du bouton.</figcaption>
+    </figure>
+    <!-- C4 idée -->
+    <figure>
+      <div class="tel"><div class="etat"><span>9:41</span><span>●●●</span></div>
+        <div class="ecran">
+          <div class="tete-tel"><span class="rond"><svg class="ico"><use href="#i-x"/></svg></span><h3 style="font-size:17px;font-weight:700">Nouvelle idée de plat</h3></div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="anneau bol" style="width:72px;height:72px;--ep:8px;--jeu:3px"><div class="centre"><b style="font-size:17px">346</b><small style="font-size:10px">kcal</small></div></div>
+            <p class="titre-papier" style="flex:1">Bol skyr, avoine et banane</p>
+          </div>
+          <div class="meta"><span class="puce"><svg class="ico pp"><use href="#i-users"/></svg>1 part</span><span class="puce ajout"><svg class="ico pp"><use href="#i-camera"/></svg>Photo</span></div>
+          <div class="carte" style="gap:2px;padding:12px 14px">
+            <p style="font-weight:700;font-size:16px">Dans l'assiette</p>
+            <div class="cahier">
+              <div class="ligC"><div class="l1"><span class="t">150 g de skyr</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>90 kcal</span></div><div class="l2">Skyr nature</div></div>
+              <div class="ligC"><div class="l1"><span class="t">40 g de flocons d'avoine</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>148 kcal</span></div><div class="l2">Flocon d'avoine</div></div>
+              <div class="ligC"><div class="l1"><span class="t">1 banane</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>108 kcal</span></div><div class="l2">Banane, pulpe, crue · 1 banane = 120 g</div></div>
+              <div class="ligC focus"><div class="l1"><span class="t">miel<span class="curseur"></span></span><span class="preciser">à préciser</span></div>
+                <div class="propos">
+                  <p class="q">C'est lequel ? Et combien ?</p>
+                  <div class="res"><div class="n">Miel<small><span class="src">Ciqual</span>327 kcal pour 100 g</small></div></div>
+                  <div class="autres"><span class="puce" style="height:30px">1 c. à café</span><span class="puce" style="height:30px">1 c. à soupe</span><span class="puce" style="height:30px">En grammes</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bas"><span class="btn plein">Enregistrer l'idée</span></div>
+      </div>
+      <figcaption><b>C, téléphone : une idée de plat</b>Même geste que pour une recette, sans étapes. Chaque ligne d'une idée est un aliment : une ligne « à préciser » ne compte pas tant qu'on ne l'a pas choisie. Sans photo, l'anneau montre les calories : il a enfin un sens dès le départ.</figcaption>
+    </figure>
+  </div>
+
+  <div class="rangee" style="margin-top:28px">
+    <figure>
+      <div class="pc">
+        <div class="menu"><div class="logo"><i></i>Mijote</div>
+          <a class="actif"><svg class="ico"><use href="#i-book"/></svg>Recettes</a><a><svg class="ico"><use href="#i-bulb"/></svg>Idées de plats</a><a><svg class="ico"><use href="#i-cal"/></svg>Planning</a><a><svg class="ico"><use href="#i-apple"/></svg>Aliments</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <div class="entete"><h3>Nouvelle recette</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer la recette</span></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start">
+            <div class="carte" style="padding:24px 28px;gap:14px">
+              <div style="display:flex;gap:18px;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div class="anneau curry" style="width:96px;height:96px;--ep:10px;--jeu:3px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div><span class="lien" style="font-size:13px">Changer</span></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+                  <p class="titre-papier" style="font-size:28px">Curry de pois chiches au lait de coco</p>
+                  <div class="meta"><span class="puce"><svg class="ico pp"><use href="#i-users"/></svg>4 parts</span><span class="puce"><svg class="ico pp"><use href="#i-clock"/></svg>10 min prépa.</span><span class="puce"><svg class="ico pp"><use href="#i-clock"/></svg>25 min cuisson</span><span class="puce ajout">+ Description</span><span class="puce ajout"><svg class="ico pp"><use href="#i-link"/></svg>Lien d'origine</span></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start;margin-top:6px">
+                <div>
+                  <p style="font-weight:700;font-size:17px">Ingrédients <span class="gris" style="font-weight:400;font-size:14px">une ligne chacun</span></p>
+                  <div class="cahier">
+                    <div class="ligC"><div class="l1"><span class="t">400 g de pois chiches</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>500 kcal</span></div><div class="l2">Pois chiche, appertisé, égoutté</div></div>
+                    <div class="ligC"><div class="l1"><span class="t">400 ml de lait de coco</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>720 kcal</span></div><div class="l2">Lait de coco, en conserve · 400 g</div></div>
+                    <div class="ligC"><div class="l1"><span class="t">1 oignon</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>37 kcal</span></div><div class="l2">Oignon, cru · 1 oignon = 110 g</div></div>
+                    <div class="ligC focus"><div class="l1"><span class="t">2 c. à s. de pâte de curry<span class="curseur"></span></span><span class="preciser">à préciser</span></div>
+                      <div class="propos">
+                        <p class="q">C'est lequel ?</p>
+                        <div class="res"><div class="n">Pâte de curry rouge<small><span class="src">Open Food Facts</span>≈ 30 g, 36 kcal</small></div></div>
+                        <div class="res"><div class="n">Pâte de curry vert<small><span class="src">Open Food Facts</span>≈ 30 g, 46 kcal</small></div></div>
+                        <div class="res"><div class="n">Curry, poudre<small><span class="src">Ciqual</span>≈ 14 g, 46 kcal</small></div></div>
+                        <div class="autres"><span class="lien">Plus de choix</span><span class="lien">Ne pas compter</span><span class="lien">Créer l'aliment</span></div>
+                      </div>
+                    </div>
+                    <div class="ligC"><div class="l1"><span class="t">Sel</span><span class="k gris">0 kcal</span></div><div class="l2">Pas compté (sel, épices)</div></div>
+                    <div class="ligC vide"><div class="l1"><span class="t">Ajoute une ligne…</span></div></div>
+                  </div>
+                  <span class="lien" style="display:inline-block;margin-top:10px">Coller toute une liste</span>
+                </div>
+                <div>
+                  <p style="font-weight:700;font-size:17px">Étapes</p>
+                  <div class="etC"><b>1</b><span>Faire revenir l'oignon émincé 5 min dans un filet d'huile.</span></div>
+                  <div class="etC"><b>2</b><span>Ajouter la pâte de curry, mélanger 1 min.</span></div>
+                  <div class="etC"><b>3</b><span>Verser le lait de coco et les pois chiches, laisser mijoter 20 min.</span></div>
+                  <div class="etC vide"><b>4</b><span>Étape suivante…</span></div>
+                  <div class="tirets" style="margin:18px 0 14px"></div>
+                  <div class="champ"><label>Qui peut la voir ?</label><div class="segment"><span class="on">Moi seulement</span><span>Des personnes choisies</span><span>Tout le monde</span></div></div>
+                  <div class="champ" style="margin-top:12px"><label>Étiquettes</label><div class="puces"><span class="puce on">Végé</span><span class="puce">Rapide</span><span class="puce">Batch cooking</span><span class="puce ajout">+ Étiquette</span></div></div>
+                </div>
+              </div>
+            </div>
+            <!-- aperçu -->
+            <div class="apercu">
+              <p class="bandeau-ap"><svg class="ico p"><use href="#i-eye"/></svg>Aperçu de la fiche, mis à jour pendant que tu écris</p>
+              <div style="display:flex;gap:16px;align-items:center">
+                <div class="anneau curry" style="width:130px;height:130px;--ep:14px;--jeu:5px"><div class="centre"><img src="img/dal.jpg" alt=""></div></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+                  <p style="font-weight:800;font-size:19px;line-height:1.2">Curry de pois chiches au lait de coco</p>
+                  <p><b style="font-size:26px;font-weight:800" class="k">314</b> <span class="gris" style="font-size:14px">kcal/part</span></p>
+                  <div class="legende" style="font-size:13px;gap:4px"><span><i style="background:var(--prot)"></i>Protéines<b>9 g</b></span><span><i style="background:var(--gluc)"></i>Glucides<b>21 g</b></span><span><i style="background:var(--lip)"></i>Lipides<b>21 g</b></span></div>
+                </div>
+              </div>
+              <div class="ticket">
+                <h5>Ingrédients pour 4 parts</h5>
+                <div class="plat"><span class="n">Pois chiches</span><span class="pts"></span><span class="v">400 g</span></div>
+                <div class="plat"><span class="n">Lait de coco</span><span class="pts"></span><span class="v">400 ml</span></div>
+                <div class="plat"><span class="n">Oignon</span><span class="pts"></span><span class="v">1</span></div>
+                <div class="plat manque"><span class="n">Pâte de curry</span><span class="pts"></span><span class="v">2 c. à s. · ? kcal</span></div>
+                <div class="plat"><span class="n">Sel</span><span class="pts"></span><span class="v"></span></div>
+              </div>
+              <div class="boite alerte"><p style="display:flex;gap:6px"><svg class="ico p" style="margin-top:2px"><use href="#i-alerte"/></svg><span>Calcul partiel : la pâte de curry n'est pas comptée. <span class="lien" style="font-size:13.5px;color:var(--encre)">Corriger à la main</span></span></p></div>
+              <div style="font-size:14px;line-height:1.5"><b>1</b> Faire revenir l'oignon émincé…<br><b>2</b> Ajouter la pâte de curry…<br><b>3</b> Verser le lait de coco…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>C, PC</b>À gauche la feuille qu'on écrit (titre en haut, ingrédients et étapes côte à côte, réglages sous les étapes), à droite la fiche telle qu'elle sera. On voit tout de suite ce que chaque ligne change.</figcaption>
+    </figure>
+    <figure>
+      <div class="pc court">
+        <div class="menu"><div class="logo"><i></i>Mijote</div>
+          <a><svg class="ico"><use href="#i-book"/></svg>Recettes</a><a class="actif"><svg class="ico"><use href="#i-bulb"/></svg>Idées de plats</a><a><svg class="ico"><use href="#i-cal"/></svg>Planning</a><a><svg class="ico"><use href="#i-apple"/></svg>Aliments</a>
+          <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>
+        <div class="contenu">
+          <div class="entete"><h3>Nouvelle idée de plat</h3><span class="btn">Annuler</span><span class="btn plein">Enregistrer l'idée</span></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start">
+            <div class="carte" style="padding:24px 28px;gap:14px">
+              <div style="display:flex;gap:18px;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div class="anneau bol" style="width:96px;height:96px;--ep:10px;--jeu:3px"><div class="centre"><b style="font-size:22px">346</b><small style="font-size:12px">kcal</small></div></div><span class="lien" style="font-size:13px">Ajouter une photo</span></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+                  <p class="titre-papier" style="font-size:28px">Bol skyr, avoine et banane</p>
+                  <div class="meta"><span class="puce"><svg class="ico pp"><use href="#i-users"/></svg>1 part</span><span class="puce ajout">+ Description</span></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:start;margin-top:6px">
+                <div>
+                  <p style="font-weight:700;font-size:17px">Dans l'assiette</p>
+                  <div class="cahier">
+                    <div class="ligC"><div class="l1"><span class="t">150 g de skyr</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>90 kcal</span></div><div class="l2">Skyr nature</div></div>
+                    <div class="ligC"><div class="l1"><span class="t">40 g de flocons d'avoine</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>148 kcal</span></div><div class="l2">Flocon d'avoine</div></div>
+                    <div class="ligC"><div class="l1"><span class="t">1 banane</span><span class="k"><svg class="ico pp ok"><use href="#i-check"/></svg>108 kcal</span></div><div class="l2">Banane, pulpe, crue · 1 banane = 120 g</div></div>
+                    <div class="ligC focus"><div class="l1"><span class="t">miel<span class="curseur"></span></span><span class="preciser">à préciser</span></div>
+                      <div class="propos">
+                        <p class="q">C'est lequel ? Et combien ?</p>
+                        <div class="res"><div class="n">Miel<small><span class="src">Ciqual</span>327 kcal pour 100 g</small></div></div>
+                        <div class="autres"><span class="puce" style="height:30px">1 c. à café</span><span class="puce" style="height:30px">1 c. à soupe</span><span class="puce" style="height:30px">En grammes</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="champ"><label>Qui peut la voir ?</label><div class="segment"><span class="on">Moi seulement</span><span>Des personnes choisies</span><span>Tout le monde</span></div></div>
+                  <div class="champ" style="margin-top:12px"><label>Étiquettes</label><div class="puces"><span class="puce on">Petit-déj</span><span class="puce">Rapide</span><span class="puce ajout">+ Étiquette</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="apercu">
+              <p class="bandeau-ap"><svg class="ico p"><use href="#i-eye"/></svg>Aperçu de l'idée</p>
+              <div style="display:flex;gap:16px;align-items:center">
+                <div class="anneau bol" style="width:120px;height:120px;--ep:13px;--jeu:4px"><div class="centre"><b style="font-size:27px">346</b><small style="font-size:13px">kcal</small></div></div>
+                <div class="legende" style="flex:1;font-size:13.5px"><span><i style="background:var(--prot)"></i>Protéines<b>21 g</b></span><span><i style="background:var(--gluc)"></i>Glucides<b>51 g</b></span><span><i style="background:var(--lip)"></i>Lipides<b>3 g</b></span></div>
+              </div>
+              <div class="ticket">
+                <h5>Dans l'assiette</h5>
+                <div class="plat"><span class="n">Skyr nature</span><span class="pts"></span><span class="v">150 g</span></div>
+                <div class="plat"><span class="n">Flocons d'avoine</span><span class="pts"></span><span class="v">40 g</span></div>
+                <div class="plat"><span class="n">Banane</span><span class="pts"></span><span class="v">120 g</span></div>
+              </div>
+              <p class="aide">Le miel apparaîtra ici dès que tu l'auras choisi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>C, PC : une idée de plat</b>La même feuille, avec « Dans l'assiette » à la place des ingrédients et sans étapes.</figcaption>
+    </figure>
+  </div>
+  <p class="code"><b>Côté code :</b> la recherche d'aliment existe déjà (<code>useFoodSearch</code>) et le poids est déjà lu dans le texte (<code>utils/quantites.js</code>) ; il faut lancer la recherche sur la ligne en cours pendant la frappe, écrire une règle « assez sûr pour accrocher tout seul » (et une petite liste « pas compté » : sel, poivre, eau), et l'aperçu PC réutilise la fiche. L'API peut rester telle quelle ; une route « trouver l'aliment de ces lignes » d'un coup serait un plus pour le collage d'une liste et pour l'import par lien (moins d'appels).</p>
+</section>
+
+<!-- ============ AVIS ============ -->
+<section class="zone">
+  <h2>Mon avis</h2>
+  <div class="avis">
+    <p><b>Je recommande C</b>, avec la numérotation claire de A sur téléphone si tu veux encore plus de guidage.</p>
+    <ul>
+      <li>C règle le vrai problème : <b>« relier » n'existe plus</b>. On écrit « 1 oignon » et la ligne affiche « Oignon, cru, 37 kcal » toute seule. Il ne reste à faire un choix que quand Mijote hésite, et il pose une question simple : « C'est lequel ? ».</li>
+      <li>C'est le geste naturel (on recopie une recette comme on l'écrirait), et le même écran sert pour l'import par lien et pour coller une liste.</li>
+      <li>L'aperçu à droite sur PC remplit enfin l'écran avec quelque chose d'utile, au lieu de l'anneau « ? kcal ».</li>
+    </ul>
+    <p><b>Le risque de C</b> : un aliment accroché tout seul peut être faux (« lait de coco » boisson au lieu de conserve). D'où la règle : l'aliment choisi est <b>toujours écrit sous la ligne</b>, jamais caché, et se change d'un toucher. C'est aussi la piste la plus longue à faire côté front, et la règle « assez sûr » demandera des essais sur de vraies recettes.</p>
+    <p><b>A</b> est le plus rapide à livrer (surtout du rangement et de nouveaux mots) et améliore déjà beaucoup, mais on garde un champ de grammes et un bouton par ligne. <b>B</b> rassure la première fois, mais devient lourd dès la deuxième recette et pour modifier une recette existante : je ne le conseille pas pour une appli qu'on utilise souvent.</p>
+  </div>
+</section>
+
+</body>
+</html>
