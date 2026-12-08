@@ -55,7 +55,9 @@ export default function QuestionAliment({
                 <span className="text-right text-[13.5px] font-bold whitespace-nowrap">
                   {kcal !== null
                     ? kcalTexte(kcal)
-                    : `${Math.round(food.energyKcal ?? 0)} kcal/100 g`}
+                    : food.energyKcal === null
+                      ? 'calories inconnues'
+                      : `${Math.round(food.energyKcal)} kcal/100 g`}
                 </span>
               </button>
             </li>

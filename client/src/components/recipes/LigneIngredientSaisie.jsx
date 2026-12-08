@@ -10,7 +10,8 @@ const BASE =
 // Une ligne d'ingrédient : UNE zone de texte, quantité comprise (« 400 g de pois chiches »), et dessous l'aliment
 // utilisé, écrit en petit avec ses calories : on le touche pour le changer.
 // Sous la ligne, selon le cas : « Je cherche… », l'aliment choisi et sa coche, « à préciser » (rien de choisi),
-// « pas compté » (sel, poivre, eau, ou « Ne pas compter »), « poids à préciser » (aliment choisi mais poids inconnu).
+// « pas compté » (sel, poivre, eau, ou « Ne pas compter »), « poids à préciser » (aliment choisi mais poids inconnu),
+// « calories inconnues » (aliment sans calories, comme « Tomate, séchée » dans Ciqual : la feuille propose de les compléter).
 export default function LigneIngredientSaisie({
   row,
   numero,
@@ -73,7 +74,9 @@ export default function LigneIngredientSaisie({
             <b className="font-semibold text-encre">{foodName(row.food)}</b>
             {poids && ` · ${poids}`}
           </span>
-          {kcal === null ? (
+          {row.food.energyKcal === null ? (
+            <span className="font-semibold whitespace-nowrap text-erreur">calories inconnues</span>
+          ) : kcal === null ? (
             <span className="font-semibold whitespace-nowrap text-erreur">poids à préciser</span>
           ) : (
             <span className="font-bold whitespace-nowrap">{kcalTexte(kcal)}</span>

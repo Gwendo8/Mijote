@@ -39,6 +39,9 @@ export default function FormulaireAliment({
 
   function submit(event) {
     event.preventDefault();
+    // Ouvert dans le formulaire d'une recette (fenêtre « Quel aliment pour… ») : sans cela, React fait remonter
+    // l'envoi jusqu'à ce formulaire, et toute la recette s'enregistrerait.
+    event.stopPropagation();
     const result = validate(foodFormSchema, foodFormValues(fields));
     setErrors(result.errors ?? {});
     if (result.errors) return;

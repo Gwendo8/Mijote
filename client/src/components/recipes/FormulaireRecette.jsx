@@ -81,8 +81,11 @@ function initialState({ initial, draft, sourceUrl, idee }) {
   };
 }
 
+// Compté : « pas compté » (0 kcal), ou un aliment dont on connaît les calories, avec ses grammes (même règle que
+// computeNutrition et que le serveur ; un aliment sans calories reste « à compléter »).
 const estCompte = (row) =>
-  row.isNegligible || Boolean(row.food && (parseDecimal(row.gramsText) ?? 0) > 0);
+  row.isNegligible ||
+  Boolean(row.food && row.food.energyKcal !== null && (parseDecimal(row.gramsText) ?? 0) > 0);
 
 // Formulaire d'une recette (ou d'une assiette avec kind="idea") : création et modification, en 4 parties numérotées
 // (1 La recette, 2 Ingrédients, 3 Étapes, 4 Partage et étiquettes ; une assiette n'a pas d'étapes : 3 parties).

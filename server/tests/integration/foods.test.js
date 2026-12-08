@@ -154,6 +154,30 @@ describe('GET /api/foods (recherche)', () => {
     expect(names).toEqual(['Tomate cerise', 'Tomate farcie au riz', 'Tomate', 'Sauce tomate']);
   });
 
+  it('classe mon aliment avant l’aliment commun du même nom, sans cacher ce dernier', async () => {
+    const { agent, user } = await userAgent();
+    const { agent: autre } = await userAgent({ email: 'autre@example.com' });
+    await createFood({ name: 'Tomate, séchée', searchName: 'tomate, sechee', energyKcal: null });
+    await createFood({ name: 'Tomate séchée en poudre' });
+    await createFood({
+      name: 'TOMATE, SECHEE',
+      searchName: 'tomate, sechee',
+      source: 'user',
+      ownerId: user.id,
+      energyKcal: 260,
+    });
+    const items = (await agent.get('/api/foods?q=tomate sechee')).body.items;
+    // « en poudre » commence par la recherche, elle reste devant ; mon aliment passe avant la Ciqual du même nom
+    expect(items.map((f) => [f.name, f.source])).toEqual([
+      ['Tomate séchée en poudre', 'ciqual'],
+      ['TOMATE, SECHEE', 'user'],
+      ['Tomate, séchée', 'ciqual'],
+    ]);
+    // Une autre personne n'a pas complété la tomate : l'ordre habituel, et jamais mon aliment
+    const autres = (await autre.get('/api/foods?q=tomate sechee')).body.items;
+    expect(autres.map((f) => f.name)).toEqual(['Tomate séchée en poudre', 'Tomate, séchée']);
+  });
+
   it('cherche aussi dans le nom corrigé et la marque', async () => {
     const { agent } = await userAgent();
     const food = await createFood({ name: 'Pâte à tartiner', brand: 'Nutella' });
@@ -300,6 +324,33 @@ describe('aliments perso', () => {
     const res = await agent.get('/api/foods/mine');
     expect(res.body.items.map((f) => f.name)).toEqual(['À moi']);
     expect(res.body.total).toBe(1);
+  });
+
+  it('refuse deux aliments du même nom chez la même personne (400 sur le nom), pas chez deux personnes', async () => {
+    const { agent } = await userAgent();
+    const { agent: autre } = await userAgent({ email: 'autre@example.com' });
+    await createFood({ name: 'Granola maison' }); // même nom qu'un aliment commun : permis
+    const premier = await agent.post('/api/foods').send(perso).expect(201);
+
+    const dup = await agent.post('/api/foods').send({ ...perso, name: 'GRANOLA  Maîson ' });
+    expect(dup.status).toBe(400);
+    expect(dup.body.error.details[0]).toMatchObject({
+      path: ['name'],
+      message: 'Tu as déjà un aliment qui s’appelle « Granola maison »',
+    });
+    await autre.post('/api/foods').send(perso).expect(201);
+
+    const second = await agent
+      .post('/api/foods')
+      .send({ ...perso, name: 'Granola' })
+      .expect(201);
+    expect(
+      (await agent.patch(`/api/foods/${second.body.id}`).send({ name: 'granola maison' })).status,
+    ).toBe(400);
+    // Garder son propre nom, ou reprendre le nom d'un aliment archivé, reste possible
+    await agent.patch(`/api/foods/${premier.body.id}`).send({ name: 'Granola maison' }).expect(200);
+    await Food.update({ archivedAt: new Date() }, { where: { id: premier.body.id } });
+    await agent.patch(`/api/foods/${second.body.id}`).send({ name: 'Granola maison' }).expect(200);
   });
 
   it('modifie le sien (200) et met à jour le nom de recherche', async () => {

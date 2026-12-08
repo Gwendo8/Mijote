@@ -18,6 +18,13 @@ export const findMineByBarcode = (userId, barcode) =>
     include: [withCorrection],
   });
 
+// Aliment perso non archivé de cette personne portant ce nom (comparé sans accents ni majuscules : `searchName`)
+export const findMineByName = (userId, searchName) =>
+  Food.findOne({
+    where: { source: 'user', ownerId: userId, searchName, archivedAt: null },
+    attributes: ['id', 'name'],
+  });
+
 // Recherche par mots : tous doivent se trouver dans le nom (d'origine ou corrigé) ou la marque.
 // Exclut les aliments archivés ; les aliments perso des autres ne sont jamais renvoyés.
 export async function search({ q, source, userId, offset, limit }) {
@@ -37,9 +44,14 @@ export async function search({ q, source, userId, offset, limit }) {
     ],
   }));
 
-  // Nom qui commence par la recherche d'abord, puis Ciqual avant mes aliments avant Open Food Facts, puis nom court
+  // Nom qui commence par la recherche d'abord ; puis un aliment Ciqual ou Open Food Facts qui porte le même nom qu'un de
+  // mes aliments passe après le mien (« Tomate, séchée » complétée par moi avant celle de Ciqual, sans la cacher :
+  // choix de l'utilisatrice, 2026-12-08) ; puis Ciqual avant mes aliments avant Open Food Facts, puis nom court
   const startsWith = literal(
     `CASE WHEN unaccent(lower("Food"."name")) LIKE unaccent(lower(${sequelize.escape(`${escapeLike(q.trim())}%`)})) THEN 0 ELSE 1 END`,
+  );
+  const doubleDuMien = literal(
+    `CASE WHEN "Food"."source" <> 'user' AND EXISTS (SELECT 1 FROM foods AS mien WHERE mien.source = 'user' AND mien.owner_id = ${sequelize.escape(userId)} AND mien.archived_at IS NULL AND mien.search_name = "Food"."search_name") THEN 1 ELSE 0 END`,
   );
   const sourceRank = literal(
     `CASE "Food"."source" WHEN 'ciqual' THEN 0 WHEN 'user' THEN 1 ELSE 2 END`,
@@ -50,6 +62,7 @@ export async function search({ q, source, userId, offset, limit }) {
     include: [withCorrection],
     order: [
       [startsWith, 'ASC'],
+      [doubleDuMien, 'ASC'],
       [sourceRank, 'ASC'],
       [literal('length("Food"."name")'), 'ASC'],
       ['name', 'ASC'],

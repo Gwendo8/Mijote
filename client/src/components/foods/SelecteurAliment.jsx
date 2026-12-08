@@ -21,6 +21,8 @@ import ChampRecherche from './ChampRecherche.jsx';
 // Avec `quantite` (lue dans le texte d'une ligne, voir utils/quantites.js), le choix de l'aliment remplit les grammes
 // tout seul quand le calcul est possible (« 20 cl » de lait, « 2 œufs ») : la case reste modifiable.
 // `initialQuery` : recherche déjà écrite ; `initialFood` : aliment déjà choisi (on ne change alors que le poids).
+// Aliment sans calories (143 aliments Ciqual n'en ont pas) : un message le dit, et s'ils sont fournis,
+// `onCompleter(food, gramsText)` (« Compléter les calories » : créer son aliment) et `onCorriger(food)` (admin).
 // Il cherche dans tout (Ciqual, Open Food Facts en cache, mes aliments). Il ne crée rien et n'appelle pas l'API
 // lui-même : la recherche passe par `useFoodSearch`.
 export default function SelecteurAliment({
@@ -31,6 +33,8 @@ export default function SelecteurAliment({
   demanderPoids = false,
   initialQuery = '',
   initialFood = null,
+  onCompleter,
+  onCorriger,
 }) {
   const [q, setQ] = useState(initialQuery);
   const [food, setFood] = useState(initialFood);
@@ -68,6 +72,8 @@ export default function SelecteurAliment({
 
   if (food) {
     const { kcal } = portionValues(food, parseDecimal(gramsText) ?? NaN);
+    const sansKcal = food.energyKcal === null || food.energyKcal === undefined;
+    const origine = food.source === 'off' ? 'Open Food Facts' : 'Ciqual';
     return (
       <form onSubmit={add} noValidate className="space-y-3">
         <div>
@@ -76,13 +82,19 @@ export default function SelecteurAliment({
             {foodSummary(food)}, {formatKcal(food.energyKcal)} pour 100 g
           </p>
         </div>
-        {(quantite || demanderPoids) && (
+        {sansKcal && (
+          <p role="status" className="text-ui font-semibold text-tomate-fonce">
+            {origine} ne donne pas les calories de cet aliment : Mijote ne peut pas le compter.{' '}
+            {onCompleter ? 'Complète-les, ou choisis-en un autre.' : 'Choisis-en un autre.'}
+          </p>
+        )}
+        {!sansKcal && (quantite || demanderPoids) && (
           <p role="status" className="text-mention text-encre-2">
             {calcul && calcul.estime
               ? `Je ne sais pas combien pèsent ${quantite.texte} de cet aliment (environ ${String(calcul.grammes).replace('.', ',')} g si c’est comme de l’eau). Indique le poids en grammes.`
               : calcul
                 ? calcul.explication
-                : 'Je ne peux pas calculer le poids de cette ligne : indique le poids réel en grammes (sur l’emballage, par exemple).'}
+                : 'La ligne ne dit pas combien ça pèse : indique le poids en grammes (sur l’emballage, par exemple).'}
           </p>
         )}
         <Champ
@@ -95,12 +107,25 @@ export default function SelecteurAliment({
           error={gramsError}
           help={kcal === null ? undefined : `Environ ${formatKcal(Math.round(kcal))}`}
         />
-        <div className="flex gap-3">
-          <Bouton htmlType="submit">{submitLabel}</Bouton>
+        <div className="flex flex-wrap gap-3">
+          {sansKcal && onCompleter ? (
+            <Bouton onClick={() => onCompleter(food, gramsText)}>Compléter les calories</Bouton>
+          ) : (
+            <Bouton htmlType="submit">{submitLabel}</Bouton>
+          )}
           <Bouton type="contour" onClick={() => setFood(null)}>
             Changer d’aliment
           </Bouton>
         </div>
+        {sansKcal && onCorriger && food.source !== 'user' && (
+          <button
+            type="button"
+            onClick={() => onCorriger(food)}
+            className="cursor-pointer text-ui font-semibold underline decoration-tomate decoration-2 underline-offset-3"
+          >
+            Corriger cet aliment (pour tout le monde)
+          </button>
+        )}
       </form>
     );
   }

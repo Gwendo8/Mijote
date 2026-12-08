@@ -74,6 +74,19 @@ export function foodOrigine(food) {
   return [sourceLabel(food.source), food.category].filter(Boolean).join(', ');
 }
 
+// Deux noms d'aliment identiques pour Mijote : sans accents, majuscules ni espaces en trop (même règle que le
+// serveur, `normalizeSearchText`, qui refuse deux aliments du même nom chez une même personne).
+const normaliserNom = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/\s+/g, ' ')
+    .trim();
+export const memeNom = (a, b) => normaliserNom(a) === normaliserNom(b);
+
 // Code-barres saisi : chiffres seulement (les espaces et tirets sont ignorés).
 export const cleanBarcode = (text) => String(text ?? '').replace(/[\s.-]/g, '');
 export const isBarcode = (text) => /^\d{8,14}$/.test(text);

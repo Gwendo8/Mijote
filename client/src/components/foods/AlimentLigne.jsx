@@ -16,7 +16,11 @@ export default function AlimentLigne({ food, onChoose, unite = false }) {
           className="min-w-4 flex-1 translate-y-[-3px] self-end border-t-2 border-dotted border-encre/25"
         />
         <span className="shrink-0 font-extrabold">
-          {unite ? formatKcal(food.energyKcal) : kcalNombre(food.energyKcal)}
+          {unite
+            ? food.energyKcal === null
+              ? 'calories inconnues'
+              : formatKcal(food.energyKcal)
+            : kcalNombre(food.energyKcal)}
         </span>
       </span>
       <span className="mt-0.5 block text-mention font-normal text-encre-2">

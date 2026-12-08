@@ -121,7 +121,24 @@ async function assertBarcodeFree(userId, barcode, exceptId) {
   if (found && found.id !== exceptId) throw duplicateBarcode();
 }
 
+// Une personne n'a jamais deux aliments du même nom (sans tenir compte des accents ni des majuscules).
+// Le même nom qu'un aliment Ciqual ou Open Food Facts reste permis (« Tomate, séchée » complétée), 2026-12-08.
+async function assertNameFree(userId, name, exceptId) {
+  if (name === undefined) return;
+  const found = await foodsRepository.findMineByName(userId, normalizeSearchText(name));
+  if (found && found.id !== exceptId) {
+    throw new HttpError(400, 'Données invalides', [
+      {
+        path: ['name'],
+        message: `Tu as déjà un aliment qui s’appelle « ${found.name} »`,
+        code: 'custom',
+      },
+    ]);
+  }
+}
+
 export async function create(userId, data) {
+  await assertNameFree(userId, data.name);
   await assertBarcodeFree(userId, data.barcode);
   let food;
   try {
@@ -149,6 +166,7 @@ async function findOwned(userId, id) {
 
 export async function update(userId, id, data) {
   await findOwned(userId, id);
+  await assertNameFree(userId, data.name, id);
   await assertBarcodeFree(userId, data.barcode, id);
   const changes = { ...data };
   if (data.name !== undefined) changes.searchName = normalizeSearchText(data.name);

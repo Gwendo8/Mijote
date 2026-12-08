@@ -29,6 +29,14 @@ const rouge = aliment(20, 'Pâte de curry rouge', { source: 'off', energyKcal: 1
 const vert = aliment(21, 'Pâte de curry vert', { source: 'off', energyKcal: 150 });
 const poudre = aliment(22, 'Curry, poudre', { energyKcal: 330 });
 const potPlein = aliment(30, 'Yaourt nature');
+// Ciqual ne donne pas ses calories (2026-12-08)
+const tomateSechee = aliment(40, 'Tomate, séchée', { energyKcal: null, proteinsG: 14.1 });
+const maTomate = aliment(41, 'Tomate, séchée', {
+  source: 'user',
+  energyKcal: 260,
+  proteinsG: 14.1,
+});
+const mesTomates = `GET /foods?${new URLSearchParams({ q: 'Tomate, séchée', source: 'user', limit: 20 })}`;
 
 const choix = (word, foods = []) => ({
   body: {
@@ -201,7 +209,7 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     expect(await screen.findByText('poids à préciser', {}, TEMPS)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Yaourt nature/ }));
     const fenetre = await screen.findByRole('dialog');
-    expect(within(fenetre).getByRole('status')).toHaveTextContent(/indique le poids réel/);
+    expect(within(fenetre).getByRole('status')).toHaveTextContent(/indique le poids en grammes/);
     await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '125');
     await userEvent.click(within(fenetre).getByRole('button', { name: 'Garder cet aliment' }));
     expect((await screen.findAllByText('125 kcal')).length).toBeGreaterThan(0);
@@ -211,6 +219,57 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
       foodId: 30,
       grams: 125,
     });
+  });
+
+  it('aliment sans calories : le dit, et « Compléter les calories » crée mon aliment avec le poids de la ligne', async () => {
+    const fetchMock = ouvrir({
+      'GET /foods/choices?q=100+g+de+tomate+s%C3%A9ch%C3%A9e': choix('tomate sechee', [
+        tomateSechee,
+      ]),
+      [mesTomates]: page([]),
+      'POST /foods': { status: 201, body: maTomate },
+    });
+    await userEvent.type(await screen.findByLabelText('Titre'), 'Salade');
+    await taper(1, '100 g de tomate séchée');
+    await userEvent.click(await screen.findByRole('button', { name: /Tomate, séchée/ }, TEMPS));
+    const fenetre = await screen.findByRole('dialog');
+    expect(within(fenetre).getByRole('status')).toHaveTextContent(
+      'Ciqual ne donne pas les calories de cet aliment',
+    );
+    // Pas d'admin : pas de lien de correction
+    expect(within(fenetre).queryByRole('button', { name: /Corriger cet aliment/ })).toBeNull();
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Compléter les calories' }));
+    const formulaire = await screen.findByRole('dialog', { name: 'Compléter les calories' });
+    expect(within(formulaire).getByLabelText('Nom')).toHaveValue('Tomate, séchée');
+    expect(within(formulaire).getByLabelText('Protéines (g)')).toHaveValue('14,1');
+    await userEvent.type(within(formulaire).getByLabelText('Calories (kcal)'), '260');
+    await userEvent.click(
+      within(formulaire).getByRole('button', { name: 'Enregistrer l’aliment' }),
+    );
+    expect((await screen.findAllByText('260 kcal')).length).toBeGreaterThan(0);
+    // L'envoi du petit formulaire n'enregistre pas toute la recette
+    expect(sentBody(fetchMock, 'POST /recipes')).toBeUndefined();
+    expect(sentBody(fetchMock, 'POST /foods')).toMatchObject({
+      name: 'Tomate, séchée',
+      energyKcal: 260,
+      proteinsG: 14.1,
+    });
+  });
+
+  it('« Compléter les calories » reprend mon aliment du même nom au lieu d’en créer un deuxième', async () => {
+    const fetchMock = ouvrir({
+      'GET /foods/choices?q=100+g+de+tomate+s%C3%A9ch%C3%A9e': choix('tomate sechee', [
+        tomateSechee,
+      ]),
+      [mesTomates]: page([maTomate]),
+    });
+    await taper(1, '100 g de tomate séchée');
+    await userEvent.click(await screen.findByRole('button', { name: /Tomate, séchée/ }, TEMPS));
+    const fenetre = await screen.findByRole('dialog');
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Compléter les calories' }));
+    expect((await screen.findAllByText('260 kcal')).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(fetchMock.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false);
   });
 
   it('« Coller toute une liste » découpe en lignes (puces ignorées) et cherche chaque aliment', async () => {

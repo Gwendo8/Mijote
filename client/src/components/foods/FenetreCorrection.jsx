@@ -35,6 +35,9 @@ export default function FenetreCorrection({ food, onClose, onDone }) {
 
   async function submit(event) {
     event.preventDefault();
+    // Ouvert dans le formulaire d'une recette (fenêtre « Quel aliment pour… ») : sans cela, React fait remonter
+    // l'envoi jusqu'à ce formulaire, et toute la recette s'enregistrerait.
+    event.stopPropagation();
     const typed = {
       name: fields.name,
       energyKcal: parseDecimal(fields.energyKcal),
