@@ -20,9 +20,9 @@ import MessageErreur from '../ui/MessageErreur.jsx';
 import Ticket, { TicketEntete } from '../ui/Ticket.jsx';
 
 const petit =
-  'inline-flex min-h-11 cursor-pointer items-center text-ui font-bold hover:underline lg:min-h-9';
+  'inline-flex min-h-8 cursor-pointer items-center text-ui font-bold hover:underline lg:min-h-9';
 const fleche =
-  'inline-flex size-11 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface disabled:cursor-not-allowed disabled:opacity-40 lg:size-9';
+  'inline-flex size-9 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface disabled:cursor-not-allowed disabled:opacity-40';
 
 // Étiquettes de recettes : ajouter, renommer, monter ou descendre d'un rang, supprimer (avec confirmation).
 export default function Etiquettes() {
@@ -128,7 +128,7 @@ export default function Etiquettes() {
           {tags.map((tag, index) => (
             <li
               key={tag.id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-trait py-3 last:border-b-0 lg:py-2"
+              className="flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b border-trait py-2.5 last:border-b-0 lg:py-2"
             >
               <span className="min-w-0 flex-1 text-lecture font-semibold [overflow-wrap:anywhere]">
                 {tag.name}

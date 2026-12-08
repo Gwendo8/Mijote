@@ -32,15 +32,19 @@ export default function ResumeJour({ day, grand = false }) {
             {day.entries.length === 0 ? 'Aucune calorie prévue.' : 'Calories à compléter.'}
           </p>
         ) : (
+          // Libellé puis valeur en dessous : « Glucides et lipides 1 053 kcal » ne tient pas sur une ligne
+          // à côté de l'anneau sur téléphone (2026-12-08).
           <ul className="space-y-2">
-            <li className="flex items-center gap-2">
-              <i aria-hidden="true" className="size-2.5 rounded-[3px] bg-prot" />
-              Protéines <b>{formatNombre(day.totalProteins)} g</b>
-            </li>
-            <li className="flex items-center gap-2">
-              <i aria-hidden="true" className="size-2.5 rounded-[3px] bg-tirets" />
-              Glucides et lipides <b>{formatNombre(reste)} kcal</b>
-            </li>
+            <Legende
+              couleur="bg-prot"
+              libelle="Protéines"
+              valeur={`${formatNombre(day.totalProteins)} g`}
+            />
+            <Legende
+              couleur="bg-tirets"
+              libelle="Glucides et lipides"
+              valeur={`${formatNombre(reste)} kcal`}
+            />
           </ul>
         )}
         {day.unknownCount > 0 && (
@@ -51,5 +55,15 @@ export default function ResumeJour({ day, grand = false }) {
         )}
       </div>
     </section>
+  );
+}
+
+function Legende({ couleur, libelle, valeur }) {
+  return (
+    <li className="grid grid-cols-[auto_1fr] items-center gap-x-2">
+      <i aria-hidden="true" className={`size-2.5 rounded-[3px] ${couleur}`} />
+      <span className="text-encre-2">{libelle}</span>
+      <b className="col-start-2 text-lecture">{valeur}</b>
+    </li>
   );
 }
