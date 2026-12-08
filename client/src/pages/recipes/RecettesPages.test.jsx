@@ -382,14 +382,44 @@ describe('Recettes, clic sur PC', () => {
     expect(screen.queryByText('Ajouter les tomates.')).not.toBeInTheDocument();
   });
 
-  it('ferme l’aperçu avec la touche Échap', async () => {
-    await ouvrirApercu();
+  it('Échap ferme un aperçu choisi et ramène à celui par défaut', async () => {
+    mockApi({
+      ...base,
+      'GET /recipes?kind=recipe&scope=all&limit=50': page([
+        short(12, 'Shakshuka'),
+        short(13, 'Tarte'),
+      ]),
+      'GET /recipes/12': { body: detail() },
+      'GET /recipes/13': { body: detail({ id: 13, title: 'Tarte' }) },
+    });
+    renderApp('/recettes');
+    await userEvent.click(await screen.findByRole('link', { name: /Tarte/ }));
+    const apercu = await screen.findByRole('complementary', { name: 'Aperçu de la recette' });
+    expect(await within(apercu).findByRole('heading', { name: 'Tarte' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
-      ).not.toBeInTheDocument(),
-    );
+    expect(
+      await within(
+        await screen.findByRole('complementary', { name: 'Aperçu de la recette' }),
+      ).findByRole('heading', { name: 'Shakshuka' }),
+    ).toBeInTheDocument();
+  });
+
+  it('sans clic, affiche la première recette en aperçu, sans croix ni ?v= dans l’adresse', async () => {
+    mockApi({
+      ...base,
+      'GET /recipes?kind=recipe&scope=all&limit=50': page([
+        short(12, 'Shakshuka'),
+        short(13, 'Tarte'),
+      ]),
+      'GET /recipes/12': { body: detail() },
+    });
+    const { router } = renderApp('/recettes');
+    const apercu = await screen.findByRole('complementary', { name: 'Aperçu de la recette' });
+    expect(await within(apercu).findByRole('heading', { name: 'Shakshuka' })).toBeInTheDocument();
+    expect(
+      within(apercu).queryByRole('button', { name: 'Fermer l’aperçu' }),
+    ).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
   });
 
   it('« Voir la recette complète » ouvre la fiche avec les étapes', async () => {
@@ -398,6 +428,19 @@ describe('Recettes, clic sur PC', () => {
       await within(apercu).findByRole('link', { name: 'Voir la recette complète' }),
     );
     expect(await screen.findByText('Ajouter les tomates.')).toBeInTheDocument();
+  });
+});
+
+describe('Recettes, téléphone', () => {
+  it('n’affiche aucun aperçu par défaut', async () => {
+    setDesktop(false);
+    mockApi({
+      ...base,
+      'GET /recipes?kind=recipe&scope=all&limit=50': page([short(12, 'Shakshuka')]),
+    });
+    renderApp('/recettes');
+    await screen.findByRole('link', { name: /Shakshuka/ });
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 });
 

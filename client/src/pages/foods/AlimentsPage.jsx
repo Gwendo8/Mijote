@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus, ScanBarcode } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import CarnetAliments from './CarnetAliments.jsx';
+import ApercuAliment, { LARGEUR_APERCU_ALIMENT } from '../../components/foods/ApercuAliment.jsx';
 import ChampRecherche from '../../components/foods/ChampRecherche.jsx';
 import FenetreScan from '../../components/foods/FenetreScan.jsx';
 import FiltresAliments from '../../components/foods/FiltresAliments.jsx';
@@ -13,7 +14,9 @@ import Chargement from '../../components/ui/Chargement.jsx';
 import Confirmation from '../../components/ui/Confirmation.jsx';
 import EtatVide from '../../components/ui/EtatVide.jsx';
 import MessageErreur from '../../components/ui/MessageErreur.jsx';
+import { useSession } from '../../hooks/auth/useSession.js';
 import { useDebounced } from '../../hooks/common/useDebounced.js';
+import { useRecentFoods } from '../../hooks/foods/useCarnetAliments.js';
 import { useOffSearch } from '../../hooks/foods/useFoodActions.js';
 import { libelleOff } from '../../utils/foods.js';
 import { MIN_LENGTH, useFoodSearch } from '../../hooks/foods/useFoodSearch.js';
@@ -37,13 +40,19 @@ export default function AlimentsPage() {
   const q = params.get('q') ?? '';
   const requested = params.get('f');
   const filter = FILTRES.some((f) => f.id === requested) ? requested : 'all';
+  // PC : ?v=12 est l'aliment de l'aperçu, choisi par un clic ; sans lui, c'est le premier résultat (voir plus bas)
+  const vu = Number(params.get('v'));
+  const choisiId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
   const update = (next) => {
-    const merged = { q, f: filter, ...next };
+    // Une nouvelle recherche ou un autre filtre efface le choix : l'aperçu reprend le premier résultat
+    const nouvelleRecherche = next.q !== undefined || next.f !== undefined;
+    const merged = { q, f: filter, v: nouvelleRecherche ? '' : (choisiId ?? ''), ...next };
     // Plus de recherche : on retrouve le carnet, sans filtre gardé en cachette (sauf « Mes aliments »)
     if (!merged.q && merged.f !== 'user') merged.f = 'all';
     const clean = {};
     if (merged.q) clean.q = merged.q;
     if (merged.f !== 'all') clean.f = merged.f;
+    if (merged.v) clean.v = String(merged.v);
     setParams(clean, { replace: true, state: location.state });
   };
 
@@ -81,6 +90,28 @@ export default function AlimentsPage() {
   // Avant toute recherche : le carnet (vus récemment, mes aliments, souvent dans mes recettes)
   const carnet = search.idle && !search.mine;
 
+  // Aperçu à droite (PC) : l'aliment choisi, sinon le premier résultat d'une recherche (pas dans le carnet).
+  // Seul un choix réel est ajouté aux « Vus récemment », pas l'aperçu par défaut.
+  const { user } = useSession();
+  const vus = useRecentFoods(user?.id);
+  const premier = !carnet && !search.loading && !search.error ? (items[0]?.id ?? null) : null;
+  const apercuId = choisiId ?? (isDesktop ? premier : null);
+  const fermerApercu = useCallback(() => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('v');
+        return next;
+      },
+      { replace: true, state: location.state },
+    );
+  }, [setParams, location.state]);
+  // Aperçu ouvert : la page laisse sa place à droite (menu 248 + marge 32 + écart 24 + aperçu), comme pour les recettes
+  const placeApercu = apercuId
+    ? { maxWidth: `calc(100vw - ${248 + 32 + 24 + LARGEUR_APERCU_ALIMENT}px)` }
+    : undefined;
+  const ouvrir = isDesktop ? (id) => update({ v: id }) : undefined;
+
   const boutonScan = (
     <Bouton type="contour" onClick={() => setScanning(true)}>
       <ScanBarcode size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -89,7 +120,7 @@ export default function AlimentsPage() {
   );
 
   return (
-    <div>
+    <div style={placeApercu}>
       <EnTetePage titre="Aliments">
         <div className="hidden gap-3 lg:flex">
           {boutonScan}
@@ -126,13 +157,15 @@ export default function AlimentsPage() {
       </div>
 
       {carnet ? (
-        <CarnetAliments />
+        <CarnetAliments vus={vus} onOpen={ouvrir} serre={apercuId !== null} />
       ) : (
         <Resultats
           search={search}
           items={items}
           filter={filter}
           isDesktop={isDesktop}
+          onOpen={ouvrir}
+          choisieId={apercuId}
           onCreate={() => navigate('/aliments/nouveau')}
         />
       )}
@@ -171,6 +204,15 @@ export default function AlimentsPage() {
         </p>
       </div>
 
+      {apercuId && (
+        <ApercuAliment
+          key={apercuId}
+          id={apercuId}
+          onClose={choisiId ? fermerApercu : undefined}
+          onVu={choisiId ? vus.add : undefined}
+        />
+      )}
+
       {scanning && (
         <FenetreScan
           onClose={() => setScanning(false)}
@@ -181,7 +223,7 @@ export default function AlimentsPage() {
   );
 }
 
-function Resultats({ search, items, filter, isDesktop, onCreate }) {
+function Resultats({ search, items, filter, isDesktop, onOpen, choisieId, onCreate }) {
   if (search.loading) return <Chargement label="Recherche en cours…" />;
   if (search.error) {
     return (
@@ -214,7 +256,11 @@ function Resultats({ search, items, filter, isDesktop, onCreate }) {
   }
   return (
     <>
-      {isDesktop ? <TableauAliments foods={items} /> : <ListeAlimentsTicket foods={items} />}
+      {isDesktop ? (
+        <TableauAliments foods={items} onOpen={onOpen} choisieId={choisieId} />
+      ) : (
+        <ListeAlimentsTicket foods={items} />
+      )}
       {search.total > items.length && !search.mine && (
         <p className="mt-2 text-ui text-encre-2">
           {items.length} aliments affichés sur {search.total} : précise ta recherche pour les

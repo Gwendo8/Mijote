@@ -23,6 +23,7 @@ export default function ApercuRecette({ id, kind, onClose }) {
   const error = mauvaisType ? introuvable(kind) : charge.error;
 
   useEffect(() => {
+    if (!onClose) return undefined;
     const onKey = (event) => event.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -36,14 +37,16 @@ export default function ApercuRecette({ id, kind, onClose }) {
     >
       <div className="mb-3 flex items-center justify-between">
         <p className="text-ui font-semibold text-encre-2">Aperçu</p>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fermer l’aperçu"
-          className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
-        >
-          <X size={20} strokeWidth={1.8} aria-hidden="true" />
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer l’aperçu"
+            className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
+          >
+            <X size={20} strokeWidth={1.8} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {charge.loading && <Chargement label="Chargement…" />}
       <MessageErreur>{error}</MessageErreur>

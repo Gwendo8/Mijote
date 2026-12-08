@@ -11,7 +11,7 @@ const NB_TEL = 3;
 
 // « Mes aliments » avant toute recherche : les aliments que j'ai créés.
 // Téléphone : trois lignes compactes et « Voir les N » ; PC : tout l'aperçu, avec la barre de répartition.
-export default function MesAliments({ items, total, loading, error, desktop }) {
+export default function MesAliments({ items, total, loading, error, desktop, onOpen }) {
   const montres = desktop ? items : items.slice(0, NB_TEL);
   const creer = (
     <Bouton as={Link} to="/aliments/nouveau" type="contour" className={petit}>
@@ -53,7 +53,13 @@ export default function MesAliments({ items, total, loading, error, desktop }) {
           <ul>
             {montres.map((food) =>
               desktop ? (
-                <LigneAliment key={food.id} food={food} origine={false} largeurBarre={90} />
+                <LigneAliment
+                  key={food.id}
+                  food={food}
+                  origine={false}
+                  largeurBarre={90}
+                  onOpen={onOpen}
+                />
               ) : (
                 <LigneCompacte key={food.id} food={food} />
               ),

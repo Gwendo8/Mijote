@@ -25,7 +25,8 @@ import { basePath, PORTEES } from '../../utils/recipes.js';
 // Liste des recettes : recherche (titre et ingrédients, sans accents), étiquettes, filtres.
 // Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20&v=12) : le retour depuis une fiche retrouve la liste telle quelle.
 // Téléphone : toucher une étiquette ouvre la fiche (/recettes/:id). PC : un clic ouvre l'aperçu à droite (?v=12),
-// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25).
+// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25). Sans clic, la première de la liste y est
+// affichée par défaut ; la croix (ou Échap) ne ferme qu'un aperçu choisi et ramène à celui par défaut.
 // Mode « importer » (/recettes/importer) : une fenêtre sur PC, un écran sur téléphone.
 export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const idee = kind === 'idea';
@@ -47,7 +48,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const minProteins = params.get('prot') ?? '';
   const notice = location.state?.notice ?? '';
   const vu = Number(params.get('v'));
-  const apercuId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
+  const choisiId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
 
   const update = (next) => {
     const merged = {
@@ -56,7 +57,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       s: scope,
       cal: maxCalories,
       prot: minProteins,
-      v: apercuId ?? '',
+      v: choisiId ?? '',
       ...next,
     };
     const clean = {};
@@ -78,6 +79,11 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     maxCalories: Number(maxCalories) > 0 ? maxCalories : undefined,
     minProteins: Number(minProteins) > 0 ? minProteins : undefined,
   });
+  // PC : sans choix dans l'adresse, l'aperçu montre la première de la liste affichée (déduite, jamais écrite
+  // dans l'adresse). Sans croix : il y a toujours un aperçu tant que la liste n'est pas vide.
+  const premiereId = search.loading || search.error ? null : (search.items[0]?.id ?? null);
+  const parDefaut = isDesktop && mode === 'liste' && !choisiId && premiereId;
+  const apercuId = choisiId ?? (parDefaut ? premiereId : null);
   const filtered =
     q.trim() !== '' ||
     tagIds.length > 0 ||
@@ -273,7 +279,12 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       </Link>
 
       {apercuId && (
-        <ApercuRecette key={apercuId} id={apercuId} kind={kind} onClose={fermerApercu} />
+        <ApercuRecette
+          key={apercuId}
+          id={apercuId}
+          kind={kind}
+          onClose={choisiId ? fermerApercu : undefined}
+        />
       )}
 
       {!idee && mode === 'importer' && isDesktop && (

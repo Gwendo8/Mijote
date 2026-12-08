@@ -98,3 +98,14 @@ export const libelleOff = (off) =>
   off.attente > 0
     ? `Open Food Facts : réessaie dans ${off.attente} s`
     : 'Chercher aussi chez Open Food Facts';
+
+// PC : un clic sur un aliment ouvre l'aperçu à droite au lieu de la fiche (Ctrl, Cmd ou Maj + clic ouvrent toujours la fiche).
+// Renvoie le gestionnaire de clic d'un lien, ou rien sur téléphone (`onOpen` absent).
+export const clicApercu = (onOpen, id) =>
+  onOpen
+    ? (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        onOpen(id);
+      }
+    : undefined;

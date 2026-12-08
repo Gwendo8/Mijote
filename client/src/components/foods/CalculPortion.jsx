@@ -6,7 +6,8 @@ import LegendeMacros from './LegendeMacros.jsx';
 
 // « Ta portion » : on tape ses grammes, ou on touche une mesure ménagère, et le résultat se calcule en direct
 // (anneau et macros). L'état (les grammes tapés) est tenu par la page, avec le hook `usePortion`.
-export default function CalculPortion({ food, portion, tailleAnneau = 96 }) {
+// `indice` : le petit texte d'aide à côté du titre (masqué dans l'aperçu, où la place manque).
+export default function CalculPortion({ food, portion, tailleAnneau = 96, indice = true }) {
   const { text, setText, grams, values } = portion;
   const choix = [{ id: 'cent', libelle: '100 g', grammes: 100 }, ...mesuresMenageres(food)];
   const kcal = values.kcal === null ? null : Math.round(values.kcal);
@@ -15,9 +16,11 @@ export default function CalculPortion({ food, portion, tailleAnneau = 96 }) {
     <div className="space-y-3 lg:space-y-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-ticket-titre-pc font-bold">Ta portion</h2>
-        <span className="hidden text-ui text-encre-2 lg:inline">
-          tape les grammes ou choisis une mesure
-        </span>
+        {indice && (
+          <span className="hidden text-ui text-encre-2 lg:inline">
+            tape les grammes ou choisis une mesure
+          </span>
+        )}
       </div>
       <div className="flex h-12.5 w-28 items-center gap-1.5 rounded-coin border-2 border-encre bg-surface px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus">
         <input

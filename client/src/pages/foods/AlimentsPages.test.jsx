@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../test/axe.js';
+import { lireVus } from '../../utils/vusRecemment.js';
 import { admin, alice, apiError, mockApi, renderApp, sentBody } from '../../test/helpers.jsx';
 
 const skyr = {
@@ -489,5 +490,94 @@ describe('Aliments, le carnet et la fiche en pleine page', () => {
     });
     renderApp('/aliments/9');
     expect(await screen.findByText(/n’est dans aucune de tes recettes/)).toBeInTheDocument();
+  });
+});
+
+describe('Aliments, aperçu à droite (PC)', () => {
+  beforeEach(() => window.localStorage.clear());
+
+  const recherche = {
+    'GET /auth/me': { body: alice },
+    'GET /foods?q=skyr&limit=50': page([skyr, siggis]),
+    'GET /foods/off/search?q=skyr': page([]),
+    'GET /foods/1': { body: skyr },
+    'GET /foods/1/recipes': { body: [] },
+    'GET /foods/2': { body: siggis },
+    'GET /foods/2/recipes': { body: [] },
+  };
+
+  it('montre le premier résultat en aperçu, sans rien écrire dans l’adresse', async () => {
+    setDesktop(true);
+    mockApi(recherche);
+    const { router, container } = renderApp('/aliments?q=skyr');
+    const apercu = await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
+    expect(await within(apercu).findByRole('heading', { name: 'Skyr nature' })).toBeInTheDocument();
+    expect(within(apercu).getByRole('link', { name: 'Voir la fiche complète' })).toHaveAttribute(
+      'href',
+      '/aliments/1',
+    );
+    // Aperçu par défaut : ni croix, ni choix dans l'adresse
+    expect(within(apercu).queryByRole('button', { name: 'Fermer l’aperçu' })).toBeNull();
+    expect(router.state.location.search).toBe('?q=skyr');
+    await expectNoA11yViolations(container);
+  });
+
+  it('un clic sur une ligne ouvre son aperçu, la garde dans « Vus récemment », et Échap le ferme', async () => {
+    setDesktop(true);
+    mockApi(recherche);
+    const { router } = renderApp('/aliments?q=skyr');
+    await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
+    await userEvent.click(screen.getByRole('link', { name: /Skyr nature 0 %/ }));
+    const apercu = await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
+    expect(await within(apercu).findByRole('heading', { name: 'Skyr nature 0 %' })).toBeVisible();
+    expect(router.state.location.pathname).toBe('/aliments');
+    expect(router.state.location.search).toBe('?q=skyr&v=2');
+    expect(lireVus(alice.id).map((food) => food.name)).toEqual(['Skyr nature 0 %']);
+    await userEvent.keyboard('{Escape}');
+    expect(router.state.location.search).toBe('?q=skyr');
+    expect(
+      await within(screen.getByRole('complementary')).findByRole('heading', {
+        name: 'Skyr nature',
+      }),
+    ).toBeVisible();
+  });
+
+  it('pas de résultats : pas d’aperçu', async () => {
+    setDesktop(true);
+    mockApi({ 'GET /auth/me': { body: alice }, 'GET /foods?q=zzz&limit=50': page([]) });
+    renderApp('/aliments?q=zzz');
+    await screen.findByText('Aucun résultat');
+    expect(screen.queryByRole('complementary')).toBeNull();
+  });
+
+  it('ouvre l’aperçu d’un aliment du carnet, et l’ajoute aux « Vus récemment »', async () => {
+    setDesktop(true);
+    mockApi({
+      'GET /auth/me': { body: alice },
+      'GET /foods/mine?limit=6': page([mine]),
+      'GET /foods/frequent?limit=12': { body: [{ food: skyr, uses: 5 }] },
+      'GET /foods/1': { body: skyr },
+      'GET /foods/1/recipes': { body: [] },
+    });
+    const { router } = renderApp('/aliments');
+    await userEvent.click(await screen.findByRole('link', { name: /Skyr nature/ }));
+    await new Promise((r) => setTimeout(r, 200));
+    console.log('DBG', router.state.location.search);
+    const apercu = await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
+    expect(await within(apercu).findByRole('heading', { name: 'Skyr nature' })).toBeVisible();
+    expect(router.state.location.search).toBe('?v=1');
+    expect(await screen.findByText('Vus récemment')).toBeInTheDocument();
+  });
+
+  it('sur téléphone, un clic ouvre la fiche et il n’y a pas d’aperçu', async () => {
+    setDesktop(false);
+    mockApi({
+      ...recherche,
+      'GET /foods/1': { body: skyr },
+    });
+    const { router } = renderApp('/aliments?q=skyr');
+    expect(screen.queryByRole('complementary')).toBeNull();
+    await userEvent.click(await screen.findByRole('link', { name: /Skyr nature 0 %/ }));
+    expect(router.state.location.pathname).toBe('/aliments/2');
   });
 });

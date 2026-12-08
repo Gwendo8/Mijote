@@ -6,7 +6,7 @@ const NB_PC = 6;
 
 // « Souvent dans tes recettes » : les aliments que je mets le plus dans mes recettes et assiettes.
 // `items` : [{ food, uses }] de l'API, déjà du plus utilisé au moins utilisé.
-export default function SouventUtilises({ items, loading, error, desktop }) {
+export default function SouventUtilises({ items, loading, error, desktop, onOpen }) {
   const montres = items.slice(0, desktop ? NB_PC : NB_TEL);
   return (
     <section
@@ -28,6 +28,7 @@ export default function SouventUtilises({ items, loading, error, desktop }) {
           <LigneCompacte
             key={food.id}
             food={food}
+            onOpen={onOpen}
             detail={`${desktop ? 'dans ' : ''}${uses} ${uses > 1 ? 'recettes' : 'recette'}`}
           />
         ))}
