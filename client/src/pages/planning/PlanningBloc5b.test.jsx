@@ -304,6 +304,13 @@ describe.each([
 ])('Copier ce jour (%s)', (_name, desktop) => {
   beforeEach(() => setDesktop(desktop));
 
+  // Téléphone : le bouton sous le jour ; PC : les actions du jour, ouvertes par son en-tête dans la grille
+  async function boutonCopie(jour) {
+    if (!desktop) return screen.findByRole('button', { name: 'Copier ce jour' });
+    await userEvent.click(await screen.findByRole('button', { name: `Actions du ${jour}` }));
+    return within(screen.getByRole('dialog')).getByRole('button', { name: 'Copier ce jour' });
+  }
+
   it('copie vers plusieurs jours de deux semaines, ajoute sans effacer, et recharge', async () => {
     const fetchMock = mockApi({
       ...base,
@@ -311,7 +318,7 @@ describe.each([
       'POST /planning/copy-day': { status: 201, body: { count: 2, entries: [] } },
     });
     renderApp('/planning?j=2026-11-19');
-    await userEvent.click(await screen.findByRole('button', { name: 'Copier ce jour' }));
+    await userEvent.click(await boutonCopie('jeudi 19 novembre'));
     const fenetre = await screen.findByRole('dialog');
     expect(within(fenetre).getByText(/ajoutés/)).toBeInTheDocument();
     // le jour de départ n'est pas proposé
@@ -338,7 +345,7 @@ describe.each([
   it('grise le bouton quand le jour est vide', async () => {
     mockApi({ ...base, 'GET /planning?week=2026-11-16': { body: semaine(alice, true) } });
     renderApp('/planning?j=2026-11-18');
-    expect(await screen.findByRole('button', { name: 'Copier ce jour' })).toBeDisabled();
+    expect(await boutonCopie('mercredi 18 novembre')).toBeDisabled();
   });
 
   it('affiche l’erreur de l’API sans fermer la fenêtre', async () => {
@@ -348,7 +355,7 @@ describe.each([
       'POST /planning/copy-day': apiError(400, 'Plus de 14 jours'),
     });
     renderApp('/planning?j=2026-11-19');
-    await userEvent.click(await screen.findByRole('button', { name: 'Copier ce jour' }));
+    await userEvent.click(await boutonCopie('jeudi 19 novembre'));
     const fenetre = await screen.findByRole('dialog');
     await userEvent.click(within(fenetre).getByRole('checkbox', { name: /vendredi 20 novembre/i }));
     await userEvent.click(within(fenetre).getByRole('button', { name: /^Copier vers/ }));

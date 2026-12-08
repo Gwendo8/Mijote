@@ -123,12 +123,8 @@ export default function PlanningPage({ partage = false }) {
     <div>
       <EnTetePage titre={titre} retour={partage}>
         {isDesktop && <NavigationSemaine monday={monday} onMove={move} />}
-        {isDesktop && !partage && (
-          <>
-            {boutonAjout}
-            {boutonCopie}
-          </>
-        )}
+        {/* Sur PC, pas de « Ajouter une ligne » ni « Copier ce jour » en haut (2026-12-08) : avec la semaine
+            entière, rien ne disait quel jour était visé ; le « + » d'une case et l'en-tête d'un jour le font. */}
         {!partage && (
           <>
             <button
