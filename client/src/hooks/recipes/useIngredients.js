@@ -32,6 +32,9 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
   const [openKey, setOpenKey] = useState(null); // la ligne dont « C'est lequel ? » est ouvert
   const [highlight, setHighlight] = useState(0);
   const [toFocus, setToFocus] = useState(null);
+  // Ligne dont la feuille doit s'ouvrir toute seule : aliment choisi dans « C'est lequel ? » sans poids connu
+  // ou sans calories (2026-12-08 : il fallait deviner qu'on devait toucher « poids à préciser »)
+  const [aCompleter, setACompleter] = useState(null);
   const rowsRef = useRef(rows);
   const focusRef = useRef(null);
   const timers = useRef(new Map());
@@ -169,6 +172,13 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
     setOpenKey(null);
   }
 
+  // Choix dans « C'est lequel ? » (clic ou Entrée) : s'il manque le poids ou les calories, on demande la suite
+  function chooseFromQuestion(key, food) {
+    const label = rowsRef.current.find((item) => item.key === key)?.label.trim() ?? '';
+    chooseFood(key, food);
+    if (food.energyKcal === null || !grammesDeLaLigne(label, food)) setACompleter(key);
+  }
+
   function skip(key) {
     const row = rowsRef.current.find((item) => item.key === key);
     clearTimeout(timers.current.get(key));
@@ -218,7 +228,8 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
     if (!question || total === 0) return false;
     if (event.key === 'ArrowDown') setHighlight((index) => (index + 1) % total);
     else if (event.key === 'ArrowUp') setHighlight((index) => (index + total - 1) % total);
-    else if (event.key === 'Enter') chooseFood(key, question.foods[highlight] ?? question.foods[0]);
+    else if (event.key === 'Enter')
+      chooseFromQuestion(key, question.foods[highlight] ?? question.foods[0]);
     else return false;
     return true;
   }
@@ -231,6 +242,9 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
     toFocus,
     setLabel,
     chooseFood,
+    chooseFromQuestion,
+    aCompleter,
+    clearACompleter: () => setACompleter(null),
     skip,
     addRow,
     removeRow,

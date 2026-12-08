@@ -87,7 +87,9 @@ export default function FormulaireAliment({
             error={shown.brand}
           />
         </div>
-        <fieldset>
+        {/* 4 colonnes seulement si la place le permet (page) ; dans une fenêtre étroite, 2 colonnes : sinon
+            « Calories (kcal) » passait sur deux lignes et décalait sa case (2026-12-08) */}
+        <fieldset className="@container">
           <legend className="mb-2 flex w-full items-center gap-2 text-mention font-extrabold">
             <span className="lg:text-encre-2">Pour 100 g</span>
             <span
@@ -95,7 +97,7 @@ export default function FormulaireAliment({
               className="hidden flex-1 border-t-2 border-dotted border-encre/25 lg:block"
             />
           </legend>
-          <div className="grid grid-cols-2 items-start gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 items-start gap-3 @min-[32rem]:grid-cols-4">
             {number('energyKcal', 'Calories (kcal)')}
             {number('proteinsG', 'Protéines (g)')}
             {number('carbsG', 'Glucides (g)')}

@@ -21,7 +21,13 @@ export default function LignesIngredients({
   const [sheet, setSheet] = useState(null); // clé de la ligne dont on change l'aliment
   const [pasting, setPasting] = useState(false);
   const [pasted, setPasted] = useState('');
-  const sheetRow = rows.find((row) => row.key === sheet);
+  // La feuille ouverte : celle qu'on a touchée, ou celle que le choix d'un aliment incomplet demande d'ouvrir
+  const ouverte = sheet ?? ingredients.aCompleter;
+  const sheetRow = rows.find((row) => row.key === ouverte);
+  const fermer = () => {
+    setSheet(null);
+    ingredients.clearACompleter();
+  };
 
   function paste(event) {
     event.preventDefault();
@@ -58,7 +64,7 @@ export default function LignesIngredients({
             }}
             onOpenSheet={() => setSheet(row.key)}
             onReopen={() => ingredients.reopenQuestion(row.key)}
-            onChoose={(food) => ingredients.chooseFood(row.key, food)}
+            onChoose={(food) => ingredients.chooseFromQuestion(row.key, food)}
             onSkip={() => ingredients.skip(row.key)}
             onLater={ingredients.closeQuestion}
           />
@@ -86,13 +92,13 @@ export default function LignesIngredients({
           row={sheetRow}
           onChoose={(food, grams) => {
             ingredients.chooseFood(sheetRow.key, food, grams);
-            setSheet(null);
+            fermer();
           }}
           onSkip={() => {
             ingredients.skip(sheetRow.key);
-            setSheet(null);
+            fermer();
           }}
-          onClose={() => setSheet(null)}
+          onClose={fermer}
         />
       )}
       {pasting && (

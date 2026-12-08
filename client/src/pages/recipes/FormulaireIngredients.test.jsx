@@ -121,10 +121,16 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     expect(noms[2]).toMatch(/^Curry, poudre/); // la recherche normale, sans doublon
     expect(noms.filter((nom) => /^Pâte de curry rouge/.test(nom))).toHaveLength(1);
     expect(screen.getByText('à préciser')).toBeInTheDocument();
-    // Un choix : la ligne est reliée, la question disparaît
+    // Un choix : la ligne est reliée, la question disparaît ; « 2 c. à s. » de pâte ne se pèse pas sans
+    // densité connue : la feuille s'ouvre toute seule pour demander le poids
     await userEvent.click(within(question).getByRole('button', { name: /Pâte de curry vert/ }));
     expect(screen.queryByRole('group', { name: 'C’est lequel ?' })).not.toBeInTheDocument();
-    expect(screen.getByText('Pâte de curry vert')).toBeInTheDocument();
+    const fenetre = await screen.findByRole('dialog');
+    expect(within(fenetre).getByText('Pâte de curry vert')).toBeInTheDocument();
+    await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '30');
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Garder cet aliment' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getAllByText('45 kcal').length).toBeGreaterThan(0);
   });
 
   it('aucun choix passé : « C’est lequel ? » avec la recherche normale, « Plus tard » laisse « à préciser »', async () => {
