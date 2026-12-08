@@ -86,13 +86,23 @@ const ouvrir = (handlers) => {
 };
 const taper = async (numero, texte) =>
   userEvent.type(await screen.findByLabelText(`Ingrédient ${numero}`), texte);
+// Rien n'est choisi tout seul : le choix passé est en tête de « C'est lequel ? », Entrée le valide
+const valider = async () => {
+  await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
+  await userEvent.keyboard('{Enter}');
+};
 
 describe('Nouvelle recette : une ligne par ingrédient', () => {
-  it('prend tout seul l’aliment quand un seul est déjà choisi, l’écrit dessous avec ses kcal, et l’envoie', async () => {
+  it('un seul choix passé : proposé en tête sans être pris tout seul ; Entrée le valide, écrit dessous avec ses kcal', async () => {
     const fetchMock = ouvrir({ 'GET /foods/choices?q=1+oignon': choix('oignon', [oignon]) });
     await userEvent.type(await screen.findByLabelText('Titre'), 'Curry');
     await taper(1, '1 oignon');
-    expect(await screen.findByText('Oignon, cru', {}, TEMPS)).toBeInTheDocument();
+    const question = await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
+    expect(within(question).getAllByRole('button')[0]).toHaveTextContent(/^Oignon, cru/);
+    expect(within(question).getAllByRole('button')[0]).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText('à préciser')).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    expect(await screen.findByText('Oignon, cru')).toBeInTheDocument();
     expect(screen.getByText('· 110 g', { exact: false })).toBeInTheDocument();
     expect(screen.getAllByText('37 kcal').length).toBeGreaterThan(0);
     expect(screen.queryByRole('group', { name: 'C’est lequel ?' })).not.toBeInTheDocument();
@@ -181,10 +191,12 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     });
     await userEvent.type(await screen.findByLabelText('Titre'), 'Curry');
     await taper(1, '400 g de pois chiches');
-    await screen.findByText('Pois chiche, appertisé, égoutté', {}, TEMPS);
+    await valider();
+    await screen.findByText('Pois chiche, appertisé, égoutté');
     await userEvent.click(screen.getByRole('button', { name: /Ajoute une ligne/ }));
     await userEvent.type(screen.getByLabelText('Ingrédient 2'), '1 oignon');
-    await screen.findByText('Oignon, cru', {}, TEMPS);
+    await valider();
+    await screen.findByText('Oignon, cru');
     // On touche l'aliment de la ligne 1 : la feuille s'ouvre sur son poids, « Changer d'aliment » ramène à la recherche
     await userEvent.click(screen.getByRole('button', { name: /Pois chiche, appertisé/ }));
     const fenetre = await screen.findByRole('dialog', {
@@ -212,8 +224,8 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     });
     await userEvent.type(await screen.findByLabelText('Titre'), 'Dessert');
     await taper(1, '1 pot de yaourt');
-    expect(await screen.findByText('poids à préciser', {}, TEMPS)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Yaourt nature/ }));
+    // « 1 pot » ne se pèse pas : la feuille s'ouvre toute seule dès le choix
+    await valider();
     const fenetre = await screen.findByRole('dialog');
     expect(within(fenetre).getByRole('status')).toHaveTextContent(/indique le poids en grammes/);
     await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '125');
@@ -291,10 +303,8 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     expect(screen.getByLabelText('Ingrédient 1')).toHaveValue('400 g de pois chiches');
     expect(screen.getByLabelText('Ingrédient 2')).toHaveValue('1 oignon');
     expect(screen.queryByLabelText('Ingrédient 3')).not.toBeInTheDocument();
-    expect(await screen.findByText('Oignon, cru', {}, TEMPS)).toBeInTheDocument();
-    expect(
-      await screen.findByText('Pois chiche, appertisé, égoutté', {}, TEMPS),
-    ).toBeInTheDocument();
+    // Chaque ligne est cherchée ; rien n'est choisi tout seul, chacune attend son choix
+    await waitFor(() => expect(screen.getAllByText('à préciser')).toHaveLength(2), TEMPS);
   });
 
   it('indique le total par part et ce qui manque, est accessible', async () => {
@@ -304,7 +314,8 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
       'GET /foods?q=sauce+x&limit=8': page([]),
     });
     await taper(1, '1 oignon');
-    await screen.findAllByText('37 kcal', {}, TEMPS);
+    await valider();
+    await screen.findAllByText('37 kcal');
     await userEvent.click(screen.getByRole('button', { name: /Ajoute une ligne/ }));
     await userEvent.type(screen.getByLabelText('Ingrédient 2'), 'sauce x');
     await screen.findByText('à préciser', {}, TEMPS);
@@ -379,11 +390,16 @@ describe('Modifier une recette : les lignes déjà reliées le restent', () => {
     expect(screen.getByText('Pois chiche, appertisé, égoutté')).toBeInTheDocument();
     expect(screen.queryByText('Autre pois')).not.toBeInTheDocument();
 
-    // oignon → échalote : le mot change, la ligne est rechoisie (un seul choix passé : pris tout seul)
+    // oignon → échalote : le mot change, la ligne repart de zéro et le choix passé est proposé en tête
     const ligne2 = screen.getByLabelText('Ingrédient 2');
     await userEvent.clear(ligne2);
     await userEvent.type(ligne2, '1 échalote');
-    expect(await screen.findByText('Échalote, crue', {}, TEMPS)).toBeInTheDocument();
+    await valider();
+    // « 1 échalote » ne se pèse pas (pas de poids par pièce connu) : la feuille s'ouvre, on la ferme
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Fermer' }),
+    );
+    expect(screen.getByText('Échalote, crue')).toBeInTheDocument();
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer la recette' }).at(-1));
     await waitFor(() => expect(sentBody(fetchMock, 'PUT /recipes/12')).toBeTruthy());

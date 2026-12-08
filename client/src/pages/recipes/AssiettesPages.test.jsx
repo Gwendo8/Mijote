@@ -314,7 +314,10 @@ describe('Assiettes, création et modification', () => {
     const { router } = renderApp('/assiettes/nouveau');
     await userEvent.type(await screen.findByLabelText('Nom de l’assiette'), 'Bol skyr');
     await userEvent.type(screen.getByLabelText('Ingrédient 1'), '250 g de skyr');
-    expect(await screen.findByText('Skyr nature', {}, { timeout: 3000 })).toBeInTheDocument();
+    // Le choix passé arrive en tête de « C'est lequel ? » : Entrée le valide
+    await screen.findByRole('group', { name: 'C’est lequel ?' }, { timeout: 3000 });
+    await userEvent.keyboard('{Enter}');
+    expect(await screen.findByText('Skyr nature')).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer l’assiette' }).at(-1));
     expect(await screen.findByText('Assiette enregistrée.')).toBeInTheDocument();
     const body = sentBody(fetchMock, 'POST /recipes');

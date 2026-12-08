@@ -7,10 +7,10 @@ const DELAI = 400; // pause de frappe avant de chercher l'aliment de la ligne
 
 // Les lignes d'ingrédients d'un formulaire de recette (une zone de texte par ingrédient) et le choix de leur aliment.
 //
-// Règle du choix automatique (décision de l'utilisatrice, 2026-12-08) : pendant la frappe, après une courte pause,
-// `GET /foods/choices?q=<ligne>` donne les aliments déjà choisis pour ce mot.
-// - un seul (`unique`) : pris tout seul, écrit sous la ligne, changeable ;
-// - plusieurs : « C'est lequel ? » avec ces choix en premier, puis la recherche normale ; rien n'est choisi ;
+// Règle du choix (décision de l'utilisatrice, 2026-12-08, revue le même jour) : pendant la frappe, après une courte
+// pause, `GET /foods/choices?q=<ligne>` donne les aliments déjà choisis pour ce mot.
+// - un ou plusieurs : « C'est lequel ? » avec ces choix en premier (le premier en surbrillance, Entrée le valide),
+//   puis la recherche normale ; rien n'est choisi tout seul (un seul choix passé pour « tomate » verrouillait le mot) ;
 // - aucun : « C'est lequel ? » avec la recherche normale seulement (jamais de choix automatique sur une recherche) ;
 // - sel, poivre, eau : « pas compté » tout seul.
 // Règle de re-choix : une ligne qui a déjà un aliment (ou « pas compté »), qu'elle vienne d'une recette enregistrée,
@@ -93,11 +93,6 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
     };
     if (estPasCompte(result.word)) {
       patch(key, { ...start, isNegligible: true });
-      return setInfo(key, { searching: false, question: null });
-    }
-    if (result.unique && result.choices[0]) {
-      const food = result.choices[0].food;
-      patch(key, { ...start, food, gramsText: grammesDeLaLigne(text, food) ?? '' });
       return setInfo(key, { searching: false, question: null });
     }
     patch(key, start);
