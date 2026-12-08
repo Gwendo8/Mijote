@@ -234,7 +234,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
 
       <Link
         to={`${base}/nouveau`}
-        className="fixed right-4 bottom-24 z-10 inline-flex min-h-12 items-center gap-2 rounded-coin bg-tomate px-5 font-heading text-ui font-extrabold text-sur-tomate shadow-[0_6px_16px_-6px_rgb(28_34_48/0.35)] hover:brightness-90 lg:hidden"
+        className="fixed right-4 bottom-[calc(max(0.375rem,env(safe-area-inset-bottom))+5rem)] z-10 inline-flex min-h-12 items-center gap-2 rounded-coin bg-tomate px-5 font-heading text-ui font-extrabold text-sur-tomate shadow-[0_6px_16px_-6px_rgb(28_34_48/0.35)] hover:brightness-90 lg:hidden"
       >
         <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
         {idee ? 'Nouvelle idée' : 'Nouvelle recette'}

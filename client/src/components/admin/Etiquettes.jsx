@@ -128,12 +128,12 @@ export default function Etiquettes() {
           {tags.map((tag, index) => (
             <li
               key={tag.id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-trait py-2 last:border-b-0"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-trait py-3 last:border-b-0 lg:py-2"
             >
               <span className="min-w-0 flex-1 text-lecture font-semibold [overflow-wrap:anywhere]">
                 {tag.name}
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   className={fleche}
@@ -153,25 +153,27 @@ export default function Etiquettes() {
                   <ArrowDown size={16} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </span>
-              <button
-                type="button"
-                className={`${petit} text-encre`}
-                onClick={() => {
-                  update.reset();
-                  setErrors({});
-                  setNewName(tag.name);
-                  setRename(tag);
-                }}
-              >
-                Renommer <span className="sr-only">{tag.name}</span>
-              </button>
-              <button
-                type="button"
-                className={`${petit} text-erreur`}
-                onClick={() => setToDelete(tag)}
-              >
-                Supprimer <span className="sr-only">{tag.name}</span>
-              </button>
+              <span className="flex basis-full gap-6 lg:basis-auto lg:gap-4">
+                <button
+                  type="button"
+                  className={`${petit} text-encre`}
+                  onClick={() => {
+                    update.reset();
+                    setErrors({});
+                    setNewName(tag.name);
+                    setRename(tag);
+                  }}
+                >
+                  Renommer <span className="sr-only">{tag.name}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`${petit} text-erreur`}
+                  onClick={() => setToDelete(tag)}
+                >
+                  Supprimer <span className="sr-only">{tag.name}</span>
+                </button>
+              </span>
             </li>
           ))}
         </ul>

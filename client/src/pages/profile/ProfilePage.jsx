@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, Lock, LogOut, Pencil } from 'lucide-react';
+import { CalendarCog, ChevronRight, Lock, LogOut, Pencil, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import EnTetePage from '../../components/layout/EnTetePage.jsx';
 import Bouton from '../../components/ui/Bouton.jsx';
@@ -168,9 +168,9 @@ function ThemeTicket({ avecLiens = false, isAdmin = false }) {
       {avecLiens && (
         <>
           <TicketPartie>Liens</TicketPartie>
-          <ul>
-            <LienLigne to="/planning" texte="Réglages du planning" />
-            {isAdmin && <LienLigne to="/admin" texte="Administration" />}
+          <ul className="space-y-2">
+            <LienLigne to="/planning" texte="Réglages du planning" icone={CalendarCog} />
+            {isAdmin && <LienLigne to="/admin" texte="Administration" icone={ShieldCheck} />}
           </ul>
         </>
       )}
@@ -178,14 +178,15 @@ function ThemeTicket({ avecLiens = false, isAdmin = false }) {
   );
 }
 
-function LienLigne({ to, texte }) {
+// Lien vers un autre écran, dessiné comme un bouton contour (comme « Modifier ») pour qu'on voie qu'il se touche.
+function LienLigne({ to, texte, icone: Icone }) {
   return (
     <li>
-      <Link to={to} className="flex min-h-9 items-center gap-2 text-[15px]">
-        <span>{texte}</span>
-        <span aria-hidden="true" className="flex-1 border-t-2 border-dotted border-encre/25" />
-        <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
-      </Link>
+      <Bouton as={Link} to={to} type="contour" className="w-full justify-start! px-4!">
+        <Icone size={18} strokeWidth={1.8} aria-hidden="true" />
+        <span className="flex-1 text-left">{texte}</span>
+        <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
+      </Bouton>
     </li>
   );
 }

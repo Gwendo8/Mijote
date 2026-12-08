@@ -18,7 +18,7 @@ export default function Layout() {
     <div className="min-h-screen bg-fond text-encre">
       <SideMenu isAdmin={isAdmin} />
       <main
-        className={`mx-auto max-w-360 px-4 pt-13 pb-28 md:max-w-180 lg:mr-0 lg:ml-62 lg:px-8 lg:pt-8 lg:pb-10 ${
+        className={`mx-auto max-w-360 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:max-w-180 lg:mr-0 lg:ml-62 lg:px-8 lg:pt-8 lg:pb-10 ${
           pleineLargeur ? 'lg:max-w-none' : 'lg:max-w-300'
         }`}
       >
