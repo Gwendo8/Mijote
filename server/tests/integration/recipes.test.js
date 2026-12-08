@@ -420,6 +420,64 @@ describe('POST /api/recipes/:id/copy', () => {
     expect(await Food.count({ where: { source: 'user' } })).toBe(1);
   });
 
+  it('jamais deux aliments du même nom chez moi : reprend le mien s’il est identique, sinon « (de Prénom) »', async () => {
+    const { user: gwen } = await userAgent();
+    const granola = { source: 'user', ownerId: gwen.id, name: 'Granola maison', energyKcal: 420 };
+    const sien = await createFood(granola);
+    const autre = await createFood({
+      ...granola,
+      name: 'Pâte à tartiner',
+      searchName: 'pate a tartiner',
+    });
+    const recette = (title) =>
+      createRecipe(gwen, {
+        visibility: 'public',
+        title,
+        ingredients: [
+          { food: sien, grams: 50 },
+          { food: autre, grams: 10 },
+        ],
+      });
+    const bol = await recette('Bol');
+    const tartine = await recette('Tartine');
+
+    const { user: camille, agent } = await userAgent(other);
+    // Camille a déjà un granola du même nom mais d'autres valeurs, et la même pâte à tartiner (mêmes valeurs)
+    const monGranola = await createFood({ ...granola, ownerId: camille.id, energyKcal: 380 });
+    const maPate = await createFood({
+      ...granola,
+      ownerId: camille.id,
+      name: 'Pâte à tartiner',
+      searchName: 'pate a tartiner',
+    });
+
+    const copie1 = (await agent.post(`/api/recipes/${bol.id}/copy`).expect(201)).body;
+    const [granola1, pate1] = copie1.ingredients.map((i) => i.food);
+    expect(granola1).toMatchObject({
+      name: 'Granola maison (de Gwen)',
+      energyKcal: 420,
+      isMine: true,
+    });
+    expect(granola1.id).not.toBe(monGranola.id);
+    expect(pate1.id).toBe(maPate.id);
+    expect(copie1.nutrition.perServing.calories).toBe(
+      (await agent.get(`/api/recipes/${bol.id}`)).body.nutrition.perServing.calories,
+    );
+
+    // Une 2e recette avec le même granola : on reprend « (de Gwen) », pas de nouvelle copie
+    const copie2 = (await agent.post(`/api/recipes/${tartine.id}/copy`).expect(201)).body;
+    expect(copie2.ingredients[0].food.id).toBe(granola1.id);
+    expect(await Food.count({ where: { ownerId: camille.id } })).toBe(3);
+
+    // Gwen change ses valeurs : une nouvelle copie devient « (de Gwen, 2) »
+    await Food.update({ energyKcal: 450 }, { where: { id: sien.id } });
+    const copie3 = (await agent.post(`/api/recipes/${bol.id}/copy`).expect(201)).body;
+    expect(copie3.ingredients[0].food).toMatchObject({
+      name: 'Granola maison (de Gwen, 2)',
+      energyKcal: 450,
+    });
+  });
+
   it('l’original disparu ou plus visible : copiedFrom vaut null', async () => {
     const { user: gwen } = await userAgent();
     const recipe = await createRecipe(gwen, { visibility: 'public' });

@@ -19,10 +19,10 @@ export const findMineByBarcode = (userId, barcode) =>
   });
 
 // Aliment perso non archivé de cette personne portant ce nom (comparé sans accents ni majuscules : `searchName`)
-export const findMineByName = (userId, searchName) =>
+export const findMineByName = (userId, searchName, options = {}) =>
   Food.findOne({
     where: { source: 'user', ownerId: userId, searchName, archivedAt: null },
-    attributes: ['id', 'name'],
+    ...options,
   });
 
 // Recherche par mots : tous doivent se trouver dans le nom (d'origine ou corrigé) ou la marque.

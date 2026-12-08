@@ -5,6 +5,7 @@ import { inTransaction } from '../repositories/transactions.js';
 import * as usersRepository from '../repositories/users.repository.js';
 import { HttpError } from '../utils/HttpError.js';
 import { computeNutrition } from '../utils/nutrition.js';
+import { normalizeSearchText } from '../utils/text.js';
 import { offsetOf, paginated } from '../utils/pagination.js';
 import { toFood } from './foods.service.js';
 import * as photos from './recipe-photos.service.js';
@@ -340,6 +341,51 @@ export async function remove(userId, id) {
 
 // Copie d'une recette visible (la sienne : « dupliquer »). Privée, à moi. Les aliments perso de l'autrice
 // qu'elle utilise sont copiés chez moi et reliés ; la photo est copiée aussi.
+// Aliment perso d'une autre personne utilisé par la recette copiée → l'aliment que j'aurai dans ma copie
+// (règle choisie par l'utilisatrice le 2026-12-08 : jamais deux aliments du même nom chez moi, calories exactes) :
+// - j'ai déjà un aliment de ce nom avec exactement les mêmes valeurs : on reprend le mien ;
+// - j'en ai un du même nom mais avec d'autres valeurs : la copie s'appelle « Granola maison (de Julie) »
+//   (puis « (de Julie, 2) »… si ce nom est pris par un autre aliment aux valeurs différentes) ;
+// - sinon : copie sous son nom.
+const VALEURS = ['energyKcal', 'proteinsG', 'carbsG', 'fatsG'];
+const memeValeur = (a, b) =>
+  (a === null || a === undefined ? null : Number(a)) ===
+  (b === null || b === undefined ? null : Number(b));
+const memesValeurs = (a, b) => VALEURS.every((champ) => memeValeur(a[champ], b[champ]));
+
+async function alimentDeLaCopie(userId, food, transaction) {
+  let auteur = null;
+  for (let numero = 1; ; numero += 1) {
+    let name = food.name;
+    if (numero > 1) {
+      auteur ??=
+        (await usersRepository.findById(food.ownerId, { transaction }))?.firstName ?? 'quelqu’un';
+      name = `${food.name} (de ${auteur}${numero > 2 ? `, ${numero - 1}` : ''})`;
+    }
+    const searchName = normalizeSearchText(name);
+    const mien = await foodsRepository.findMineByName(userId, searchName, { transaction });
+    if (mien && memesValeurs(mien, food)) return mien.id;
+    if (!mien) {
+      const created = await foodsRepository.create(
+        {
+          source: 'user',
+          ownerId: userId,
+          name,
+          searchName,
+          brand: food.brand,
+          category: food.category,
+          energyKcal: food.energyKcal,
+          proteinsG: food.proteinsG,
+          carbsG: food.carbsG,
+          fatsG: food.fatsG,
+        },
+        { transaction },
+      );
+      return created.id;
+    }
+  }
+}
+
 export async function copy(userId, id) {
   const source = await findVisible(userId, id);
   const photoPath = await photos.duplicate(source.photoPath);
@@ -352,22 +398,7 @@ export async function copy(userId, id) {
         const food = ingredient.food;
         if (food && food.source === 'user' && food.ownerId !== userId) {
           if (!copiedFoods.has(food.id)) {
-            const created = await foodsRepository.create(
-              {
-                source: 'user',
-                ownerId: userId,
-                name: food.name,
-                searchName: food.searchName,
-                brand: food.brand,
-                category: food.category,
-                energyKcal: food.energyKcal,
-                proteinsG: food.proteinsG,
-                carbsG: food.carbsG,
-                fatsG: food.fatsG,
-              },
-              { transaction },
-            );
-            copiedFoods.set(food.id, created.id);
+            copiedFoods.set(food.id, await alimentDeLaCopie(userId, food, transaction));
           }
           foodId = copiedFoods.get(food.id);
         }
