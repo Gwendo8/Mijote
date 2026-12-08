@@ -33,6 +33,7 @@ describe('routes /api/foods : droits', () => {
     expect((await request(app).get('/api/foods?q=poulet')).status).toBe(401);
     expect((await request(app).get('/api/foods/mine')).status).toBe(401);
     expect((await request(app).get('/api/foods/frequent')).status).toBe(401);
+    expect((await request(app).get('/api/foods/choices?q=lait')).status).toBe(401);
     expect((await request(app).get('/api/foods/1/recipes')).status).toBe(401);
     expect((await request(app).get('/api/foods/1')).status).toBe(401);
     expect((await request(app).get('/api/foods/barcode/3017620422003')).status).toBe(401);
@@ -852,5 +853,88 @@ describe('GET /api/foods/frequent et /api/foods/:id/recipes', () => {
     expect((await agent.get('/api/foods/9999/recipes')).status).toBe(404);
     expect((await agent.get(`/api/foods/${secret.id}/recipes`)).status).toBe(404);
     expect((await agent.get('/api/foods/abc/recipes')).status).toBe(400);
+  });
+});
+
+describe('GET /api/foods/choices', () => {
+  const ligne = (food, label, grams = 100) => ({ food, label, grams });
+
+  it('renvoie l’aliment déjà choisi pour ce mot, quelle que soit la quantité écrite : choix unique', async () => {
+    const { user, agent } = await userAgent();
+    const pois = await createFood({ name: 'Pois chiche, en conserve' });
+    await createRecipe(user, {
+      title: 'Curry',
+      ingredients: [ligne(pois, '400 g de pois chiches')],
+    });
+    await createRecipe(user, {
+      title: 'Houmous',
+      ingredients: [ligne(pois, '1 boîte de pois chiche')],
+    });
+
+    const res = await agent.get('/api/foods/choices').query({ q: '2 c. à s. de pois chiches' });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ word: 'pois chiche', unique: true });
+    expect(res.body.choices).toHaveLength(1);
+    expect(res.body.choices[0]).toMatchObject({ uses: 2, food: { id: pois.id, source: 'ciqual' } });
+    expect(Number.isNaN(Date.parse(res.body.choices[0].lastUsedAt))).toBe(false);
+  });
+
+  it('propose plusieurs aliments (non unique), le plus utilisé d’abord', async () => {
+    const { user, agent } = await userAgent();
+    const demi = await createFood({ name: 'Lait demi-écrémé' });
+    const coco = await createFood({ name: 'Lait de coco' });
+    await createRecipe(user, { title: 'A', ingredients: [ligne(coco, '20 cl de lait')] });
+    await createRecipe(user, { title: 'B', ingredients: [ligne(demi, '1 l de lait')] });
+    await createRecipe(user, { title: 'C', ingredients: [ligne(demi, '25 cl de lait')] });
+
+    const res = await agent.get('/api/foods/choices?q=lait');
+    expect(res.body.word).toBe('lait');
+    expect(res.body.unique).toBe(false);
+    expect(res.body.choices.map((c) => [c.food.name, c.uses])).toEqual([
+      ['Lait demi-écrémé', 2],
+      ['Lait de coco', 1],
+    ]);
+  });
+
+  it('à usage égal, le plus récent passe en premier ; une même recette ne compte qu’une fois', async () => {
+    const { user, agent } = await userAgent();
+    const a = await createFood({ name: 'Oignon jaune' });
+    const b = await createFood({ name: 'Oignon rouge' });
+    await createRecipe(user, {
+      title: 'A',
+      ingredients: [ligne(a, '1 oignon'), ligne(a, '2 oignons')],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await createRecipe(user, { title: 'B', ingredients: [ligne(b, '3 oignons')] });
+
+    const res = await agent.get('/api/foods/choices?q=oignon');
+    expect(res.body.choices.map((c) => [c.food.name, c.uses])).toEqual([
+      ['Oignon rouge', 1],
+      ['Oignon jaune', 1],
+    ]);
+  });
+
+  it('ne tient compte que de mes recettes, des lignes reliées et des aliments non archivés', async () => {
+    const { user, agent } = await userAgent();
+    const other = await createUser({ email: 'autre@example.fr' });
+    const sel = await createFood({ name: 'Sel fin' });
+    const vieux = await createFood({ name: 'Sel ancien', archivedAt: new Date() });
+    await createRecipe(other, { title: 'Autre', ingredients: [ligne(sel, '1 pincée de sel')] });
+    await createRecipe(user, { title: 'Libre', ingredients: [{ label: 'sel' }] });
+    await createRecipe(user, { title: 'Archivé', ingredients: [ligne(vieux, 'sel')] });
+
+    const res = await agent.get('/api/foods/choices?q=sel');
+    expect(res.body).toEqual({ word: 'sel', unique: false, choices: [] });
+  });
+
+  it('renvoie un résultat vide quand il ne reste aucun mot, 400 sans texte', async () => {
+    const { agent } = await userAgent();
+    expect((await agent.get('/api/foods/choices?q=200%20g')).body).toEqual({
+      word: '',
+      unique: false,
+      choices: [],
+    });
+    expect((await agent.get('/api/foods/choices')).status).toBe(400);
+    expect((await agent.get('/api/foods/choices?q=%20')).status).toBe(400);
   });
 });

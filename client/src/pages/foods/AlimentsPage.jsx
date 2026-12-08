@@ -16,7 +16,11 @@ import EtatVide from '../../components/ui/EtatVide.jsx';
 import MessageErreur from '../../components/ui/MessageErreur.jsx';
 import { useSession } from '../../hooks/auth/useSession.js';
 import { useDebounced } from '../../hooks/common/useDebounced.js';
-import { useRecentFoods } from '../../hooks/foods/useCarnetAliments.js';
+import {
+  useFrequentFoods,
+  useMyFoodsPreview,
+  useRecentFoods,
+} from '../../hooks/foods/useCarnetAliments.js';
 import { useOffSearch } from '../../hooks/foods/useFoodActions.js';
 import { libelleOff } from '../../utils/foods.js';
 import { MIN_LENGTH, useFoodSearch } from '../../hooks/foods/useFoodSearch.js';
@@ -94,7 +98,14 @@ export default function AlimentsPage() {
   // Seul un choix réel est ajouté aux « Vus récemment », pas l'aperçu par défaut.
   const { user } = useSession();
   const vus = useRecentFoods(user?.id);
-  const premier = !carnet && !search.loading && !search.error ? (items[0]?.id ?? null) : null;
+  // Le carnet : sur PC on demande plus d'aliments « souvent utilisés » pour remplir la largeur
+  const mes = useMyFoodsPreview();
+  const souvent = useFrequentFoods(isDesktop ? 24 : 12);
+  // Aperçu par défaut : le premier résultat d'une recherche ; dans le carnet, le premier des vus récemment,
+  // sinon des plus utilisés dans mes recettes, sinon de mes aliments.
+  const premierResultat = !search.loading && !search.error ? (items[0]?.id ?? null) : null;
+  const premierCarnet = vus.items[0]?.id ?? souvent.items[0]?.food.id ?? mes.items[0]?.id ?? null;
+  const premier = carnet ? premierCarnet : premierResultat;
   const apercuId = choisiId ?? (isDesktop ? premier : null);
   const fermerApercu = useCallback(() => {
     setParams(
@@ -157,7 +168,13 @@ export default function AlimentsPage() {
       </div>
 
       {carnet ? (
-        <CarnetAliments vus={vus} onOpen={ouvrir} serre={apercuId !== null} />
+        <CarnetAliments
+          vus={vus}
+          mes={mes}
+          souvent={souvent}
+          onOpen={ouvrir}
+          choisieId={apercuId}
+        />
       ) : (
         <Resultats
           search={search}

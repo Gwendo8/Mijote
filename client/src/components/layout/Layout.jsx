@@ -12,7 +12,9 @@ import TabBar from './TabBar.jsx';
 export default function Layout() {
   const { user } = useSession();
   const isAdmin = user?.role === 'admin';
-  const pleineLargeur = useMatches().some((match) => match.handle?.pleineLargeur);
+  const matches = useMatches();
+  const pleineLargeur = matches.some((match) => match.handle?.pleineLargeur);
+  const sansOnglets = matches.some((match) => match.handle?.sansOnglets);
 
   return (
     <div className="min-h-screen bg-fond text-encre">
@@ -24,7 +26,7 @@ export default function Layout() {
       >
         <Outlet />
       </main>
-      <TabBar />
+      {!sansOnglets && <TabBar />}
       {/* Défilement : un nouvel écran s'ouvre en haut, le retour arrière retrouve l'endroit quitté (2026-12-08).
           Clé = chemin seul : changer un filtre ou ouvrir un aperçu (`?q=`, `?apercu=`) ne fait pas remonter la page. */}
       <ScrollRestoration getKey={(location) => location.pathname} />

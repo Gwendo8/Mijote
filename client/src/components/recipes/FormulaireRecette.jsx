@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pencil } from 'lucide-react';
+import { Link2 } from 'lucide-react';
 import { useSession } from '../../hooks/auth/useSession.js';
+import { useIngredients } from '../../hooks/recipes/useIngredients.js';
 import { IDEA_NEEDS_FOOD, recipeFormSchema, recipeFormValues } from '../../schemas/recipes.js';
-import { parseDecimal, toFieldText } from '../../utils/foods.js';
+import { foodName, parseDecimal, toFieldText } from '../../utils/foods.js';
+import { grammesDeLaLigne, nomDeLaLigne } from '../../utils/ingredients.js';
+import { lireQuantite } from '../../utils/quantites.js';
 import {
   computeNutrition,
   emptyRow,
@@ -12,20 +15,23 @@ import {
   rowsFromDraft,
   stepsFromText,
   stepsToText,
+  visibiliteLabel,
 } from '../../utils/recipes.js';
 import { validate } from '../../utils/validate.js';
-import Bouton from '../ui/Bouton.jsx';
 import Champ from '../ui/Champ.jsx';
 import ChampTexteLong from '../ui/ChampTexteLong.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
-import Ticket from '../ui/Ticket.jsx';
 import ChampsEtapes from './ChampsEtapes.jsx';
 import ChampPhoto from './ChampPhoto.jsx';
 import ChoixEtiquettes from './ChoixEtiquettes.jsx';
-import ChoixVisibilite from './ChoixVisibilite.jsx';
+import CorrectionALaMain from './CorrectionALaMain.jsx';
+import { FORM_ID } from './formId.js';
 import LignesIngredients from './LignesIngredients.jsx';
-import TotalParPart from './TotalParPart.jsx';
-import { Link2 } from 'lucide-react';
+import PartageReplie from './PartageReplie.jsx';
+import PartieFormulaire from './PartieFormulaire.jsx';
+import { BarreTotale, CarteTotale } from './ResumeTotal.jsx';
+
+export { FORM_ID };
 
 // Au moins un champ d'étape pour commencer
 const startSteps = (text) => {
@@ -33,11 +39,25 @@ const startSteps = (text) => {
   return steps.length > 0 ? steps : [emptyStep()];
 };
 
-export const FORM_ID = 'formulaire-recette';
+const lien =
+  'cursor-pointer self-start text-ui font-semibold underline decoration-tomate decoration-2 underline-offset-3';
+
+// Une assiette garde le nom de l'aliment comme texte de ligne : on le montre comme on le saisirait (« 40 g de … »).
+function ligneAssiette(row) {
+  const grams = parseDecimal(row.gramsText);
+  if (!row.food || !grams || lireQuantite(row.label)) return row;
+  return { ...row, label: `${row.gramsText} g de ${row.label}` };
+}
 
 // Point de départ du formulaire : la recette qu'on modifie, le brouillon d'un import, ou rien.
 function initialState({ initial, draft, sourceUrl, idee }) {
   const source = initial ?? draft ?? {};
+  let rows = initial
+    ? initial.ingredients.map(rowFromIngredient)
+    : draft
+      ? rowsFromDraft(draft.ingredients)
+      : [];
+  if (idee) rows = rows.map(ligneAssiette);
   return {
     fields: {
       title: source.title ?? '',
@@ -50,13 +70,7 @@ function initialState({ initial, draft, sourceUrl, idee }) {
       proteinsManual: toFieldText(initial?.proteinsPerServingManual),
     },
     steps: startSteps(source.instructions),
-    rows: initial
-      ? initial.ingredients.map(rowFromIngredient)
-      : draft
-        ? rowsFromDraft(draft.ingredients)
-        : idee
-          ? [] // une assiette n'a que des aliments choisis : pas de ligne à écrire à la main
-          : [emptyRow()],
+    rows: rows.length > 0 ? rows : [emptyRow()],
     tagIds: initial?.tags.map((tag) => tag.id) ?? [],
     visibility: {
       visibility: initial?.visibility ?? 'private',
@@ -67,10 +81,16 @@ function initialState({ initial, draft, sourceUrl, idee }) {
   };
 }
 
-// Formulaire d'une recette (ou d'une assiette avec kind="idea") : création et modification.
-// Vérifie les saisies avant l'envoi (mêmes messages que l'API) ; les erreurs de l'API (`fieldErrors`) s'affichent
-// aussi sous les champs. `onSubmit(body, photo)` reçoit le corps prêt pour l'API et { file, removed } pour la photo.
-// L'adresse de la photo d'un import (`draft.imageUrl`) part dans `photoUrl` (création seulement) : le serveur la télécharge.
+const estCompte = (row) =>
+  row.isNegligible || Boolean(row.food && (parseDecimal(row.gramsText) ?? 0) > 0);
+
+// Formulaire d'une recette (ou d'une assiette avec kind="idea") : création et modification, en 4 parties numérotées
+// (1 La recette, 2 Ingrédients, 3 Étapes, 4 Partage et étiquettes ; une assiette n'a pas d'étapes : 3 parties).
+// Maquette design/variantes/19-nouvelle-recette-mix.html. Le total par part reste visible (barre du bas sur téléphone,
+// carte à droite sur PC). Vérifie les saisies avant l'envoi (mêmes messages que l'API) ; les erreurs de l'API
+// (`fieldErrors`) s'affichent aussi sous les champs. `onSubmit(body, photo)` reçoit le corps prêt pour l'API et
+// { file, removed } pour la photo. L'adresse de la photo d'un import (`draft.imageUrl`) part dans `photoUrl`
+// (création seulement) : le serveur la télécharge.
 export default function FormulaireRecette({
   kind = 'recipe',
   initial = null,
@@ -84,13 +104,17 @@ export default function FormulaireRecette({
   const { user } = useSession();
   const idee = kind === 'idea';
   const [start] = useState(() => initialState({ initial, draft, sourceUrl, idee }));
+  const ingredients = useIngredients(start.rows, { resolveAtStart: !initial });
   const [fields, setFields] = useState(start.fields);
-  const [rows, setRows] = useState(start.rows);
   const [steps, setSteps] = useState(start.steps);
   const [tagIds, setTagIds] = useState(start.tagIds);
   const [visibility, setVisibility] = useState(start.visibility);
   const [manualOpen, setManualOpen] = useState(start.manualOpen);
+  const [detailsOpen, setDetailsOpen] = useState(
+    Boolean(start.fields.description || start.fields.sourceUrl),
+  );
   const [errors, setErrors] = useState({});
+  const [errorKeys, setErrorKeys] = useState({}); // erreurs des lignes, par clé de ligne
   const [photo, setPhoto] = useState({ file: null, preview: null, removed: false });
   const [photoError, setPhotoError] = useState('');
 
@@ -99,15 +123,59 @@ export default function FormulaireRecette({
 
   const change = (field) => (event) => setFields({ ...fields, [field]: event.target.value });
   const shown = { ...fieldErrors, ...errors };
-  const ingredientErrors = {};
-  for (const [key, message] of Object.entries(shown)) {
-    const match = /^ingredients\.(\d+\.(?:label|grams))$/.exec(key);
-    if (match) ingredientErrors[match[1]] = message;
+  const { rows } = ingredients;
+  const lignes = rows.filter((row) => row.label.trim());
+
+  // Erreurs de l'API sur une ligne (« ingredients.2.label ») : l'indice est celui des lignes envoyées
+  const ingredientErrors = { ...errorKeys };
+  for (const [key, message] of Object.entries(fieldErrors)) {
+    const match = /^ingredients\.(\d+)\.(?:label|grams)$/.exec(key);
+    if (match && lignes[Number(match[1])])
+      ingredientErrors[lignes[Number(match[1])].key] ??= message;
   }
 
-  const calcul = computeNutrition(rows, fields.servings);
+  const calcul = computeNutrition(lignes, fields.servings);
   const apercuPhoto =
     photo.preview ?? (photo.removed ? null : (initial?.photoUrl ?? draft?.imageUrl ?? null));
+  const manquantes = lignes.filter((row) => !estCompte(row));
+  const auMoinsUn = lignes.some((row) => !row.isNegligible && estCompte(row));
+
+  // « Avec la pâte de curry rouge : 323 kcal par part (+9) » : l'effet de la proposition en surbrillance
+  let survol = null;
+  const question = ingredients.openKey ? ingredients.infos[ingredients.openKey]?.question : null;
+  const proposee = question?.foods.slice(0, 4)[ingredients.highlight];
+  if (proposee && !manualOpen) {
+    const ligne = lignes.find((row) => row.key === ingredients.openKey);
+    const grammes = ligne && grammesDeLaLigne(ligne.label, proposee);
+    if (grammes) {
+      const avec = computeNutrition(
+        lignes.map((row) =>
+          row.key === ligne.key ? { ...row, food: proposee, gramsText: grammes } : row,
+        ),
+        fields.servings,
+      );
+      survol = {
+        nom: foodName(proposee),
+        kcal: avec.perServing.calories,
+        diff: avec.perServing.calories - calcul.perServing.calories,
+      };
+    }
+  }
+
+  const resume = {
+    kcal: manualOpen
+      ? parseDecimal(fields.caloriesManual)
+      : auMoinsUn
+        ? calcul.perServing.calories
+        : null,
+    macros: manualOpen
+      ? { proteins: parseDecimal(fields.proteinsManual) ?? undefined }
+      : calcul.perServing,
+    parts: Math.max(1, Number(fields.servings) || 1),
+    manquants: manualOpen ? [] : manquantes.map((row) => nomDeLaLigne(row.label) || 'une ligne'),
+    manuel: manualOpen,
+    survol,
+  };
 
   function pickPhoto(file) {
     if (file.size > 25 * 1024 * 1024) {
@@ -119,6 +187,11 @@ export default function FormulaireRecette({
 
   function submit(event) {
     event.preventDefault();
+    const corps = lignes.map((row) => ({
+      ...ingredientBody(row),
+      // Une assiette garde le nom de l'aliment comme texte (la quantité est dans les grammes)
+      ...(idee && row.food ? { label: foodName(row.food) } : {}),
+    }));
     const values = recipeFormValues(
       {
         ...fields,
@@ -126,7 +199,7 @@ export default function FormulaireRecette({
         ...visibility,
         sharedWith: visibility.people.map((person) => person.id),
       },
-      rows.map(ingredientBody),
+      corps,
     );
     if (!manualOpen) {
       values.caloriesPerServingManual = null;
@@ -134,10 +207,16 @@ export default function FormulaireRecette({
     }
     const result = validate(recipeFormSchema, values);
     const found = { ...(result.errors ?? {}) };
-    if (idee && !rows.some((row) => row.food && row.gramsText.trim() !== '')) {
+    const parLigne = {};
+    for (const [key, message] of Object.entries(found)) {
+      const match = /^ingredients\.(\d+)\.(?:label|grams)$/.exec(key);
+      if (match && lignes[Number(match[1])]) parLigne[lignes[Number(match[1])].key] = message;
+    }
+    if (idee && !lignes.some((row) => row.food && (parseDecimal(row.gramsText) ?? 0) > 0)) {
       found.ingredients = IDEA_NEEDS_FOOD;
     }
     setErrors(found);
+    setErrorKeys(parLigne);
     if (Object.keys(found).length > 0) return;
 
     const data = result.data;
@@ -174,169 +253,170 @@ export default function FormulaireRecette({
     />
   );
 
-  const partiel = !manualOpen && calcul.missing > 0;
-  const kcalAffiche = manualOpen ? null : calcul.known ? calcul.perServing.calories : null;
-  const protAffiche = manualOpen ? null : calcul.known ? calcul.perServing.proteins : null;
   const generale = error && Object.keys(fieldErrors).length === 0 ? error : null;
+  const titreOk = fields.title.trim() !== '';
+  const libelle = idee ? 'Enregistrer l’assiette' : 'Enregistrer la recette';
+  const numeroPartage = idee ? 3 : 4;
+  const stepsEcrites = steps.some((step) => step.text.trim());
+  const parties = [
+    {
+      numero: 1,
+      nom: idee ? 'L’idée' : 'La recette',
+      statut: titreOk ? 'fait' : 'actif',
+      detail: titreOk
+        ? `titre, ${resume.parts} ${resume.parts > 1 ? 'parts' : 'part'}`
+        : 'titre à écrire',
+    },
+    {
+      numero: 2,
+      nom: idee ? 'Dans l’assiette' : 'Ingrédients',
+      statut: lignes.length === 0 ? 'attente' : manquantes.length > 0 ? 'actif' : 'fait',
+      detail:
+        lignes.length === 0
+          ? 'à écrire'
+          : manquantes.length > 0
+            ? `${manquantes.length} à préciser`
+            : 'tout est compté',
+      alerte: manquantes.length > 0,
+    },
+    ...(idee
+      ? []
+      : [
+          {
+            numero: 3,
+            nom: 'Étapes',
+            statut: stepsEcrites ? 'fait' : 'attente',
+            detail: stepsEcrites ? 'écrites' : 'à écrire',
+          },
+        ]),
+    {
+      numero: numeroPartage,
+      nom: 'Partage',
+      statut: 'attente',
+      detail: visibiliteLabel(visibility.visibility),
+    },
+  ];
 
   return (
     <form id={FORM_ID} onSubmit={submit} noValidate>
-      {/* Les infos (photo, titre, description, parts, temps, lien) dans une colonne à gauche, puis les ingrédients et les étapes :
-          côte à côte quand la place le permet, empilés sinon ; tout en une colonne sur téléphone, dans le même ordre.
-          Ingrédients et étapes ont la même hauteur, même vides (choix de l'utilisatrice, 2026-11-25).
-          La place se mesure sur la zone de contenu, pas sur l'écran : le menu de gauche en prend une partie. */}
-      <div className="@container">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @min-[720px]:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[720px]:gap-7 @min-[1080px]:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-          {/* Les infos : à gauche */}
-          <div>
-            <div className="space-y-4">
-              <ChampPhoto
-                apercu={apercuPhoto}
-                onPick={pickPhoto}
-                onRemove={() => setPhoto({ file: null, preview: null, removed: true })}
-                error={photoError}
-              />
-              <Champ
-                label={idee ? 'Nom de l’assiette' : 'Titre'}
-                name="title"
-                autoComplete="off"
-                value={fields.title}
-                onChange={change('title')}
-                error={shown.title}
-              />
-              <ChampTexteLong
-                label="Description (facultatif)"
-                name="description"
-                rows={2}
-                value={fields.description}
-                onChange={change('description')}
-                error={shown.description}
-              />
-              <div className={`grid gap-3 ${idee ? 'grid-cols-1' : 'grid-cols-3'}`}>
-                {nombre('servings', 'Parts', { placeholder: '1' })}
-                {!idee && nombre('prepTimeMinutes', 'Prépa.', { placeholder: 'min' })}
-                {!idee && nombre('cookTimeMinutes', 'Cuisson', { placeholder: 'min' })}
-              </div>
-              {!idee && (
-                <Champ
-                  label="Lien d’origine (facultatif)"
-                  name="sourceUrl"
-                  type="url"
-                  icone={Link2}
-                  autoComplete="off"
-                  inputMode="url"
-                  placeholder="https://"
-                  value={fields.sourceUrl}
-                  onChange={change('sourceUrl')}
-                  error={shown.sourceUrl}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* À droite : les ingrédients (avec le total par part, calculé depuis eux) et les étapes, même hauteur
-              quand ils sont côte à côte ; dessous, une bande avec les réglages (étiquettes, « Qui peut la voir ? »).
-              Variante A de design/variantes/14-formulaire-equilibre.html, choisie par l'utilisatrice le 2026-12-03 :
-              la colonne de gauche ne garde que ce qui décrit la recette, pour finir à la hauteur des cadres. */}
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @min-[720px]:gap-7">
+      <p className="mb-3 text-[13.5px] text-encre-2 lg:hidden">
+        Seul le titre est obligatoire. Le reste peut attendre.
+      </p>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7">
+        <div className="flex flex-col gap-4 lg:gap-5">
+          <PartieFormulaire
+            numero={1}
+            titre={idee ? 'L’idée' : 'La recette'}
+            statut={titreOk ? 'fait' : 'actif'}
+            etat={<span className="hidden lg:inline">seul le titre est obligatoire</span>}
+          >
+            <ChampPhoto
+              apercu={apercuPhoto}
+              onPick={pickPhoto}
+              onRemove={() => setPhoto({ file: null, preview: null, removed: true })}
+              error={photoError}
+            />
+            <Champ
+              label={idee ? 'Nom de l’assiette' : 'Titre'}
+              name="title"
+              autoComplete="off"
+              value={fields.title}
+              onChange={change('title')}
+              error={shown.title}
+            />
             <div
-              className={`grid grid-cols-[minmax(0,1fr)] gap-5 @min-[720px]:gap-7 ${
-                idee ? '' : '@min-[1080px]:grid-cols-2'
-              }`}
+              className={`grid gap-3 ${idee ? 'grid-cols-1 lg:max-w-40' : 'grid-cols-3 lg:max-w-md'}`}
             >
-              <LignesIngredients
-                rows={rows}
-                onChange={setRows}
-                errors={ingredientErrors}
-                error={shown.ingredients}
-                idee={idee}
-                pied={
-                  <TotalParPart
-                    kcal={manualOpen ? parseDecimal(fields.caloriesManual) : null}
-                    partialKcal={kcalAffiche}
-                    proteins={manualOpen ? parseDecimal(fields.proteinsManual) : protAffiche}
-                  >
-                    {partiel && (
-                      <p className="mt-2 font-text text-ui text-encre-2">
-                        {calcul.known
-                          ? `Calcul partiel : ${calcul.missing} ${calcul.missing > 1 ? 'ingrédients ne sont pas reliés' : 'ingrédient n’est pas relié'}. Relie-${calcul.missing > 1 ? 'les' : 'le'}, ou corrige les calories à la main.`
-                          : 'Relie les ingrédients à des aliments pour calculer les calories, ou saisis-les à la main.'}
-                      </p>
-                    )}
-                    {manualOpen ? (
-                      <div className="mt-3 space-y-3">
-                        <Champ
-                          label="Calories par part"
-                          name="caloriesManual"
-                          inputMode="decimal"
-                          autoComplete="off"
-                          value={fields.caloriesManual}
-                          onChange={change('caloriesManual')}
-                          error={shown.caloriesPerServingManual}
-                        />
-                        <Champ
-                          label="Protéines par part (g)"
-                          name="proteinsManual"
-                          inputMode="decimal"
-                          autoComplete="off"
-                          value={fields.proteinsManual}
-                          onChange={change('proteinsManual')}
-                          error={shown.proteinsPerServingManual}
-                        />
-                        <Bouton
-                          type="contour"
-                          onClick={() => {
-                            setManualOpen(false);
-                            setFields({ ...fields, caloriesManual: '', proteinsManual: '' });
-                          }}
-                        >
-                          Revenir au calcul
-                        </Bouton>
-                      </div>
-                    ) : (
-                      <div className="mt-3">
-                        <Bouton type="contour" onClick={() => setManualOpen(true)}>
-                          <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
-                          Corriger à la main
-                        </Bouton>
-                      </div>
-                    )}
-                  </TotalParPart>
-                }
-              />
-              {!idee && (
-                <ChampsEtapes steps={steps} onChange={setSteps} error={shown.instructions} />
-              )}
+              {nombre('servings', 'Parts', { placeholder: '1' })}
+              {!idee && nombre('prepTimeMinutes', 'Prépa.', { placeholder: 'min' })}
+              {!idee && nombre('cookTimeMinutes', 'Cuisson', { placeholder: 'min' })}
             </div>
-            <Ticket aere>
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @min-[1080px]:grid-cols-2 @min-[1080px]:gap-7">
-                <ChoixVisibilite
-                  value={visibility}
-                  onChange={setVisibility}
-                  userId={user?.id}
-                  error={shown.sharedWith}
+            {detailsOpen ? (
+              <div className="space-y-3">
+                <ChampTexteLong
+                  label="Description (facultatif)"
+                  name="description"
+                  rows={2}
+                  value={fields.description}
+                  onChange={change('description')}
+                  error={shown.description}
                 />
-                <ChoixEtiquettes value={tagIds} onChange={setTagIds} />
+                {!idee && (
+                  <Champ
+                    label="Lien d’origine (facultatif)"
+                    name="sourceUrl"
+                    type="url"
+                    icone={Link2}
+                    autoComplete="off"
+                    inputMode="url"
+                    placeholder="https://"
+                    value={fields.sourceUrl}
+                    onChange={change('sourceUrl')}
+                    error={shown.sourceUrl}
+                  />
+                )}
               </div>
-            </Ticket>
-          </div>
-        </div>
-      </div>
+            ) : (
+              <button type="button" onClick={() => setDetailsOpen(true)} className={lien}>
+                {idee ? 'Ajouter une description' : 'Ajouter une description ou un lien'}
+              </button>
+            )}
+          </PartieFormulaire>
 
-      <div className="mt-5 space-y-3 lg:hidden">
-        <MessageErreur>{generale}</MessageErreur>
-        <Bouton
-          htmlType="submit"
-          pending={pending}
-          pendingLabel="Enregistrement…"
-          className="w-full"
-        >
-          {idee ? 'Enregistrer l’assiette' : 'Enregistrer la recette'}
-        </Bouton>
+          <PartieFormulaire
+            numero={2}
+            titre={idee ? 'Dans l’assiette' : 'Ingrédients'}
+            statut={parties[1].statut}
+            etat={
+              lignes.length > 0 && `${lignes.filter(estCompte).length} sur ${lignes.length} comptés`
+            }
+          >
+            <LignesIngredients
+              ingredients={ingredients}
+              errors={ingredientErrors}
+              error={shown.ingredients}
+              idee={idee}
+            >
+              <CorrectionALaMain
+                ouvert={manualOpen}
+                fields={fields}
+                errors={shown}
+                onChange={change}
+                onOpen={() => setManualOpen(true)}
+                onClose={() => {
+                  setManualOpen(false);
+                  setFields({ ...fields, caloriesManual: '', proteinsManual: '' });
+                }}
+              />
+            </LignesIngredients>
+          </PartieFormulaire>
+
+          {!idee && (
+            <PartieFormulaire
+              numero={3}
+              titre="Étapes"
+              statut={stepsEcrites ? 'fait' : 'attente'}
+              etat="une par case"
+            >
+              <ChampsEtapes steps={steps} onChange={setSteps} error={shown.instructions} />
+            </PartieFormulaire>
+          )}
+
+          <PartieFormulaire numero={numeroPartage} titre="Partage et étiquettes" statut="attente">
+            <PartageReplie
+              value={visibility}
+              onChange={setVisibility}
+              userId={user?.id}
+              error={shown.sharedWith}
+            />
+            <ChoixEtiquettes value={tagIds} onChange={setTagIds} />
+          </PartieFormulaire>
+
+          <MessageErreur>{generale}</MessageErreur>
+        </div>
+        <CarteTotale resume={resume} parties={parties} />
       </div>
-      <div className="mt-5 hidden max-w-lg lg:block">
-        <MessageErreur>{generale}</MessageErreur>
-      </div>
+      <BarreTotale resume={resume} libelle={libelle} pending={pending} />
     </form>
   );
 }

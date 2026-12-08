@@ -107,3 +107,12 @@ export const frequentQuery = z.object({
     .max(50, { error: 'Pas plus de 50 aliments' })
     .default(12),
 });
+
+// Ligne d'ingrédient telle qu'elle est tapée (« 400 g de pois chiches »), 255 caractères comme en base
+export const choicesQuery = z.object({
+  q: z
+    .string({ error: 'Saisis le texte de l’ingrédient' })
+    .trim()
+    .min(1, { error: 'Saisis le texte de l’ingrédient' })
+    .max(255, { error: 'Le texte ne doit pas dépasser 255 caractères' }),
+});

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../test/axe.js';
-import { lireVus } from '../../utils/vusRecemment.js';
+import { ajouterVu, lireVus } from '../../utils/vusRecemment.js';
 import { admin, alice, apiError, mockApi, renderApp, sentBody } from '../../test/helpers.jsx';
 
 const skyr = {
@@ -36,6 +36,7 @@ const page = (items) => ({ body: { items, total: items.length, page: 1, limit: 5
 const carnet = {
   'GET /foods/mine?limit=6': page([]),
   'GET /foods/frequent?limit=12': { body: [] },
+  'GET /foods/frequent?limit=24': { body: [] },
 };
 
 function setDesktop(matches) {
@@ -436,6 +437,7 @@ describe('Aliments, le carnet et la fiche en pleine page', () => {
       'GET /auth/me': { body: alice },
       'GET /foods/mine?limit=6': page([mine]),
       'GET /foods/frequent?limit=12': { body: [{ food: skyr, uses: 5 }] },
+      'GET /foods/frequent?limit=24': { body: [{ food: skyr, uses: 5 }] },
     });
     const { container } = renderApp('/aliments');
     expect(await screen.findByText('Skyr maison')).toBeInTheDocument();
@@ -556,17 +558,95 @@ describe('Aliments, aperçu à droite (PC)', () => {
       'GET /auth/me': { body: alice },
       'GET /foods/mine?limit=6': page([mine]),
       'GET /foods/frequent?limit=12': { body: [{ food: skyr, uses: 5 }] },
+      'GET /foods/frequent?limit=24': { body: [{ food: skyr, uses: 5 }] },
       'GET /foods/1': { body: skyr },
       'GET /foods/1/recipes': { body: [] },
     });
     const { router } = renderApp('/aliments');
     await userEvent.click(await screen.findByRole('link', { name: /Skyr nature/ }));
     await new Promise((r) => setTimeout(r, 200));
-    console.log('DBG', router.state.location.search);
     const apercu = await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
     expect(await within(apercu).findByRole('heading', { name: 'Skyr nature' })).toBeVisible();
     expect(router.state.location.search).toBe('?v=1');
     expect(await screen.findByText('Vus récemment')).toBeInTheDocument();
+  });
+
+  describe('aperçu par défaut du carnet', () => {
+    const base = {
+      'GET /auth/me': { body: alice },
+      'GET /foods/1': { body: skyr },
+      'GET /foods/1/recipes': { body: [] },
+      'GET /foods/4': { body: mine },
+      'GET /foods/4/recipes': { body: [] },
+      'GET /foods/2': { body: siggis },
+      'GET /foods/2/recipes': { body: [] },
+    };
+    const titreApercu = async (nom) => {
+      const apercu = await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
+      expect(await within(apercu).findByRole('heading', { name: nom })).toBeVisible();
+      expect(within(apercu).queryByRole('button', { name: 'Fermer l’aperçu' })).toBeNull();
+      return apercu;
+    };
+
+    it('prend d’abord le premier des « Vus récemment », sans rien écrire dans l’adresse', async () => {
+      setDesktop(true);
+      ajouterVu(alice.id, siggis);
+      mockApi({
+        ...base,
+        'GET /foods/mine?limit=6': page([mine]),
+        'GET /foods/frequent?limit=24': { body: [{ food: skyr, uses: 5 }] },
+      });
+      const { router } = renderApp('/aliments');
+      await titreApercu('Skyr nature 0 %');
+      expect(router.state.location.search).toBe('');
+      expect(screen.getByRole('link', { name: /Skyr nature 0 %/ })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+    });
+
+    it('sinon le premier de « Souvent dans tes recettes »', async () => {
+      setDesktop(true);
+      mockApi({
+        ...base,
+        'GET /foods/mine?limit=6': page([mine]),
+        'GET /foods/frequent?limit=24': { body: [{ food: skyr, uses: 5 }] },
+      });
+      const { router } = renderApp('/aliments');
+      await titreApercu('Skyr nature');
+      expect(router.state.location.search).toBe('');
+    });
+
+    it('sinon le premier de « Mes aliments »', async () => {
+      setDesktop(true);
+      mockApi({
+        ...base,
+        'GET /foods/mine?limit=6': page([mine]),
+        ...{ 'GET /foods/frequent?limit=24': { body: [] } },
+      });
+      renderApp('/aliments');
+      await titreApercu('Skyr maison');
+    });
+
+    it('aucun aliment : pas d’aperçu, mais un accueil qui propose de créer', async () => {
+      setDesktop(true);
+      mockApi({ ...base, ...carnet });
+      renderApp('/aliments');
+      expect(await screen.findByText('Ton carnet est vide pour l’instant')).toBeInTheDocument();
+      expect(screen.queryByRole('complementary')).toBeNull();
+    });
+
+    it('sur téléphone, le carnet n’ouvre aucun aperçu', async () => {
+      setDesktop(false);
+      mockApi({
+        ...base,
+        'GET /foods/mine?limit=6': page([mine]),
+        'GET /foods/frequent?limit=12': { body: [{ food: skyr, uses: 5 }] },
+      });
+      renderApp('/aliments');
+      await screen.findByText('Skyr maison');
+      expect(screen.queryByRole('complementary')).toBeNull();
+    });
   });
 
   it('sur téléphone, un clic ouvre la fiche et il n’y a pas d’aperçu', async () => {

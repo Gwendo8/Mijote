@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijote, variante 21 : le planning qui remplit le PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fond: #F4F6FA; --surface: #FFFFFF; --encre: #1C2230; --encre-2: #5A6275; --trait: #E3E7EF;
+  --tomate: #D63A2F; --tomate-fonce: #B92F25; --tomate-clair: #FDE8E5;
+  --prot: #3B6FE0; --prot-texte: #2F5FD0; --gluc: #F5B82E; --lip: #EC5B8C; --gris-anneau: #D5DAE4;
+  --beurre: #FFF1C2; --menthe: #D7F5E3; --peche: #FFE0D1; --ciel: #DCE9FF;
+  --erreur: #A3211A; --erreur-fond: #FBEAEA; --tirets: #C5CBD8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Rubik", system-ui, sans-serif; background: #E6EAF2; color: var(--encre); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.chiffre, b, .kc { font-variant-numeric: tabular-nums; }
+
+/* Page d'aperçu */
+.intro { max-width: 1180px; margin: 0 auto; padding: 36px 24px 8px; }
+.intro h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.intro p { max-width: 86ch; margin-top: 10px; font-size: 16px; color: #3E4558; }
+section.zone { max-width: 1500px; margin: 0 auto; padding: 36px 24px; border-top: 2px dashed #c9cfdb; }
+.zone > h2 { font-size: 26px; font-weight: 800; }
+.zone > p.but { color: #3E4558; margin: 6px 0 22px; max-width: 90ch; }
+.rangee { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.rangee + .rangee { margin-top: 28px; }
+figure { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { color: #3E4558; font-size: 14px; max-width: 110ch; }
+figcaption b { color: var(--encre); font-size: 16px; display: block; margin-bottom: 2px; }
+.avis { background: #fff; border-radius: 16px; padding: 22px 26px; max-width: 980px; }
+.avis h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+.avis p + p, .avis ul { margin-top: 10px; }
+.avis ul { padding-left: 20px; }
+.avis li { margin-top: 4px; }
+.deux-avis { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; max-width: 1200px; }
+.deux-avis .avis { max-width: none; }
+
+/* Anneau du jour : part des protéines, le reste en gris (l'API ne donne que kcal et protéines) */
+.bague { position: relative; border-radius: 50%; flex: none; }
+.bague::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--prot) 0 var(--p), var(--gris-anneau) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ep)), #000 calc(100% - var(--ep) + .5px)); }
+.bague.vide::before { background: none; -webkit-mask: none; mask: none; border: 2px dashed var(--tirets); }
+.bague .centre { position: absolute; inset: calc(var(--ep) + var(--jeu, 2px)); border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--surface); }
+.bague .centre img { width: 100%; height: 100%; object-fit: cover; }
+.bague .centre .ico { width: 18px; height: 18px; color: var(--encre-2); }
+.bague .centre.total { background: var(--tomate-clair); color: var(--tomate-fonce); text-align: center; line-height: 1.05; }
+.bague .centre.total b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+.bague .centre.total small { font-size: 14px; font-weight: 500; }
+.anneau-logo { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(var(--prot) 0 30%, var(--gluc) 0 72%, var(--lip) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); flex: none; }
+
+/* Boutons */
+.btn { height: 50px; padding: 0 18px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; border: 1.5px solid var(--trait); background: var(--surface); white-space: nowrap; color: var(--encre); flex: none; }
+.btn .ico { width: 18px; height: 18px; }
+.btn.principal { background: var(--tomate); color: #fff; border-color: var(--tomate); }
+.btn.icone { width: 50px; padding: 0; }
+.lien { color: var(--encre); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--tomate); text-decoration-thickness: 2px; }
+
+/* Cadre ordinateur */
+.pc { width: 1440px; height: 900px; zoom: .6; border: 14px solid #12151C; border-radius: 20px; overflow: hidden; background: var(--fond); display: flex; flex: none; position: relative; }
+.pc.l1650 { width: 1650px; height: 940px; }
+.pc.auto { height: auto; min-height: 900px; }
+.pc.l1650.auto { min-height: 940px; }
+.pli { position: absolute; left: 0; right: 0; top: 900px; border-top: 2px dashed var(--tomate); z-index: 5; }
+.l1650 .pli { top: 940px; }
+.pli span { position: absolute; right: 12px; top: -26px; background: var(--tomate); color: #fff; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+.menu { width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--trait); padding: 26px 16px 22px; display: flex; flex-direction: column; gap: 4px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; letter-spacing: -.02em; padding: 0 10px 22px; }
+.menu a { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; border-radius: 14px; font-weight: 600; color: var(--encre-2); font-size: 17px; }
+.menu a.actif { background: var(--tomate-clair); color: var(--tomate-fonce); }
+.menu .pousse { margin-top: auto; }
+.menu .sources { font-size: 12px; color: var(--encre-2); padding: 10px 12px 0; }
+.contenu { padding: 24px 32px; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+
+/* Barre du haut (commune aux deux pistes) */
+.haut { display: flex; align-items: center; gap: 22px; }
+.haut h3 { font-size: 32px; font-weight: 800; letter-spacing: -.025em; }
+.nav-sem { display: flex; align-items: center; gap: 8px; }
+.nav-sem p { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.rond { width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--trait); background: var(--fond); display: grid; place-items: center; flex: none; }
+.rond .ico { width: 18px; height: 18px; }
+.haut .actions { margin-left: auto; display: flex; gap: 10px; }
+
+/* ===== Piste 1 : la semaine en 7 colonnes ===== */
+.bande { background: var(--surface); border-radius: 16px; display: flex; align-items: center; padding: 10px 6px; }
+.stat { padding: 0 22px; display: flex; flex-direction: column; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--trait); }
+.stat small { font-size: 13px; color: var(--encre-2); white-space: nowrap; }
+.stat b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.stat b span { font-size: 14px; font-weight: 500; color: var(--encre-2); letter-spacing: 0; }
+.stat.prot b { color: var(--prot-texte); }
+.stat .lien { font-size: 14px; white-space: nowrap; }
+.bande .barres-mini { margin-left: auto; display: flex; align-items: flex-end; gap: 5px; height: 40px; padding-right: 18px; }
+.barres-mini i { width: 12px; border-radius: 3px; background: var(--gris-anneau); display: block; }
+.barres-mini i.auj { background: var(--tomate); }
+.barres-mini i.zero { height: 4px !important; background: none; border: 1.5px dashed var(--tirets); }
+
+.grille { display: grid; column-gap: 10px; row-gap: 10px; position: relative; align-items: stretch; }
+.grille > * { position: relative; z-index: 1; min-width: 0; }
+.grille > .fond-auj { z-index: 0; background: var(--surface); border: 2px solid var(--tomate); border-radius: 16px; margin: -6px -5px -6px; }
+.tete-jour { background: var(--surface); border-radius: 14px; padding: 8px 6px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
+.tete-jour.auj { background: transparent; }
+.tete-jour .jr { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.tete-jour .jr span { color: var(--encre-2); font-weight: 500; }
+.tete-jour.auj .jr { color: var(--tomate-fonce); }
+.tete-jour.auj .jr span { color: var(--tomate-fonce); font-weight: 700; }
+.tete-jour .tot { font-size: 16px; font-weight: 800; line-height: 1.15; }
+.tete-jour .tot span { font-size: 12.5px; font-weight: 500; }
+.tete-jour .pr { font-size: 12.5px; color: var(--prot-texte); font-weight: 600; line-height: 1.2; }
+.tete-jour .manque { font-size: 12px; color: var(--encre-2); line-height: 1.2; }
+.tete-jour .rien { font-size: 13px; color: var(--encre-2); }
+.etiq-auj { font-size: 12px; font-weight: 700; color: var(--tomate-fonce); background: var(--tomate-clair); border-radius: 6px; padding: 1px 8px; }
+.lib-creneau { padding: 12px 2px 0 4px; display: flex; flex-direction: column; gap: 2px; }
+.lib-creneau b { font-size: 14.5px; white-space: nowrap; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.lib-creneau b i { width: 12px; height: 12px; border-radius: 3px; background: var(--papier); display: block; border: 1px solid rgba(28,34,48,.12); }
+.lib-creneau small { font-size: 12.5px; color: var(--encre-2); line-height: 1.3; }
+.case { background: var(--papier); padding: 11px 10px 12px; border-radius: 4px; display: flex; flex-direction: column; gap: 7px;
+  -webkit-mask: radial-gradient(circle at 7px 0, transparent 4px, #000 4.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 4px, #000 4.5px) -7px 100% / 14px 51% repeat-x;
+          mask: radial-gradient(circle at 7px 0, transparent 4px, #000 4.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 4px, #000 4.5px) -7px 100% / 14px 51% repeat-x; }
+.case .nom { font-size: 14px; font-weight: 600; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.case .kc { font-size: 12.5px; color: var(--encre-2); line-height: 1.3; margin-top: 1px; }
+.case .kc b { color: var(--encre); font-weight: 700; font-size: 13.5px; }
+.case .kc .p { color: var(--prot-texte); }
+.case .plat + .plat { border-top: 1px solid rgba(28,34,48,.1); padding-top: 7px; }
+.case .ajout { margin-top: auto; height: 32px; border-radius: 6px; background: rgba(255,255,255,.8); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.case .ajout .ico { width: 15px; height: 15px; }
+.vide-case { border: 1.5px dashed var(--tirets); border-radius: 8px; min-height: 46px; display: grid; place-items: center; color: #9AA1B1; }
+.vide-case .ico { width: 18px; height: 18px; }
+.vide-case.survol { border-color: var(--encre-2); background: var(--surface); color: var(--encre); font-size: 13px; font-weight: 700; }
+.vide-case.survol span { display: flex; align-items: center; gap: 4px; }
+.vide-case.survol .ico { width: 15px; height: 15px; }
+.l1650 .case .nom { font-size: 15px; }
+.l1650 .case { padding: 13px 12px 14px; }
+
+/* ===== Piste 2 : un jour en grand ===== */
+.p2 { display: grid; grid-template-columns: 236px minmax(0, 1fr) 300px; gap: 22px; flex: 1; min-height: 0; align-items: start; }
+.l1650 .p2 { grid-template-columns: 256px minmax(0, 1fr) 340px; gap: 26px; }
+.panneau { background: var(--surface); border-radius: 16px; }
+.jours { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.jour-l { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; border: 2px solid transparent; }
+.jour-l.choisi { border-color: var(--tomate); }
+.jour-l b { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.2; }
+.jour-l small { display: block; font-size: 13px; color: var(--encre-2); line-height: 1.3; white-space: nowrap; }
+.jour-l .etiq-auj { margin-left: auto; }
+.centre-p2 { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.heros { background: var(--surface); border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; gap: 24px; }
+.heros h4 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+.legende { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 15px; }
+.legende > span { display: block; }
+.legende > span > i { display: inline-block !important; vertical-align: middle; margin: -2px 8px 0 0; }
+.legende i { width: 10px; height: 10px; border-radius: 3px; display: block; flex: none; }
+.legende .note { color: var(--encre-2); font-size: 13.5px; }
+.heros > div:nth-child(2) { min-width: 0; }
+.tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ticket { background: var(--papier); padding: 14px 16px 14px; border-radius: 4px; display: flex; flex-direction: column;
+  -webkit-mask: radial-gradient(circle at 7px 0, transparent 5px, #000 5.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 5px, #000 5.5px) -7px 100% / 14px 51% repeat-x;
+          mask: radial-gradient(circle at 7px 0, transparent 5px, #000 5.5px) -7px 0 / 14px 51% repeat-x, radial-gradient(circle at 7px 100%, transparent 5px, #000 5.5px) -7px 100% / 14px 51% repeat-x; }
+.ticket .t-tete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.ticket h5 { font-size: 17px; font-weight: 700; }
+.ticket .t-tete span { font-size: 14px; font-weight: 600; color: var(--encre-2); }
+.plat-r { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; }
+.plat-r + .plat-r { border-top: 1px solid rgba(28,34,48,.1); }
+.plat-r .n { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.plat-r .d { font-size: 13px; color: var(--encre-2); line-height: 1.3; }
+.plat-r .d .p { color: var(--prot-texte); font-weight: 600; }
+.plat-r .k { text-align: right; line-height: 1.1; }
+.plat-r .k b { font-size: 19px; font-weight: 800; display: block; }
+.plat-r .k small { font-size: 12px; color: var(--encre-2); }
+.ticket .ajout-t { margin-top: 8px; height: 38px; border-radius: 8px; background: rgba(255,255,255,.7); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.ticket .ajout-t .ico { width: 16px; height: 16px; }
+.semaine { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+.semaine .s-tete { display: flex; justify-content: space-between; align-items: baseline; }
+.semaine h4 { font-size: 18px; font-weight: 800; }
+.semaine .s-tete small { font-size: 13.5px; color: var(--encre-2); }
+.gros { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.gros span { font-size: 16px; font-weight: 500; color: var(--encre-2); }
+.sous { font-size: 14px; color: var(--encre-2); margin-top: 2px; }
+.histo { position: relative; height: 170px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; padding-bottom: 22px; }
+.histo .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; position: relative; }
+.histo .col em { visibility: hidden; }
+.histo .col.auj em, .histo .col.max em { visibility: visible; }
+.histo .col em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--encre-2); font-variant-numeric: tabular-nums; }
+.histo .col i { width: 100%; max-width: 30px; border-radius: 6px 6px 3px 3px; background: var(--gris-anneau); display: block; }
+.histo .col.auj i { background: var(--tomate); }
+.histo .col.auj em { color: var(--tomate-fonce); }
+.histo .col.zero i { height: 6px !important; background: none; border: 1.5px dashed var(--tirets); }
+.histo .col u { position: absolute; bottom: -21px; text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--encre-2); }
+.histo .col.auj u { color: var(--tomate-fonce); font-weight: 700; }
+.histo .moy { position: absolute; left: 0; right: 0; border-top: 1.5px solid var(--encre-2); z-index: 1; }
+.histo .moy span { position: absolute; right: 0; top: -19px; font-size: 11.5px; font-weight: 600; color: var(--encre-2); background: var(--surface); padding-left: 4px; }
+.bloc-s { border-top: 1px solid var(--trait); padding-top: 14px; display: flex; flex-direction: column; gap: 2px; }
+.bloc-s h6 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.ligne-s { display: flex; align-items: center; gap: 8px; font-size: 14.5px; padding: 5px 0; }
+.ligne-s + .ligne-s { border-top: 1px solid var(--trait); }
+.ligne-s i { width: 12px; height: 12px; border-radius: 3px; display: block; border: 1px solid rgba(28,34,48,.12); }
+.ligne-s b { margin-left: auto; font-weight: 700; }
+.alerte-s { display: flex; gap: 8px; font-size: 13.5px; color: var(--encre-2); align-items: flex-start; }
+.alerte-s .ico { width: 16px; height: 16px; margin-top: 2px; }
+.semaine .actions-s { display: flex; gap: 8px; }
+.semaine .actions-s .btn { flex: 1; height: 44px; font-size: 15px; padding: 0 10px; }
+</style>
+</head>
+<body>
+
+<!-- Icônes Lucide (licence ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="livre" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="salade" viewBox="0 0 24 24"><path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/></symbol>
+  <symbol id="agenda" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="pomme" viewBox="0 0 24 24"><path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="bouclier" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="gauche" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="droite" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="copie" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="partage" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="reglages" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="couverts" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>21 — Le planning qui remplit l'écran du PC</h1>
+  <p>Le problème : sur un écran de 1 650 px, le planning tient dans 1 200 px et une journée n'a que 4 créneaux, donc un grand vide en bas et à droite. Deux pistes, montrées chacune à 1 650 px (ton écran) et à 1 440 px. Le téléphone ne change pas (un jour à la fois). Semaine du 7 au 13 décembre 2026, aujourd'hui mardi 8.</p>
+</div>
+
+<section class="zone" id="z1">
+  <h2>Piste 1 (recommandée) : toute la semaine d'un coup</h2>
+  <p class="but">Sept colonnes, du lundi au dimanche. En tête de chaque colonne, l'anneau et le total du jour ; dessous, les créneaux sur leur papier, alignés en bandes (tous les « Midi » sur la même ligne, en menthe), avec le nom du créneau écrit à gauche. Aujourd'hui est posé sur un fond blanc entouré de tomate. Un « + » dans chaque case pour ajouter un plat à ce jour et ce créneau. Le résumé de la semaine passe dans un bandeau sous la navigation. Le planning n'a plus de largeur max : il prend toute la place à côté du menu.</p>
+  <div class="rangee" id="p1-1650"></div>
+  <div class="rangee" id="p1-1440"></div>
+  <div class="deux-avis">
+    <div class="avis"><h3>Ce qui marche déjà avec l'API</h3><ul>
+      <li><code>GET /api/planning?week=</code> renvoie déjà les 7 jours, leurs plats, <code>totalCalories</code>, <code>totalProteins</code>, <code>unknownCount</code> et les créneaux : la grille entière tient en un seul appel, celui que l'écran fait déjà.</li>
+      <li>« + » d'une case : <code>POST /api/planning/entries</code> avec la date et le créneau, la fenêtre d'ajout existante s'ouvre avec les deux déjà choisis.</li>
+      <li>Totaux de la semaine, moyenne et total de chaque créneau sur la semaine : calculés par le front à partir de la même réponse.</li>
+      <li>Copier un jour : <code>POST /api/planning/copy-day</code>, la fenêtre existe déjà (il suffit de lui faire choisir le jour de départ).</li>
+    </ul></div>
+    <div class="avis"><h3>Ce qui demande du travail</h3><ul>
+      <li>Front : un nouveau composant de grille pour le PC (le téléphone garde <code>TicketJour</code>), et le planning sort de la largeur max de 1 200 px (à écrire dans <code>DESIGN.md</code>, comme l'exception du formulaire de recette).</li>
+      <li>Glisser un plat d'un jour à l'autre : l'API sait déjà le faire (<code>PATCH</code> avec <code>date</code>, <code>slotId</code>, <code>position</code>), mais il faudrait une bibliothèque de glisser-déposer (nouvelle dépendance, à décider) ; à garder pour plus tard.</li>
+      <li>Anneaux en trois couleurs (glucides, lipides) : toujours le même manque côté back, rien de neuf.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="zone" id="z2">
+  <h2>Piste 2 : un jour à la fois, mais en grand</h2>
+  <p class="but">On garde la logique d'aujourd'hui (un jour choisi), mais tout s'élargit : les jours en colonne à gauche, le jour choisi au centre avec son grand anneau et ses quatre créneaux en grille 2 × 2, plus riches (chaque plat a son petit anneau avec sa photo, ses parts, ses protéines et ses calories), et « La semaine » mise en valeur à droite : total, barres avec la moyenne, protéines, total par créneau.</p>
+  <div class="rangee" id="p2-1650"></div>
+  <div class="rangee" id="p2-1440"></div>
+  <div class="deux-avis">
+    <div class="avis"><h3>Ce qui marche déjà avec l'API</h3><ul>
+      <li>Tout ce qui est montré vient de <code>GET /api/planning</code> : <code>recipe.photoUrl</code> pour la photo dans le petit anneau, <code>servings</code>, <code>calories</code> et <code>proteins</code> de chaque plat, totaux du jour et de la semaine.</li>
+      <li>Total par créneau sur la semaine et moyenne : calculés par le front.</li>
+      <li>Ajouter dans un créneau, copier ce jour, partager, réglages : routes et fenêtres existantes.</li>
+    </ul></div>
+    <div class="avis"><h3>Ce qui demande du travail</h3><ul>
+      <li>Front seulement pour la disposition (même découpage qu'aujourd'hui, en plus large) : c'est la piste la moins chère.</li>
+      <li>Petit anneau d'un plat en trois couleurs : il faudrait que chaque entrée renvoie ses glucides et lipides (travail du back). En attendant, l'anneau montre les protéines et le reste en gris, comme l'anneau du jour.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>Mon avis</h2>
+  <div class="avis">
+    <p><b>Je recommande la piste 1.</b> Sur PC, on prépare sa semaine : la voir en entier, c'est exactement ce que le grand écran sait faire et que le téléphone ne peut pas. Elle remplit la largeur naturellement (sept colonnes, pas des cartes étirées) et la hauteur aussi (les bandes de créneaux), sans inventer de contenu. Les papiers de couleur deviennent des bandes qui se lisent d'un coup d'œil : on voit tout de suite qu'il n'y a pas de collation vendredi ou que dimanche est vide.</p>
+    <p>Ses limites : à 1 440 px les colonnes sont étroites (environ 140 px), donc les noms passent sur deux lignes et les protéines de chaque plat ne s'affichent qu'à partir de ~1 600 px ; un jour très chargé rend sa bande plus haute pour toute la semaine (la page défile, ce qui reste acceptable).</p>
+    <p>La piste 2 est plus sûre et moins chère, mais elle ne règle qu'à moitié le problème : un jour n'a toujours que 4 créneaux, le vide revient dès que la journée est légère.</p>
+  </div>
+</section>
+
+<script>
+// Créneaux et papiers
+const S = ["Petit-déj", "Midi", "Collation", "Soir"];
+const PAP = ["var(--beurre)", "var(--menthe)", "var(--peche)", "var(--ciel)"];
+// [créneau, nom, kcal (null = à compléter), protéines (null = inconnues), photo, parts, ligne libre]
+const J = [
+  { c: "Lun.", l: "Lundi", d: 7, e: [[0, "Porridge avoine et banane", 380, 12], [1, "Dal de lentilles corail", 520, 24, "dal"], [2, "Yaourt grec et miel", 190, 14], [3, "Shakshuka", 410, 22, "shakshuka"]] },
+  { c: "Mar.", l: "Mardi", d: 8, auj: true, e: [[0, "Tartines beurre et confiture", 340, 8], [0, "Café au lait", 90, null, null, 1, true], [1, "Poulet au citron et riz", 610, 42, "poulet", 1.5], [2, "Pomme", 80, null, null, 1, true], [3, "Velouté de potiron", 260, 6], [3, "Pain de campagne", 140, 5]] },
+  { c: "Mer.", l: "Mercredi", d: 9, e: [[0, "Banana bread", 310, 6, "bananabread"], [1, "Bolognaise maison", 680, 34, "bolognaise"], [1, "Salade verte", 60, 2], [3, "Raclette entre amis", 980, 42], [3, "Salade de mâche", 70, 2], [3, "Tarte aux pommes", 330, 4]] },
+  { c: "Jeu.", l: "Jeudi", d: 10, e: [[0, "Porridge avoine et banane", 380, 12], [1, "Restes de bolognaise", 680, 34, "bolognaise"], [2, "Goûter chez Mamie", null, null, null, 1, true], [3, "Omelette aux champignons", 390, 26]] },
+  { c: "Ven.", l: "Vendredi", d: 11, e: [[0, "Yaourt grec et granola", 330, 18], [1, "Croque-monsieur", 450, 24], [3, "Pizza maison", 820, 32]] },
+  { c: "Sam.", l: "Samedi", d: 12, e: [[1, "Brunch : œufs brouillés et avocat", 640, 28], [3, "Pot-au-feu", 560, 40]] },
+  { c: "Dim.", l: "Dimanche", d: 13, e: [] },
+];
+const nb = n => n.toLocaleString("fr-FR").replace(/[  ]/g, " ");
+const kcalJ = j => j.e.reduce((s, x) => s + (x[2] || 0), 0);
+const protJ = j => j.e.reduce((s, x) => s + (x[3] || 0), 0);
+const inconnus = j => j.e.filter(x => x[2] == null).length;
+const partProt = j => { const k = kcalJ(j); return k ? Math.round(protJ(j) * 4 / k * 100) : 0; };
+const remplis = J.filter(j => j.e.length);
+const TOT = J.reduce((s, j) => s + kcalJ(j), 0), PROT = J.reduce((s, j) => s + protJ(j), 0);
+const MOY = Math.round(TOT / remplis.length), MAX = Math.max(...J.map(kcalJ));
+const totCreneau = i => J.reduce((s, j) => s + j.e.filter(x => x[0] === i).reduce((t, x) => t + (x[2] || 0), 0), 0);
+const ico = id => `<svg class="ico"><use href="#${id}"/></svg>`;
+
+function bague(s, p, centre = "", vide = false) {
+  return `<div class="bague${vide ? " vide" : ""}" style="width:${s}px;height:${s}px;--ep:${Math.round(s * .11)}px;--p:${p}%">${centre}</div>`;
+}
+function menu() {
+  return `<div class="menu"><div class="logo"><div class="anneau-logo"></div>Mijote</div>
+    <a>${ico("livre")}Recettes</a><a>${ico("salade")}Assiettes</a><a class="actif">${ico("agenda")}Planning</a><a>${ico("pomme")}Aliments</a>
+    <a class="pousse">${ico("bouclier")}Administration</a><a>${ico("user")}Mon compte</a>
+    <p class="sources">Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central</p></div>`;
+}
+function haut(actions) {
+  return `<div class="haut"><h3>Planning</h3>
+    <div class="nav-sem"><span class="rond">${ico("gauche")}</span><p>Semaine du 7 au 13 décembre</p><span class="rond">${ico("droite")}</span></div>
+    <div class="actions">${actions}</div></div>`;
+}
+const actionsStd = `<span class="btn principal">${ico("plus")}Ajouter une ligne</span><span class="btn">${ico("copie")}Copier un jour</span><span class="btn icone" title="Partager">${ico("partage")}</span><span class="btn icone" title="Réglages du planning">${ico("reglages")}</span>`;
+
+// ----- Piste 1 -----
+function piste1(large) {
+  const lab = large ? 108 : 100;
+  let g = `<div class="grille" style="grid-template-columns:${lab}px repeat(7, minmax(0, 1fr))">`;
+  g += `<div class="fond-auj" style="grid-column:3;grid-row:1 / 6"></div>`;
+  S.forEach((n, i) => {
+    g += `<div class="lib-creneau" style="grid-column:1;grid-row:${i + 2};--papier:${PAP[i]}"><b><i></i>${n}</b><small>${nb(totCreneau(i))} kcal<br>sur la semaine</small></div>`;
+  });
+  J.forEach((j, k) => {
+    const col = k + 2, vide = !j.e.length, inc = inconnus(j);
+    g += `<div class="tete-jour${j.auj ? " auj" : ""}" style="grid-column:${col};grid-row:1">
+      <span class="jr">${j.auj ? "Aujourd'hui" : j.c} <span>${j.d}</span></span>
+      ${bague(large ? 42 : 38, partProt(j), "", vide)}
+      ${vide ? `<span class="rien">rien de prévu</span><span class="lien" style="font-size:13px">Copier un jour ici</span>` :
+        `<span class="tot">${nb(kcalJ(j))} <span>kcal</span></span><span class="pr">${protJ(j)} g prot.</span>${inc ? `<span class="manque">+ ${inc} ligne sans kcal</span>` : ""}`}
+    </div>`;
+    S.forEach((_, i) => {
+      const plats = j.e.filter(x => x[0] === i);
+      const pos = `grid-column:${col};grid-row:${i + 2}`;
+      if (!plats.length) {
+        const survol = j.c === "Mer." && i === 2;
+        g += survol ? `<div class="vide-case survol" style="${pos}"><span>${ico("plus")}Collation</span></div>` : `<div class="vide-case" style="${pos}">${ico("plus")}</div>`;
+        return;
+      }
+      const lignes = plats.map(x => {
+        const kc = x[2] == null ? `<b>?</b> à compléter` : `<b>${nb(x[2])}</b> kcal${large && x[3] != null ? ` · <span class="p">${x[3]} g prot.</span>` : ""}`;
+        return `<div class="plat"><div class="nom">${x[1]}</div><div class="kc">${kc}</div></div>`;
+      }).join("");
+      const ajout = j.auj && i === 1 ? `<span class="ajout">${ico("plus")}Ajouter</span>` : "";
+      g += `<div class="case" style="${pos};--papier:${PAP[i]}">${lignes}${ajout}</div>`;
+    });
+  });
+  g += `</div>`;
+  const mini = J.map(j => `<i class="${j.auj ? "auj" : ""}${kcalJ(j) ? "" : " zero"}" style="height:${Math.round(kcalJ(j) / MAX * 40)}px"></i>`).join("");
+  const bande = `<div class="bande">
+    <div class="stat"><small>Total de la semaine</small><b>${nb(TOT)} <span>kcal</span></b></div>
+    <div class="stat"><small>Moyenne par jour prévu (${remplis.length} jours)</small><b>${nb(MOY)} <span>kcal</span></b></div>
+    <div class="stat prot"><small>Protéines</small><b>${PROT} g <span>soit ${Math.round(PROT / remplis.length)} g par jour</span></b></div>
+    <div class="stat"><small>À compléter</small><span class="lien">1 ligne sans calories</span></div>
+    <div class="barres-mini" title="Calories par jour">${mini}</div>
+  </div>`;
+  return `<div class="pc auto${large ? " l1650" : ""}">${menu()}<div class="contenu">${haut(actionsStd)}${bande}${g}</div><div class="pli"><span>bas de l'écran</span></div></div>`;
+}
+
+// ----- Piste 2 -----
+function piste2(large) {
+  const jour = J[1];
+  const jours = J.map(j => {
+    const vide = !j.e.length, creneaux = new Set(j.e.map(x => x[0])).size;
+    return `<div class="jour-l${j.auj ? " choisi" : ""}">${bague(40, partProt(j), "", vide)}<div><b>${j.l} ${j.d}</b><small>${vide ? "rien de prévu" : `${creneaux} créneaux · ${nb(kcalJ(j))} kcal`}</small></div></div>`;
+  }).join("");
+  const heros = `<div class="heros">
+    ${bague(140, partProt(jour), `<div class="centre total"><div><b>${nb(kcalJ(jour))}</b><small>kcal</small></div></div>`)}
+    <div><h4>Mardi 8 décembre <span class="etiq-auj" style="font-size:13px">Aujourd'hui</span></h4>
+      <div class="legende">
+        <span><i style="background:var(--prot)"></i>Protéines <b>${protJ(jour)} g</b> <span class="note">${partProt(jour)} % des calories</span></span>
+        <span><i style="background:var(--gris-anneau)"></i>Le reste <span class="note">glucides et lipides, pas encore détaillés</span></span>
+        <span class="note">${jour.e.length} plats dans 4 créneaux</span>
+      </div></div>
+  </div>`;
+  const tickets = S.map((n, i) => {
+    const plats = jour.e.filter(x => x[0] === i);
+    const t = plats.reduce((s, x) => s + (x[2] || 0), 0);
+    const lignes = plats.map(x => {
+      const photo = x[4] ? `<div class="centre"><img src="img/${x[4]}.jpg" alt=""></div>` : `<div class="centre">${ico(x[6] ? "pomme" : "couverts")}</div>`;
+      const p = x[2] && x[3] != null ? Math.round(x[3] * 4 / x[2] * 100) : 0;
+      const parts = x[6] ? "ligne libre" : (x[5] && x[5] !== 1 ? `${nb(x[5])} parts` : "1 part");
+      const prot = x[3] != null ? ` · <span class="p">${x[3]} g prot.</span>` : "";
+      return `<div class="plat-r">${bague(50, p, photo, x[3] == null)}<div><div class="n">${x[1]}</div><div class="d">${parts}${prot}</div></div><div class="k"><b>${nb(x[2])}</b><small>kcal</small></div></div>`;
+    }).join("");
+    return `<div class="ticket" style="--papier:${PAP[i]}"><div class="t-tete"><h5>${n}</h5><span>${nb(t)} kcal</span></div>${lignes}<span class="ajout-t">${ico("plus")}Ajouter ${i === 0 ? "au petit-déj" : i === 1 ? "au midi" : i === 2 ? "à la collation" : "au soir"}</span></div>`;
+  }).join("");
+  const hMax = 130;
+  const histo = J.map(j => `<div class="col${j.auj ? " auj" : ""}${kcalJ(j) === MAX ? " max" : ""}${kcalJ(j) ? "" : " zero"}"><em>${kcalJ(j) ? nb(kcalJ(j)) : "–"}</em><i style="height:${Math.round(kcalJ(j) / MAX * hMax)}px"></i><u>${j.c.slice(0, 3)}</u></div>`).join("");
+  const moyPx = Math.round(MOY / MAX * hMax) + 22;
+  const semaine = `<div class="panneau semaine">
+    <div class="s-tete"><h4>La semaine</h4><small>7 – 13 déc.</small></div>
+    <div><div class="gros">${nb(TOT)} <span>kcal</span></div><p class="sous">${nb(MOY)} kcal par jour prévu (${remplis.length} jours)</p></div>
+    <div class="histo">${histo}<div class="moy" style="bottom:${moyPx}px"><span>moy.</span></div></div>
+    <div class="bloc-s"><h6>Protéines</h6><div class="gros" style="font-size:24px;color:var(--prot-texte)">${PROT} g</div><p class="sous">${Math.round(PROT / remplis.length)} g par jour prévu</p></div>
+    <div class="bloc-s"><h6>Par créneau</h6>${S.map((n, i) => `<div class="ligne-s"><i style="background:${PAP[i]}"></i>${n}<b>${nb(totCreneau(i))} kcal</b></div>`).join("")}</div>
+    <div class="alerte-s">${ico("alerte")}<span>Jeudi, collation : « Goûter chez Mamie » sans calories, non compté. <span class="lien">Compléter</span></span></div>
+  </div>`;
+  return `<div class="pc${large ? " l1650" : ""}">${menu()}<div class="contenu">${haut(`<span class="btn principal">${ico("plus")}Ajouter une ligne</span><span class="btn">${ico("copie")}Copier ce jour</span><span class="btn icone" title="Partager">${ico("partage")}</span><span class="btn icone" title="Réglages du planning">${ico("reglages")}</span>`)}<div class="p2"><div class="panneau jours">${jours}</div><div class="centre-p2">${heros}<div class="tickets">${tickets}</div></div>${semaine}</div></div></div>`;
+}
+
+const fig = (html, titre, texte) => `<figure>${html}<figcaption><b>${titre}</b>${texte}</figcaption></figure>`;
+document.getElementById("p1-1650").innerHTML = fig(piste1(true), "PC à 1 650 px (ton écran)",
+  "Colonnes d'environ 180 px : chaque plat montre ses calories et ses protéines. Mercredi est chargé (6 plats, dont 3 le soir) : sa bande « Soir » est plus haute pour toute la semaine. Dimanche est vide : rond en tirets, « rien de prévu » et un lien pour y copier un jour. Jeudi a une ligne libre sans calories (« ? à compléter ») et le dit sous son total. Au survol, une case pleine montre « + Ajouter » (mardi midi) et une case vide montre le nom de son créneau (mercredi collation).");
+document.getElementById("p1-1440").innerHTML = fig(piste1(false), "PC à 1 440 px",
+  "Le trait tomate marque le bas de l'écran : une semaine chargée comme celle-ci dépasse à peine, la page défile de quelques pixels. Même grille, colonnes d'environ 140 px : les noms passent sur deux lignes (puis « … »), les protéines de chaque plat disparaissent et restent dans l'en-tête du jour. Cliquer sur un plat ouvre la fenêtre de modification actuelle ; cliquer sur l'en-tête d'un jour ouvre ce jour (ajout, copie).");
+document.getElementById("p2-1650").innerHTML = fig(piste2(true), "PC à 1 650 px (ton écran)",
+  "Mardi choisi (contour tomate). Chaque plat a son petit anneau avec sa photo (ou l'icône des couverts, ou la pomme pour une ligne libre ; tirets si les protéines sont inconnues), ses parts, ses protéines et ses calories. Chaque ticket a son propre « Ajouter au… ». À droite, la semaine : total, barres avec la ligne de moyenne, protéines, total par créneau, la ligne à compléter.");
+document.getElementById("p2-1440").innerHTML = fig(piste2(false), "PC à 1 440 px",
+  "Même chose en plus serré : les colonnes de gauche et de droite gardent leur largeur, c'est le jour du centre qui rétrécit.");
+</script>
+</body>
+</html>

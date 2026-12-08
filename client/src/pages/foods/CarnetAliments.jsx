@@ -1,26 +1,62 @@
+import { Plus } from 'lucide-react';
+import { Link } from 'react-router';
 import MesAliments from '../../components/foods/MesAliments.jsx';
 import SouventUtilises from '../../components/foods/SouventUtilises.jsx';
 import VusRecemment from '../../components/foods/VusRecemment.jsx';
-import { useFrequentFoods, useMyFoodsPreview } from '../../hooks/foods/useCarnetAliments.js';
+import Bouton from '../../components/ui/Bouton.jsx';
+import EtatVide from '../../components/ui/EtatVide.jsx';
 import { useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 
 // « Le carnet » : ce qu'on voit avant de taper une recherche. Les aliments vus récemment (gardés dans ce
 // navigateur, tenus par la page), mes aliments perso, ceux qui reviennent le plus dans mes recettes.
-// PC : `onOpen(id)` ouvre l'aperçu à droite ; `serre` : l'aperçu est ouvert, la page est plus étroite (une seule colonne).
-export default function CarnetAliments({ vus, onOpen, serre = false }) {
+// Les données viennent de la page (elle en tire aussi l'aperçu par défaut) : `vus`, `mes`, `souvent`.
+// PC : `onOpen(id)` ouvre l'aperçu à droite, `choisieId` est l'aliment affiché dans l'aperçu.
+// Les sections se suivent sur toute la largeur (le carnet ne laisse pas de trou, même avec peu de données).
+export default function CarnetAliments({ vus, mes, souvent, onOpen, choisieId = null }) {
   const desktop = useIsDesktop();
-  const mes = useMyFoodsPreview();
-  const souvent = useFrequentFoods();
+  const vide =
+    !mes.loading &&
+    !souvent.loading &&
+    !mes.error &&
+    !souvent.error &&
+    vus.items.length === 0 &&
+    mes.items.length === 0 &&
+    souvent.items.length === 0;
+
+  if (desktop && vide) return <Accueil />;
+
+  if (!desktop) {
+    return (
+      <div className="space-y-4">
+        <VusRecemment items={vus.items} onClear={vus.clear} />
+        <div className="space-y-4">
+          <MesAliments {...mes} desktop={false} />
+          <SouventUtilises {...souvent} desktop={false} />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4 lg:space-y-5">
-      <VusRecemment items={vus.items} onClear={vus.clear} onOpen={onOpen} serre={serre} />
-      <div
-        className={`space-y-4 lg:grid lg:items-start lg:gap-5 lg:space-y-0 ${serre ? '' : 'lg:grid-cols-2'}`}
-      >
-        <MesAliments {...mes} desktop={desktop} onOpen={onOpen} />
-        <SouventUtilises {...souvent} desktop={desktop} onOpen={onOpen} />
-      </div>
+    <div className="space-y-5">
+      <VusRecemment items={vus.items} onClear={vus.clear} onOpen={onOpen} choisieId={choisieId} />
+      <SouventUtilises {...souvent} desktop onOpen={onOpen} choisieId={choisieId} />
+      <MesAliments {...mes} desktop onOpen={onOpen} choisieId={choisieId} />
     </div>
+  );
+}
+
+// PC, carnet tout neuf : ni aliment vu, ni aliment perso, ni recette. Un accueil qui occupe la largeur.
+function Accueil() {
+  return (
+    <EtatVide
+      titre="Ton carnet est vide pour l’instant"
+      texte="Tu n’as pas encore créé d’aliment. Cherche-en un dans la barre ci-dessus (Ciqual, Open Food Facts) ou crée celui que tu ne trouves nulle part : les aliments que tu ouvres et ceux de tes recettes apparaîtront ici."
+    >
+      <Bouton as={Link} to="/aliments/nouveau">
+        <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
+        Créer un aliment
+      </Bouton>
+    </EtatVide>
   );
 }

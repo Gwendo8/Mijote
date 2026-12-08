@@ -30,3 +30,7 @@ export const removeFoodCorrection = (id) =>
 // Les aliments que j'utilise le plus dans mes recettes et idées, et les recettes qui utilisent un aliment.
 export const listFrequentFoods = ({ limit } = {}) => apiFetch(`/foods/frequent${query({ limit })}`);
 export const listFoodRecipes = (id) => apiFetch(`/foods/${id}/recipes`);
+
+// Les aliments déjà choisis pour le mot d'une ligne d'ingrédient (« 400 g de pois chiches » → « pois chiche »).
+// `q` : la ligne telle qu'elle est tapée. Réponse : { word, unique, choices: [{ food, uses, lastUsedAt }] }.
+export const getFoodChoices = (q) => apiFetch(`/foods/choices${query({ q })}`);

@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Copy, Plus, Share2, SlidersHorizontal, Users } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import ActionsJour from '../../components/planning/ActionsJour.jsx';
+import BandeauSemaine from '../../components/planning/BandeauSemaine.jsx';
 import BarreJours from '../../components/planning/BarreJours.jsx';
 import FenetreAjoutPlat from '../../components/planning/FenetreAjoutPlat.jsx';
 import FenetreCopierJour from '../../components/planning/FenetreCopierJour.jsx';
+import FenetreCopierVersJour from '../../components/planning/FenetreCopierVersJour.jsx';
+import GrilleSemaine from '../../components/planning/GrilleSemaine.jsx';
 import FenetreModifierPlat from '../../components/planning/FenetreModifierPlat.jsx';
 import FenetrePartagePlanning from '../../components/planning/FenetrePartagePlanning.jsx';
-import ListeJoursPc from '../../components/planning/ListeJoursPc.jsx';
 import NavigationSemaine from '../../components/planning/NavigationSemaine.jsx';
 import ResumeJour from '../../components/planning/ResumeJour.jsx';
 import ResumeSemaine from '../../components/planning/ResumeSemaine.jsx';
@@ -32,8 +35,8 @@ function dayFrom(params) {
   return j && ISO.test(j) && toIso(parseIso(j)) === j ? j : today();
 }
 
-// Planning de la semaine. Téléphone : barre des 7 jours puis le ticket du jour. PC (version A) : mini-tickets des
-// jours à gauche, ticket du jour au centre, actions et résumé de la semaine à droite.
+// Planning de la semaine. Téléphone : barre des 7 jours puis le ticket du jour. PC (variante 21, piste 1) : bandeau
+// de la semaine, puis la semaine entière en 7 colonnes (créneaux en bandes), pleine largeur.
 // Planning d'une autre personne (`/planning/partages/:userId`, `partage`) : même écran en lecture seule, sans
 // aucun bouton d'ajout, de modification, de copie ni de partage.
 export default function PlanningPage({ partage = false }) {
@@ -44,9 +47,13 @@ export default function PlanningPage({ partage = false }) {
   const date = dayFrom(params);
   const monday = mondayOf(date);
   const { week, loading, error, reload } = usePlanningWeek(monday, partage ? ownerId : undefined);
-  const [adding, setAdding] = useState(false);
+  // adding : { date, slotId } (créneau proposé) ; copying : le jour à copier ; copyingInto : le jour vide à remplir (PC) ;
+  // dayActions : le jour dont on ouvre les actions (PC, clic sur l'en-tête d'une colonne)
+  const [adding, setAdding] = useState(null);
   const [editing, setEditing] = useState(null);
-  const [copying, setCopying] = useState(false);
+  const [copying, setCopying] = useState(null);
+  const [copyingInto, setCopyingInto] = useState(null);
+  const [dayActions, setDayActions] = useState(null);
   const [sharing, setSharing] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -55,12 +62,17 @@ export default function PlanningPage({ partage = false }) {
   const day = week?.days.find((d) => d.date === date);
   const slots = week?.slots ?? [];
   // Créneau proposé : le premier qui n'a encore rien ce jour-là
-  const libre = slots.find((s) => !day?.entries.some((e) => e.slotId === s.id)) ?? slots[0];
+  const creneauLibre = (jour) =>
+    slots.find((s) => !jour?.entries.some((e) => e.slotId === s.id)) ?? slots[0];
+  const ajouter = (jour, slotId) =>
+    setAdding({ date: jour.date, slotId: slotId ?? creneauLibre(jour)?.id });
 
   const closeWindow = (message) => {
-    setAdding(false);
+    setAdding(null);
     setEditing(null);
-    setCopying(false);
+    setCopying(null);
+    setCopyingInto(null);
+    setDayActions(null);
     setNotice(message || '');
   };
 
@@ -75,10 +87,10 @@ export default function PlanningPage({ partage = false }) {
   const boutonCopie = (
     <Bouton
       type="contour"
-      onClick={() => setCopying(true)}
+      onClick={() => setCopying(date)}
       disabled={!week || jourVide}
       title={jourVide ? 'Ce jour est vide : rien à copier' : undefined}
-      className="w-full"
+      className={isDesktop ? '' : 'w-full'}
     >
       <Copy size={16} strokeWidth={1.8} aria-hidden="true" />
       Copier ce jour
@@ -98,9 +110,9 @@ export default function PlanningPage({ partage = false }) {
   const boutonAjout = (
     <Bouton
       type="principal"
-      onClick={() => setAdding(true)}
+      onClick={() => ajouter(day ?? { date, entries: [] })}
       disabled={!week || slots.length === 0}
-      className="w-full"
+      className={isDesktop ? '' : 'w-full'}
     >
       <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
       Ajouter une ligne
@@ -111,6 +123,12 @@ export default function PlanningPage({ partage = false }) {
     <div>
       <EnTetePage titre={titre} retour={partage}>
         {isDesktop && <NavigationSemaine monday={monday} onMove={move} />}
+        {isDesktop && !partage && (
+          <>
+            {boutonAjout}
+            {boutonCopie}
+          </>
+        )}
         {!partage && (
           <>
             <button
@@ -167,19 +185,28 @@ export default function PlanningPage({ partage = false }) {
         </div>
       )}
 
-      {week && day && isDesktop && (
-        <div className="grid grid-cols-[250px_minmax(0,1fr)_250px] items-start gap-x-6.5">
-          <ListeJoursPc days={week.days} selected={date} onSelect={select} />
-          <div>
-            <ResumeJour day={day} grand />
-            <TicketJour key={date} day={day} slots={slots} onOpenEntry={onOpenEntry} />
-          </div>
-          <div className="space-y-3">
-            {!partage && boutonAjout}
-            {!partage && boutonCopie}
-            <ResumeSemaine week={week} selected={date} />
-            {lienPartages}
-          </div>
+      {week && isDesktop && (
+        <div className="space-y-4.5">
+          <BandeauSemaine week={week} aujourdhui={today()} />
+          <GrilleSemaine
+            key={monday}
+            week={week}
+            slots={slots}
+            aujourdhui={today()}
+            onAdd={
+              partage
+                ? undefined
+                : (iso, slotId) =>
+                    ajouter(
+                      week.days.find((d) => d.date === iso),
+                      slotId,
+                    )
+            }
+            onOpenEntry={onOpenEntry}
+            onOpenDay={partage ? undefined : setDayActions}
+            onCopyInto={partage ? undefined : setCopyingInto}
+          />
+          <div>{lienPartages}</div>
         </div>
       )}
 
@@ -191,24 +218,53 @@ export default function PlanningPage({ partage = false }) {
 
       {!partage && adding && week && (
         <FenetreAjoutPlat
-          date={date}
+          date={adding.date}
           slots={slots}
-          slotId={libre?.id}
+          slotId={adding.slotId}
           userId={user?.id}
           onAdded={reload}
           onClose={closeWindow}
         />
       )}
+      {!partage && dayActions && week && (
+        <ActionsJour
+          date={dayActions}
+          vide={(week.days.find((d) => d.date === dayActions)?.entries.length ?? 0) === 0}
+          onAdd={() => {
+            const cible = week.days.find((d) => d.date === dayActions);
+            setDayActions(null);
+            ajouter(cible);
+          }}
+          onCopy={() => {
+            setCopying(dayActions);
+            setDayActions(null);
+          }}
+          onClose={() => closeWindow('')}
+        />
+      )}
+      {!partage && copyingInto && week && (
+        <FenetreCopierVersJour
+          toDate={copyingInto}
+          days={week.days}
+          onDone={(count, from) => {
+            reload();
+            closeWindow(
+              `${count} ${count > 1 ? 'lignes copiées' : 'ligne copiée'} depuis le ${jourComplet(from)}.`,
+            );
+          }}
+          onClose={() => closeWindow('')}
+        />
+      )}
       {!partage && editing && week && (
         <FenetreModifierPlat entry={editing} slots={slots} onSaved={reload} onClose={closeWindow} />
       )}
-      {!partage && copying && day && (
+      {!partage && copying && week && (
         <FenetreCopierJour
-          fromDate={date}
+          fromDate={copying}
           onDone={(count) => {
             reload();
             closeWindow(
-              `${count} ${count > 1 ? 'lignes copiées' : 'ligne copiée'} depuis le ${jourComplet(date)}.`,
+              `${count} ${count > 1 ? 'lignes copiées' : 'ligne copiée'} depuis le ${jourComplet(copying)}.`,
             );
           }}
           onClose={() => closeWindow('')}

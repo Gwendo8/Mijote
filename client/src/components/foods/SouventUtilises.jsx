@@ -2,11 +2,19 @@ import MessageErreur from '../ui/MessageErreur.jsx';
 import LigneCompacte from './LigneCompacte.jsx';
 
 const NB_TEL = 3;
-const NB_PC = 6;
+const NB_PC = 12;
 
 // « Souvent dans tes recettes » : les aliments que je mets le plus dans mes recettes et assiettes.
 // `items` : [{ food, uses }] de l'API, déjà du plus utilisé au moins utilisé.
-export default function SouventUtilises({ items, loading, error, desktop, onOpen }) {
+// PC : place principale du carnet, en deux colonnes. `choisieId` : l'aliment de l'aperçu.
+export default function SouventUtilises({
+  items,
+  loading,
+  error,
+  desktop,
+  onOpen,
+  choisieId = null,
+}) {
   const montres = items.slice(0, desktop ? NB_PC : NB_TEL);
   return (
     <section
@@ -23,12 +31,13 @@ export default function SouventUtilises({ items, loading, error, desktop, onOpen
           Les aliments que tu relies à tes recettes et à tes assiettes apparaîtront ici.
         </p>
       )}
-      <ul>
+      <ul className="lg:grid lg:grid-cols-2 lg:gap-x-10">
         {montres.map(({ food, uses }) => (
           <LigneCompacte
             key={food.id}
             food={food}
             onOpen={onOpen}
+            choisie={food.id === choisieId}
             detail={`${desktop ? 'dans ' : ''}${uses} ${uses > 1 ? 'recettes' : 'recette'}`}
           />
         ))}

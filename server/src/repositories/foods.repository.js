@@ -206,3 +206,19 @@ export const updateById = (id, data, options = {}) =>
   Food.update(data, { where: { id }, ...options });
 export const archiveMany = (ids, options = {}) =>
   Food.update({ archivedAt: new Date() }, { where: { id: ids }, ...options });
+
+// ---------- Choix passés pour un mot d'ingrédient ----------
+
+// Toutes MES lignes d'ingrédient reliées à un aliment non archivé : texte de la ligne, aliment, recette, date.
+// Le « mot » est calculé en JavaScript (utils/ingredient-word.js) : une personne a peu de recettes.
+// `createdAt` = dernière écriture de la ligne (les lignes sont réécrites à chaque enregistrement de la recette).
+export const findMyLinkedIngredients = (userId) =>
+  RecipeIngredient.findAll({
+    attributes: ['label', 'foodId', 'recipeId', 'createdAt'],
+    where: { foodId: { [Op.ne]: null } },
+    include: [
+      { model: Recipe, as: 'recipe', required: true, attributes: [], where: { ownerId: userId } },
+      { model: Food, as: 'food', required: true, attributes: [], where: { archivedAt: null } },
+    ],
+    raw: true,
+  });

@@ -20,6 +20,7 @@ import ChampRecherche from './ChampRecherche.jsx';
 // `demanderPoids` (« Relier ») : sans calcul possible, un message demande le poids réel.
 // Avec `quantite` (lue dans le texte d'une ligne, voir utils/quantites.js), le choix de l'aliment remplit les grammes
 // tout seul quand le calcul est possible (« 20 cl » de lait, « 2 œufs ») : la case reste modifiable.
+// `initialQuery` : recherche déjà écrite ; `initialFood` : aliment déjà choisi (on ne change alors que le poids).
 // Il cherche dans tout (Ciqual, Open Food Facts en cache, mes aliments). Il ne crée rien et n'appelle pas l'API
 // lui-même : la recherche passe par `useFoodSearch`.
 export default function SelecteurAliment({
@@ -28,12 +29,15 @@ export default function SelecteurAliment({
   initialGrams = '100',
   quantite = null,
   demanderPoids = false,
+  initialQuery = '',
+  initialFood = null,
 }) {
-  const [q, setQ] = useState('');
-  const [food, setFood] = useState(null);
+  const [q, setQ] = useState(initialQuery);
+  const [food, setFood] = useState(initialFood);
   const [gramsText, setGramsText] = useState(initialGrams);
   const [gramsError, setGramsError] = useState('');
-  const [calcul, setCalcul] = useState(null); // grammes calculés d'après la ligne, ou null
+  // grammes calculés d'après la ligne, ou null
+  const [calcul, setCalcul] = useState(() => calculerGrammes(quantite, initialFood?.measures));
   const search = useFoodSearch(useDebounced(q), 'all');
 
   function choose(item) {

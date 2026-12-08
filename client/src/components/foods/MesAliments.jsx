@@ -10,8 +10,17 @@ const petit = 'min-h-10 px-3 text-ui';
 const NB_TEL = 3;
 
 // « Mes aliments » avant toute recherche : les aliments que j'ai créés.
-// Téléphone : trois lignes compactes et « Voir les N » ; PC : tout l'aperçu, avec la barre de répartition.
-export default function MesAliments({ items, total, loading, error, desktop, onOpen }) {
+// Téléphone : trois lignes compactes et « Voir les N » ; PC : tout l'aperçu en deux colonnes, avec la barre de
+// répartition, et un simple bandeau (pas un grand cadre vide) tant qu'on n'a rien créé.
+export default function MesAliments({
+  items,
+  total,
+  loading,
+  error,
+  desktop,
+  onOpen,
+  choisieId = null,
+}) {
   const montres = desktop ? items : items.slice(0, NB_TEL);
   const creer = (
     <Bouton as={Link} to="/aliments/nouveau" type="contour" className={petit}>
@@ -19,6 +28,25 @@ export default function MesAliments({ items, total, loading, error, desktop, onO
       {desktop ? 'Créer' : 'Créer un aliment'}
     </Bouton>
   );
+
+  if (desktop && !loading && !error && items.length === 0) {
+    return (
+      <section
+        aria-labelledby="mes-aliments"
+        className="flex items-center justify-between gap-6 rounded-panneau bg-surface px-5 py-3 text-encre"
+      >
+        <div className="min-w-0">
+          <h2 id="mes-aliments" className="text-ticket-titre-pc font-bold">
+            Mes aliments
+          </h2>
+          <p className="text-ui text-encre-2">
+            Tu n’as pas encore créé d’aliment. Ajoute celui que tu ne trouves nulle part ailleurs.
+          </p>
+        </div>
+        {creer}
+      </section>
+    );
+  }
 
   return (
     <section
@@ -50,7 +78,7 @@ export default function MesAliments({ items, total, loading, error, desktop, onO
       )}
       {items.length > 0 && (
         <>
-          <ul>
+          <ul className="lg:grid lg:grid-cols-2 lg:gap-x-10">
             {montres.map((food) =>
               desktop ? (
                 <LigneAliment
@@ -59,6 +87,7 @@ export default function MesAliments({ items, total, loading, error, desktop, onO
                   origine={false}
                   largeurBarre={90}
                   onOpen={onOpen}
+                  choisie={food.id === choisieId}
                 />
               ) : (
                 <LigneCompacte key={food.id} food={food} />

@@ -12,6 +12,10 @@ export async function listFrequent(req, res) {
   res.json(await foodsService.listFrequent(req.user.id, req.validated.query));
 }
 
+export async function listChoices(req, res) {
+  res.json(await foodsService.listChoices(req.user.id, req.validated.query));
+}
+
 export async function listMyRecipes(req, res) {
   res.json(await foodsService.listMyRecipes(req.user.id, req.validated.params.id));
 }

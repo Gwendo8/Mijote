@@ -2,9 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 import { CircleAlert, Plus, X } from 'lucide-react';
 import { emptyStep, oneLine } from '../../utils/recipes.js';
 import Bouton from '../ui/Bouton.jsx';
-import Ticket, { TicketEntete, TicketTirets } from '../ui/Ticket.jsx';
 
-// L'éditeur d'étapes : un ticket « ÉTAPES », un champ par étape (« Étape 1 », « Étape 2 »…).
+// Le contenu de la partie « Étapes » : un champ par étape (« Étape 1 », « Étape 2 »…).
 // Une étape peut être longue (le champ a plusieurs lignes) mais ne contient jamais de retour à la ligne.
 // `steps` : [{ key, text }] ; `error` : message de l'API ou de la vérification.
 export default function ChampsEtapes({ steps, onChange, error }) {
@@ -13,9 +12,7 @@ export default function ChampsEtapes({ steps, onChange, error }) {
   const remove = (key) => onChange(steps.filter((step) => step.key !== key));
 
   return (
-    <Ticket aere>
-      <TicketEntete titre="Étapes" sousTitre="une par champ" as="h2" />
-      <TicketTirets />
+    <>
       {steps.length === 0 && (
         <p className="py-2 text-center font-text text-lecture text-encre-2">
           Aucune étape pour l’instant.
@@ -45,7 +42,6 @@ export default function ChampsEtapes({ steps, onChange, error }) {
           </li>
         ))}
       </ul>
-      <TicketTirets />
       {error && (
         <p role="alert" className="mb-3 flex items-start gap-1.5 font-text text-ui text-erreur">
           <CircleAlert size={14} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -56,7 +52,7 @@ export default function ChampsEtapes({ steps, onChange, error }) {
         <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
         Ajouter une étape
       </Bouton>
-    </Ticket>
+    </>
   );
 }
 

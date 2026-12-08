@@ -6,6 +6,7 @@ import { validate } from '../middlewares/validate.js';
 import { idParams, pageQuery } from '../schemas/common.schema.js';
 import {
   barcodeParams,
+  choicesQuery,
   frequentQuery,
   createFoodBody,
   offSearchQuery,
@@ -27,6 +28,7 @@ router.get(
   controller.getByBarcode,
 );
 router.get('/off/search', offLimiter, validate({ query: offSearchQuery }), controller.searchOff);
+router.get('/choices', validate({ query: choicesQuery }), controller.listChoices);
 router.get('/:id/recipes', validate({ params: idParams }), controller.listMyRecipes);
 router.get('/:id', validate({ params: idParams }), controller.get);
 router.post('/', validate({ body: createFoodBody }), controller.create);

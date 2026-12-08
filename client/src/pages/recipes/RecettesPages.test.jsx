@@ -236,28 +236,30 @@ describe('Recettes, création', () => {
       (await screen.findAllByRole('button', { name: 'Enregistrer la recette' })).at(-1),
     );
     expect(await screen.findByText('Le titre est obligatoire')).toBeInTheDocument();
-    expect(screen.getByText('Écris l’ingrédient ou choisis un aliment')).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
     await expectNoA11yViolations(container);
   });
 
-  it('relie un ingrédient écrit à la main à un aliment, sans envoyer la recette', async () => {
+  it('change l’aliment d’une ligne par la feuille, sans envoyer la recette', async () => {
     const fetchMock = mockApi({
       ...base,
       'GET /recipes/12': { body: detail() },
+      'GET /foods/choices?q=1+poivron': { body: { word: 'poivron', unique: false, choices: [] } },
       'GET /foods?q=oeuf&limit=50': { body: { items: [food], total: 1 } },
     });
     renderApp('/recettes/12/modifier');
     expect(await screen.findByLabelText('Ingrédient 2')).toHaveValue('1 poivron');
-    await userEvent.click(screen.getByRole('button', { name: 'Relier' }));
-    const fenetre = await screen.findByRole('dialog', { name: 'Relier à un aliment' });
+    await userEvent.click(screen.getByRole('button', { name: /à préciser/ }));
+    const fenetre = await screen.findByRole('dialog', {
+      name: /Quel aliment pour « 1 poivron » ?/,
+    });
+    await userEvent.clear(within(fenetre).getByLabelText('Chercher un aliment'));
     await userEvent.type(within(fenetre).getByLabelText('Chercher un aliment'), 'oeuf');
     await userEvent.click(await within(fenetre).findByRole('button', { name: /Œuf entier/ }));
-    // Poids impossible à calculer ici (pas de mesures dans l'aliment imité) : la case est vide, on la remplit
     await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '120');
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Relier' }));
-    await waitFor(() => expect(screen.getAllByText(/Relié à « Œuf entier, cru »/)).toHaveLength(2));
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Garder cet aliment' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Œuf entier, cru')).toHaveLength(2);
     expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'PUT')).toBe(false);
   });
 
@@ -269,8 +271,7 @@ describe('Recettes, création', () => {
     });
     renderApp('/recettes/nouveau');
     await userEvent.type(await screen.findByLabelText('Titre'), 'Shakshuka');
-    await userEvent.type(screen.getByLabelText('Ingrédient 1'), '2 carottes');
-    await userEvent.type(screen.getByLabelText('Grammes de l’ingrédient 1'), '200');
+    await userEvent.type(screen.getByLabelText('Ingrédient 1'), '200 g de carottes');
     await userEvent.click(screen.getByRole('button', { name: 'Végé' }));
     await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer la recette' }).at(-1));
     expect(await screen.findByText('Recette enregistrée.')).toBeInTheDocument();
@@ -284,7 +285,7 @@ describe('Recettes, création', () => {
       sharedWith: [],
     });
     expect(body.ingredients).toEqual([
-      { label: '2 carottes', foodId: null, grams: 200, isNegligible: false },
+      { label: '200 g de carottes', foodId: null, grams: null, isNegligible: false },
     ]);
   });
 
@@ -297,8 +298,7 @@ describe('Recettes, création', () => {
     });
     renderApp('/recettes/nouveau');
     await userEvent.type(await screen.findByLabelText('Titre'), 'Soupe');
-    await userEvent.type(screen.getByLabelText('Ingrédient 1'), 'eau');
-    await userEvent.type(screen.getByLabelText('Grammes de l’ingrédient 1'), '5');
+    await userEvent.type(screen.getByLabelText('Ingrédient 1'), 'une pincée de sel');
     await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer la recette' }).at(-1));
     expect(await screen.findByText('Les grammes sont trop élevés')).toBeInTheDocument();
   });
@@ -513,128 +513,5 @@ describe('Recettes, étapes du formulaire', () => {
     const etape = screen.getByLabelText('Étape 1');
     expect(position(titre)(ingredient) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(position(ingredient)(etape) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-});
-
-describe('Recettes, relier une ligne avec ses quantités', () => {
-  beforeEach(() => setDesktop(false));
-
-  const aliment = (id, name, measures) => ({ ...food, id, name, measures });
-  const lait = aliment(2, 'Lait demi-écrémé', {
-    gramsPerMl: 1.031,
-    gramsPerMlSource: 'reference',
-    pieceGrams: null,
-    source: 'USDA FoodData Central',
-  });
-  const oeuf = aliment(1, 'Œuf entier, cru', {
-    gramsPerMl: 1,
-    gramsPerMlSource: 'water',
-    pieceGrams: 50,
-    pieceLabel: '1 œuf (gros)',
-    source: 'USDA FoodData Central',
-  });
-  const thon = aliment(3, 'Thon au naturel', {
-    gramsPerMl: 1,
-    gramsPerMlSource: 'water',
-    pieceGrams: null,
-    source: null,
-  });
-  const draft = {
-    title: 'Test',
-    description: null,
-    instructions: 'a',
-    servings: 2,
-    prepTimeMinutes: null,
-    cookTimeMinutes: null,
-    sourceUrl: null,
-    imageUrl: null,
-    ingredients: [{ label: '20 cl de lait' }, { label: '2 œufs' }, { label: '1 boîte de thon' }],
-  };
-
-  async function ouvrir() {
-    const fetchMock = mockApi({
-      ...base,
-      'POST /recipes/import': { body: draft },
-      'POST /recipes': { status: 201, body: detail() },
-      'GET /recipes/12': { body: detail() },
-      'GET /foods?q=lait&limit=50': { body: { items: [lait], total: 1 } },
-      'GET /foods?q=oeuf&limit=50': { body: { items: [oeuf], total: 1 } },
-      'GET /foods?q=thon&limit=50': { body: { items: [thon], total: 1 } },
-    });
-    renderApp('/recettes/importer');
-    await userEvent.type(await screen.findByLabelText('Lien de la recette'), 'https://site.fr/r');
-    await userEvent.click(screen.getByRole('button', { name: 'Lire la recette' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Vérifier et enregistrer' }));
-    await screen.findByLabelText('Ingrédient 3');
-    return fetchMock;
-  }
-
-  async function relier(recherche, nom) {
-    await userEvent.click(screen.getAllByRole('button', { name: 'Relier' })[0]);
-    const fenetre = await screen.findByRole('dialog', { name: 'Relier à un aliment' });
-    await userEvent.type(within(fenetre).getByLabelText('Chercher un aliment'), recherche);
-    await userEvent.click(await within(fenetre).findByRole('button', { name: nom }));
-    return fenetre;
-  }
-
-  it('« 20 cl de lait » donne 206 g sans rien saisir', async () => {
-    const fetchMock = await ouvrir();
-    const fenetre = await relier('lait', /Lait demi/);
-    expect(within(fenetre).getByLabelText('Poids (g)')).toHaveValue('206');
-    expect(within(fenetre).getByText('20 cl → 206 g')).toBeInTheDocument();
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Relier' }));
-    expect(screen.getByLabelText('Grammes de l’ingrédient 1')).toHaveValue('206');
-    expect(
-      fetchMock.mock.calls.some(([url, o]) => o?.method === 'POST' && url.endsWith('/recipes')),
-    ).toBe(false);
-  });
-
-  it('« 2 œufs » donne 100 g sans saisie', async () => {
-    await ouvrir();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Relier' })[1]);
-    const fenetre = await screen.findByRole('dialog', { name: 'Relier à un aliment' });
-    await userEvent.type(within(fenetre).getByLabelText('Chercher un aliment'), 'oeuf');
-    await userEvent.click(await within(fenetre).findByRole('button', { name: /Œuf entier/ }));
-    expect(within(fenetre).getByLabelText('Poids (g)')).toHaveValue('100');
-    expect(within(fenetre).getByText('2 × 1 œuf (gros) = 100 g')).toBeInTheDocument();
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Relier' }));
-    expect(screen.getByLabelText('Grammes de l’ingrédient 2')).toHaveValue('100');
-    expect(screen.queryByText(/poids estimé/)).not.toBeInTheDocument();
-  });
-
-  it('« 1 boîte de thon » demande les grammes', async () => {
-    await ouvrir();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Relier' })[2]);
-    const fenetre = await screen.findByRole('dialog', { name: 'Relier à un aliment' });
-    await userEvent.type(within(fenetre).getByLabelText('Chercher un aliment'), 'thon');
-    await userEvent.click(await within(fenetre).findByRole('button', { name: /Thon/ }));
-    expect(within(fenetre).queryByText(/→/)).not.toBeInTheDocument();
-    expect(within(fenetre).getByLabelText('Poids (g)')).toHaveValue('');
-    expect(within(fenetre).getByRole('status')).toHaveTextContent(/indique le poids réel/);
-    // Sans poids, « Relier » refuse et le redemande
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Relier' }));
-    expect(
-      within(fenetre).getByText('Indique un poids en grammes, par exemple 150'),
-    ).toBeInTheDocument();
-    await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '140');
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Relier' }));
-    expect(screen.getByLabelText('Grammes de l’ingrédient 3')).toHaveValue('140');
-  });
-
-  it('un volume dont la densité est inconnue n’est pas pré-rempli : le poids réel est demandé', async () => {
-    await ouvrir();
-    await userEvent.clear(screen.getByLabelText('Ingrédient 1'));
-    await userEvent.type(screen.getByLabelText('Ingrédient 1'), '20 cl de truc');
-    await userEvent.click(screen.getAllByRole('button', { name: 'Relier' })[0]);
-    const fenetre = await screen.findByRole('dialog', { name: 'Relier à un aliment' });
-    await userEvent.type(within(fenetre).getByLabelText('Chercher un aliment'), 'oeuf');
-    await userEvent.click(await within(fenetre).findByRole('button', { name: /Œuf entier/ }));
-    expect(within(fenetre).getByRole('status')).toHaveTextContent(
-      /Je ne sais pas combien pèsent 20 cl de cet aliment \(environ 200 g si c’est comme de l’eau\)/,
-    );
-    expect(within(fenetre).getByLabelText('Poids (g)')).toHaveValue('');
-    await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '250');
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Relier' }));
-    expect(screen.getByLabelText('Grammes de l’ingrédient 1')).toHaveValue('250');
   });
 });

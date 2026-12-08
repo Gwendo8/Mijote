@@ -104,11 +104,8 @@ afterEach(() => {
   delete window.matchMedia;
 });
 
-describe.each([
-  ['téléphone', false],
-  ['PC', true],
-])('Planning, semaine (%s)', (_name, desktop) => {
-  beforeEach(() => setDesktop(desktop));
+describe('Planning, semaine (téléphone)', () => {
+  beforeEach(() => setDesktop(false));
 
   it('affiche le ticket du jour par créneau, son total et le résumé de la semaine', async () => {
     mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
@@ -134,35 +131,11 @@ describe.each([
     await expectNoA11yViolations(container);
   });
 
-  it('dit qu’une recette retirée garde ses dernières calories connues, comptées dans le total', async () => {
-    mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
-    renderApp('/planning?j=2026-11-16');
-    const ligne = await screen.findByRole('button', { name: 'Modifier : Soupe de la voisine' });
-    expect(ligne).toHaveTextContent('300');
-    expect(ligne).toHaveTextContent('recette retirée, dernières calories connues');
-  });
-
   it('montre un jour vide avec une phrase qui dit quoi faire', async () => {
     mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
     renderApp('/planning?j=2026-11-21');
     expect(await screen.findByText('Rien de prévu ce jour.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Ajouter une ligne/ })).toBeEnabled();
-  });
-
-  it('passe à la semaine suivante et la charge', async () => {
-    const fetchMock = mockApi({
-      ...base,
-      [SEMAINE]: { body: semaineType() },
-      'GET /planning?week=2026-11-23': { body: semaineType({ monday: '2026-11-23', entries: [] }) },
-    });
-    renderApp('/planning?j=2026-11-19');
-    await screen.findByText('jeudi 19 novembre');
-    await userEvent.click(screen.getByRole('button', { name: 'Semaine suivante' }));
-    expect(await screen.findByText('jeudi 26 novembre')).toBeInTheDocument();
-    expect(screen.getByText('Semaine du 23 au 29 novembre')).toBeInTheDocument();
-    expect(fetchMock.mock.calls.some(([url]) => url === '/api/planning?week=2026-11-23')).toBe(
-      true,
-    );
   });
 
   it('change de jour sans recharger la semaine', async () => {
@@ -176,6 +149,36 @@ describe.each([
       1,
     );
   });
+});
+
+describe.each([
+  ['téléphone', false],
+  ['PC', true],
+])('Planning, semaine (%s)', (_name, desktop) => {
+  beforeEach(() => setDesktop(desktop));
+
+  it('dit qu’une recette retirée garde ses dernières calories connues, comptées dans le total', async () => {
+    mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
+    renderApp('/planning?j=2026-11-16');
+    const ligne = await screen.findByRole('button', { name: 'Modifier : Soupe de la voisine' });
+    expect(ligne).toHaveTextContent('300');
+    expect(ligne).toHaveTextContent(/recette retirée/);
+  });
+
+  it('passe à la semaine suivante et la charge', async () => {
+    const fetchMock = mockApi({
+      ...base,
+      [SEMAINE]: { body: semaineType() },
+      'GET /planning?week=2026-11-23': { body: semaineType({ monday: '2026-11-23', entries: [] }) },
+    });
+    renderApp('/planning?j=2026-11-19');
+    await screen.findByRole('button', { name: 'Modifier : Overnight oats' });
+    await userEvent.click(screen.getByRole('button', { name: 'Semaine suivante' }));
+    expect(await screen.findByText('Semaine du 23 au 29 novembre')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/planning?week=2026-11-23')).toBe(
+      true,
+    );
+  });
 
   it('dit clairement quand le planning ne se charge pas, et permet de réessayer', async () => {
     let appels = 0;
@@ -187,26 +190,134 @@ describe.each([
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.queryByText('boum')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
-    expect(await screen.findByText('jeudi 19 novembre')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Modifier : Overnight oats' }),
+    ).toBeInTheDocument();
   });
 });
 
-describe('Planning, disposition PC', () => {
+describe('Planning, disposition PC (la semaine en 7 colonnes)', () => {
   beforeEach(() => setDesktop(true));
 
-  it('liste les jours à gauche avec leur total, « rien » pour un jour vide', async () => {
+  it('montre les 7 jours avec leur total, les créneaux en bandes et le bandeau de la semaine', async () => {
+    mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
+    const { container } = renderApp('/planning?j=2026-11-19');
+    const jeudi = await screen.findByRole('button', { name: 'Actions du jeudi 19 novembre' });
+    // 7 en-têtes de jour, du lundi au dimanche
+    expect(screen.getAllByRole('button', { name: /^Actions du / })).toHaveLength(7);
+    expect(jeudi).toHaveTextContent('900');
+    expect(jeudi).toHaveTextContent('20 g prot.');
+    expect(jeudi).toHaveTextContent('+ 1 ligne sans kcal');
+    // Une bande par créneau, avec son total de la semaine (lundi 300 + jeudi 380 / 300 + 520 / 0)
+    expect(screen.getAllByText('Petit-déj').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/sur la semaine/)).toHaveLength(3);
+    // Les jours sans plat disent « rien de prévu »
+    expect(screen.getAllByText('rien de prévu')).toHaveLength(5);
+    expect(screen.getAllByRole('button', { name: 'Copier un jour ici' })).toHaveLength(5);
+    // Le bandeau : 300 + 900 = 1 200 kcal sur 2 jours, une ligne sans calories
+    const bandeau = screen.getByRole('region', { name: 'Résumé de la semaine' });
+    expect(bandeau).toHaveTextContent(/1.200\s*kcal/);
+    expect(bandeau).toHaveTextContent(/600\s*kcal/);
+    expect(bandeau).toHaveTextContent('1 ligne sans calories');
+    // Plus de largeur max de 1 200 px
+    expect(container.querySelector('main')).toHaveClass('lg:max-w-none');
+    expect(screen.getByRole('button', { name: 'Modifier : Restau' })).toHaveTextContent('?');
+    await expectNoA11yViolations(container);
+  });
+
+  it('marque aujourd’hui sur le jour en cours', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 19, 10, 0, 0) });
+    try {
+      mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
+      renderApp('/planning?j=2026-11-16');
+      const jeudi = await screen.findByRole('button', { name: 'Actions du jeudi 19 novembre' });
+      expect(jeudi).toHaveTextContent("Aujourd'hui");
+      expect(
+        screen.getByRole('button', { name: 'Actions du lundi 16 novembre' }),
+      ).not.toHaveTextContent("Aujourd'hui");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ouvre l’ajout prérempli avec le jour et le créneau de la case « + »', async () => {
+    const fetchMock = mockApi({
+      ...base,
+      [SEMAINE]: { body: semaineType() },
+      'GET /recipes?kind=recipe&limit=50': page([recette(12, 'Shakshuka')]),
+      'POST /planning/entries': { status: 201, body: entree(9, '2026-11-20', 3, 'Shakshuka', 270) },
+    });
+    renderApp('/planning?j=2026-11-19');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Ajouter au soir, vendredi 20 novembre' }),
+    );
+    const fenetre = await screen.findByRole('dialog');
+    expect(within(fenetre).getByRole('heading', { name: 'Ajouter au soir' })).toBeInTheDocument();
+    expect(within(fenetre).getByText('vendredi 20 novembre')).toBeInTheDocument();
+    await userEvent.click(await within(fenetre).findByRole('radio', { name: /Shakshuka/ }));
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Ajouter au soir' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sentBody(fetchMock, 'POST /planning/entries')).toEqual({
+      date: '2026-11-20',
+      slotId: 3,
+      recipeId: 12,
+      servings: 1,
+    });
+  });
+
+  it('ouvre la modification en cliquant sur un plat', async () => {
     mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
     renderApp('/planning?j=2026-11-19');
-    await screen.findByText('jeudi 19 novembre');
-    const nav = screen.getByRole('navigation', { name: 'Jours de la semaine' });
-    expect(within(nav).getByRole('button', { name: 'jeudi 19 novembre' })).toHaveAttribute(
-      'aria-current',
-      'date',
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier : Poulet riz' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('ouvre les actions du jour en cliquant sur son en-tête : ajouter, copier', async () => {
+    mockApi({ ...base, [SEMAINE]: { body: semaineType() } });
+    renderApp('/planning?j=2026-11-21');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Actions du jeudi 19 novembre' }),
     );
-    expect(within(nav).getByRole('button', { name: 'jeudi 19 novembre' })).toHaveTextContent('900');
-    expect(within(nav).getByRole('button', { name: 'samedi 21 novembre' })).toHaveTextContent(
-      'rien',
-    );
+    const fenetre = await screen.findByRole('dialog');
+    expect(within(fenetre).getByRole('button', { name: 'Ajouter une ligne' })).toBeEnabled();
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Copier ce jour' }));
+    const copie = await screen.findByRole('dialog');
+    expect(within(copie).getByText(/Les plats du jeudi 19 novembre/)).toBeInTheDocument();
+  });
+
+  it('copie un jour de la semaine vers un jour vide', async () => {
+    const fetchMock = mockApi({
+      ...base,
+      [SEMAINE]: { body: semaineType() },
+      'POST /planning/copy-day': { status: 201, body: { count: 3, entries: [] } },
+    });
+    renderApp('/planning?j=2026-11-19');
+    const liens = await screen.findAllByRole('button', { name: 'Copier un jour ici' });
+    await userEvent.click(liens[0]);
+    const fenetre = await screen.findByRole('dialog');
+    await userEvent.click(within(fenetre).getByRole('radio', { name: /jeudi 19 novembre/ }));
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Copier ce jour ici' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sentBody(fetchMock, 'POST /planning/copy-day')).toEqual({
+      fromDate: '2026-11-19',
+      toDates: ['2026-11-17'],
+    });
+    expect(screen.getByText(/3 lignes copiées depuis le jeudi 19 novembre/)).toBeInTheDocument();
+  });
+
+  it('en lecture seule (planning partagé), ni « + », ni actions, ni copie', async () => {
+    mockApi({
+      ...base,
+      'GET /planning?week=2026-11-16&userId=5': {
+        body: { ...semaineType(), isMine: false, owner: lea },
+      },
+    });
+    renderApp('/planning/partages/5?j=2026-11-19');
+    await screen.findByText('Poulet riz');
+    expect(screen.queryByRole('button', { name: /Ajouter/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Actions du/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Modifier/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copier un jour ici' })).not.toBeInTheDocument();
   });
 });
 

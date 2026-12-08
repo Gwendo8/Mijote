@@ -305,19 +305,16 @@ describe('Assiettes, création et modification', () => {
   it('compose une assiette, l’enregistre avec kind=idea et ouvre sa fiche', async () => {
     const fetchMock = mockApi({
       ...base,
-      'GET /foods?q=skyr&limit=50': { body: { items: [skyr], total: 1 } },
+      'GET /foods/choices?q=250+g+de+skyr': {
+        body: { word: 'skyr', unique: true, choices: [{ food: skyr, uses: 2, lastUsedAt: null }] },
+      },
       'POST /recipes': { status: 201, body: detail() },
       'GET /recipes/12': { body: detail() },
     });
     const { router } = renderApp('/assiettes/nouveau');
     await userEvent.type(await screen.findByLabelText('Nom de l’assiette'), 'Bol skyr');
-    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un aliment' }));
-    const fenetre = await screen.findByRole('dialog', { name: 'Ajouter un aliment' });
-    await userEvent.type(within(fenetre).getByLabelText('Chercher un aliment'), 'skyr');
-    await userEvent.click(await within(fenetre).findByRole('button', { name: /Skyr nature/ }));
-    await userEvent.clear(within(fenetre).getByLabelText('Poids (g)'));
-    await userEvent.type(within(fenetre).getByLabelText('Poids (g)'), '250');
-    await userEvent.click(within(fenetre).getByRole('button', { name: 'Ajouter' }));
+    await userEvent.type(screen.getByLabelText('Ingrédient 1'), '250 g de skyr');
+    expect(await screen.findByText('Skyr nature', {}, { timeout: 3000 })).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer l’assiette' }).at(-1));
     expect(await screen.findByText('Assiette enregistrée.')).toBeInTheDocument();
     const body = sentBody(fetchMock, 'POST /recipes');
@@ -328,7 +325,9 @@ describe('Assiettes, création et modification', () => {
       prepTimeMinutes: null,
       cookTimeMinutes: null,
     });
-    expect(body.ingredients[0]).toMatchObject({ foodId: 1, grams: 250 });
+    expect(body.ingredients).toEqual([
+      { label: 'Skyr nature', foodId: 1, grams: 250, isNegligible: false },
+    ]);
     expect(router.state.location.pathname).toBe('/assiettes/12');
   });
 

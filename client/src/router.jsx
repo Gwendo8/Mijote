@@ -26,6 +26,8 @@ import ProfilePage from './pages/profile/ProfilePage.jsx';
 
 // Écrans qui prennent toute la largeur à côté du menu sur PC (voir Layout.jsx).
 const PLEINE_LARGEUR = { pleineLargeur: true };
+// Formulaires de recette et d'assiette : pleine largeur, et la barre du bas (total + Enregistrer) remplace les onglets
+const FORMULAIRE = { pleineLargeur: true, sansOnglets: true };
 
 // Toutes les pages de l'application. Ajouter une route = ajouter une entrée dans children.
 // SessionProvider est à la racine : toute l'appli sait qui est connecté.
@@ -62,29 +64,29 @@ export const routes = [
               { path: '/', element: <Navigate to="/recettes" replace /> },
               { path: '/recettes', element: <RecettesPage /> },
               { path: '/recettes/importer', element: <RecettesPage mode="importer" /> },
-              { path: '/recettes/nouveau', element: <RecetteFormPage />, handle: PLEINE_LARGEUR },
+              { path: '/recettes/nouveau', element: <RecetteFormPage />, handle: FORMULAIRE },
               { path: '/recettes/:id', element: <RecettePage /> },
               {
                 path: '/recettes/:id/modifier',
                 element: <RecetteFormPage />,
-                handle: PLEINE_LARGEUR,
+                handle: FORMULAIRE,
               },
               { path: '/assiettes', element: <RecettesPage kind="idea" /> },
               {
                 path: '/assiettes/nouveau',
                 element: <RecetteFormPage kind="idea" />,
-                handle: PLEINE_LARGEUR,
+                handle: FORMULAIRE,
               },
               { path: '/assiettes/:id', element: <RecettePage kind="idea" /> },
               {
                 path: '/assiettes/:id/modifier',
                 element: <RecetteFormPage kind="idea" />,
-                handle: PLEINE_LARGEUR,
+                handle: FORMULAIRE,
               },
               // Ancien nom des assiettes : les anciennes adresses renvoient vers les nouvelles
               { path: '/idees/*', element: <RedirectionAssiette /> },
               { path: '/idees', element: <RedirectionAssiette /> },
-              { path: '/planning', element: <PlanningPage /> },
+              { path: '/planning', element: <PlanningPage />, handle: PLEINE_LARGEUR },
               { path: '/planning/reglages', element: <ReglagesPlanningPage /> },
               { path: '/planning/partages', element: <PlanningsPartagesPage /> },
               { path: '/planning/partages/:userId', element: <PlanningPage partage /> },

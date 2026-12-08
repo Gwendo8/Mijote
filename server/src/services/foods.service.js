@@ -4,6 +4,7 @@ import { inTransaction } from '../repositories/transactions.js';
 import { fetchProduct, searchProducts } from '../integrations/openfoodfacts.js';
 import { HttpError } from '../utils/HttpError.js';
 import { offsetOf, paginated } from '../utils/pagination.js';
+import { ingredientWord } from '../utils/ingredient-word.js';
 import { normalizeSearchText } from '../utils/text.js';
 import { measuresFor } from '../data/measures/index.js';
 import { photoUrl } from './recipes.service.js';
@@ -252,4 +253,39 @@ export async function correct(adminId, id, { name, energyKcal, proteinsG, carbsG
 export async function removeCorrection(id) {
   await findCommon(id);
   await foodsRepository.removeCorrection(id);
+}
+
+// « C'est lequel ? » : les aliments que j'ai déjà choisis, dans mes recettes et idées, pour le mot de cette ligne.
+// Le front envoie la ligne telle qu'elle est tapée ; le serveur en tire le mot (ingredientWord).
+// Du plus utilisé au moins utilisé (`uses` = recettes différentes), puis du plus récent au plus ancien.
+// `unique` : un seul aliment a déjà été choisi, le front peut le prendre tout seul.
+export async function listChoices(userId, { q }) {
+  const word = ingredientWord(q);
+  if (!word) return { word, unique: false, choices: [] };
+
+  const stats = new Map();
+  for (const row of await foodsRepository.findMyLinkedIngredients(userId)) {
+    if (ingredientWord(row.label) !== word) continue;
+    const entry = stats.get(row.foodId) ?? { recipes: new Set(), lastUsedAt: null };
+    entry.recipes.add(row.recipeId);
+    const at = new Date(row.createdAt);
+    if (!entry.lastUsedAt || at > entry.lastUsedAt) entry.lastUsedAt = at;
+    stats.set(row.foodId, entry);
+  }
+  if (stats.size === 0) return { word, unique: false, choices: [] };
+
+  const foods = new Map(
+    (await foodsRepository.findManyByIds([...stats.keys()])).map((f) => [f.id, f]),
+  );
+  const choices = [...stats.entries()]
+    .map(([foodId, { recipes, lastUsedAt }]) => ({
+      food: toFood(foods.get(foodId), userId),
+      uses: recipes.size,
+      lastUsedAt: lastUsedAt.toISOString(),
+    }))
+    .sort(
+      (a, b) =>
+        b.uses - a.uses || b.lastUsedAt.localeCompare(a.lastUsedAt) || a.food.id - b.food.id,
+    );
+  return { word, unique: choices.length === 1, choices };
 }

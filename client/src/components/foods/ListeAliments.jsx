@@ -9,9 +9,12 @@ const macrosTexte = (food) =>
 
 // Une ligne de liste serrée (téléphone, et « Mes aliments » sur PC) : le nom, d'où il vient, la barre de
 // répartition des calories avec les grammes écrits à côté, et les calories pour 100 g en gros à droite.
-export function LigneAliment({ food, origine = true, largeurBarre = 64, onOpen }) {
+export function LigneAliment({ food, origine = true, largeurBarre = 64, onOpen, choisie = false }) {
   return (
-    <li className="border-b border-solid border-trait last:border-0">
+    <li
+      aria-current={choisie ? 'true' : undefined}
+      className={`-ml-2 border-b border-l-4 border-solid border-b-trait pl-2 last:border-b-0 ${choisie ? 'border-l-tomate bg-fond' : 'border-l-transparent'}`}
+    >
       <Link
         to={`/aliments/${food.id}`}
         onClick={clicApercu(onOpen, food.id)}
