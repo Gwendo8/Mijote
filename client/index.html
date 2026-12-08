@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F4F6FA" />
     <title>Mijote</title>
+    <!-- Appli installable : sans manifeste, l'iPhone devine la zone de l'appli d'après la page où on l'a
+         ajoutée à l'écran d'accueil et remet la barre de Safari dès qu'on en sort. scope "/" = tout le site. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mijote" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>
       // Applique le thème choisi avant l'affichage (évite un flash). Clair par défaut.
       try {

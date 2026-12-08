@@ -37,7 +37,7 @@ Statut : faite
 
 ### Socle client (fondations du front, bloc 1)
 
-Statut : fait (bloc 1 sur 7 : thème, cadre téléphone/PC, composants communs, session, écrans de comptes). Blocs 2 à 5 faits ; bloc 6 Admin fait le 2026-12-03 (voir « Comptes ») ; reste le bloc 7 PWA et finitions. `pages/placeholder/PlaceholderPage.jsx` n'est plus branchée nulle part.
+Statut : fait (bloc 1 sur 7 : thème, cadre téléphone/PC, composants communs, session, écrans de comptes). Blocs 2 à 5 faits ; bloc 6 Admin fait le 2026-12-03 (voir « Comptes ») ; reste le bloc 7 PWA et finitions (manifeste et icône faits le 2026-12-08 : `client/public/manifest.webmanifest`, icônes dans `client/public/`, liens dans `client/index.html` ; reste le hors-ligne). `pages/placeholder/PlaceholderPage.jsx` n'est plus branchée nulle part.
 
 - Thème « L'addition » : `client/src/index.css` (variables par rôle, `@theme inline`, polices `@fontsource-variable`, tickets dentelés, animations, `prefers-reduced-motion`), `client/index.html` (applique le thème avant l'affichage)
 - Appels API : `services/api.js` (`apiFetch({ json })`, FormData sans en-tête imposé, évènement sur 401), `services/auth/authService.js`, `services/me/meService.js`
@@ -269,6 +269,7 @@ Statut : à faire
 - Figma, offre Starter : 3 pages maximum par fichier (Composants, Téléphone, PC). Les outils de lecture du serveur Figma (captures, métadonnées) peuvent être limités ; les captures se font depuis `use_figma` (`node.screenshot()`).
 
 - Scan du code-barres et installation PWA : ne marchent qu'en HTTPS (ou sur localhost en développement).
+- Appli sur l'écran d'accueil de l'iPhone : sans manifeste, iOS déduit la zone de l'appli de la page où on l'a ajoutée et remet la barre de Safari dès qu'on en sort. Le manifeste fixe `scope` à `/` ; après un changement de manifeste, supprimer l'icône et la rajouter (iOS garde l'ancien). Icône : l'anneau du logo sur une assiette blanche, fond tomate (même dessin dans `favicon.svg` et les PNG).
 - Unicité avec valeurs vides (`planning_shares`) : PostgreSQL considère deux NULL comme différents ; l'index unique utilise `NULLS NOT DISTINCT` (PostgreSQL 15+), écrit en SQL dans la migration.
 - `password_hash` et `token_hash` ne doivent jamais sortir dans une réponse de l'API.
 - Suppression d'un compte (par lui-même ou par l'admin) : `usersRepository.remove` dans `me.service.js` et `admin-users.service.js` ; le bloc 3 devra y effacer les photos des recettes avant.
