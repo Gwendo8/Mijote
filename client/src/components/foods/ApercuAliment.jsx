@@ -14,7 +14,7 @@ import EtiquetteNutritionnelle from './EtiquetteNutritionnelle.jsx';
 
 // PC : l'aperçu d'un aliment, à droite de la liste (même principe et même cadre que l'aperçu d'une recette).
 // Nom et origine, « Ta portion » (grammes, mesures, anneau), étiquette nutritionnelle, mes recettes qui l'utilisent,
-// et un lien vers la fiche complète. `onClose` absent : aperçu par défaut (premier résultat), sans croix ni Échap.
+// et un lien vers la fiche complète. `onClose` : la croix et Échap.
 // `onVu(food)` : appelé quand l'aliment est affiché, pour l'ajouter aux « Vus récemment » (choix réel seulement).
 export const LARGEUR_APERCU_ALIMENT = 430;
 

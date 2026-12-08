@@ -382,7 +382,7 @@ describe('Recettes, clic sur PC', () => {
     expect(screen.queryByText('Ajouter les tomates.')).not.toBeInTheDocument();
   });
 
-  it('Échap ferme un aperçu choisi et ramène à celui par défaut', async () => {
+  it('Échap ferme un aperçu choisi, et il reste fermé quand on change de filtre', async () => {
     mockApi({
       ...base,
       'GET /recipes?kind=recipe&scope=all&limit=50': page([
@@ -397,14 +397,18 @@ describe('Recettes, clic sur PC', () => {
     const apercu = await screen.findByRole('complementary', { name: 'Aperçu de la recette' });
     expect(await within(apercu).findByRole('heading', { name: 'Tarte' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
+      ).not.toBeInTheDocument(),
+    );
+    await userEvent.click(screen.getByText('Mes recettes', { exact: true }));
     expect(
-      await within(
-        await screen.findByRole('complementary', { name: 'Aperçu de la recette' }),
-      ).findByRole('heading', { name: 'Shakshuka' }),
-    ).toBeInTheDocument();
+      screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
+    ).not.toBeInTheDocument();
   });
 
-  it('sans clic, affiche la première recette en aperçu, sans croix ni ?v= dans l’adresse', async () => {
+  it('sans clic, affiche la première recette en aperçu (sans ?v= dans l’adresse), que la croix ferme', async () => {
     mockApi({
       ...base,
       'GET /recipes?kind=recipe&scope=all&limit=50': page([
@@ -416,10 +420,12 @@ describe('Recettes, clic sur PC', () => {
     const { router } = renderApp('/recettes');
     const apercu = await screen.findByRole('complementary', { name: 'Aperçu de la recette' });
     expect(await within(apercu).findByRole('heading', { name: 'Shakshuka' })).toBeInTheDocument();
-    expect(
-      within(apercu).queryByRole('button', { name: 'Fermer l’aperçu' }),
-    ).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('');
+    await userEvent.click(within(apercu).getByRole('button', { name: 'Fermer l’aperçu' }));
+    expect(router.state.location.search).toBe('?v=0');
+    expect(
+      screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
+    ).not.toBeInTheDocument();
   });
 
   it('« Voir la recette complète » ouvre la fiche avec les étapes', async () => {

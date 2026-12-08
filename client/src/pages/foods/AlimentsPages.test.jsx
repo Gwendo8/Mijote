@@ -518,13 +518,15 @@ describe('Aliments, aperçu à droite (PC)', () => {
       'href',
       '/aliments/1',
     );
-    // Aperçu par défaut : ni croix, ni choix dans l'adresse
-    expect(within(apercu).queryByRole('button', { name: 'Fermer l’aperçu' })).toBeNull();
+    // Aperçu par défaut : rien dans l'adresse, mais une croix pour le fermer
     expect(router.state.location.search).toBe('?q=skyr');
+    await userEvent.click(within(apercu).getByRole('button', { name: 'Fermer l’aperçu' }));
+    expect(router.state.location.search).toBe('?q=skyr&v=0');
+    expect(screen.queryByRole('complementary', { name: 'Aperçu de l’aliment' })).toBeNull();
     await expectNoA11yViolations(container);
   });
 
-  it('un clic sur une ligne ouvre son aperçu, la garde dans « Vus récemment », et Échap le ferme', async () => {
+  it('un clic sur une ligne ouvre son aperçu, la garde dans « Vus récemment », et Échap le ferme pour de bon', async () => {
     setDesktop(true);
     mockApi(recherche);
     const { router } = renderApp('/aliments?q=skyr');
@@ -536,12 +538,8 @@ describe('Aliments, aperçu à droite (PC)', () => {
     expect(router.state.location.search).toBe('?q=skyr&v=2');
     expect(lireVus(alice.id).map((food) => food.name)).toEqual(['Skyr nature 0 %']);
     await userEvent.keyboard('{Escape}');
-    expect(router.state.location.search).toBe('?q=skyr');
-    expect(
-      await within(screen.getByRole('complementary')).findByRole('heading', {
-        name: 'Skyr nature',
-      }),
-    ).toBeVisible();
+    expect(router.state.location.search).toBe('?q=skyr&v=0');
+    expect(screen.queryByRole('complementary', { name: 'Aperçu de l’aliment' })).toBeNull();
   });
 
   it('pas de résultats : pas d’aperçu', async () => {
@@ -584,7 +582,7 @@ describe('Aliments, aperçu à droite (PC)', () => {
     const titreApercu = async (nom) => {
       const apercu = await screen.findByRole('complementary', { name: 'Aperçu de l’aliment' });
       expect(await within(apercu).findByRole('heading', { name: nom })).toBeVisible();
-      expect(within(apercu).queryByRole('button', { name: 'Fermer l’aperçu' })).toBeNull();
+      expect(within(apercu).getByRole('button', { name: 'Fermer l’aperçu' })).toBeInTheDocument();
       return apercu;
     };
 

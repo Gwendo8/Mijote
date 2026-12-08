@@ -26,8 +26,8 @@ import { basePath, PORTEES } from '../../utils/recipes.js';
 // Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20&v=12) : le retour depuis une fiche retrouve la liste telle quelle.
 // Téléphone : toucher une étiquette ouvre la fiche (/recettes/:id). PC : un clic ouvre l'aperçu à droite (?v=12),
 // qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25). À partir de 1 440 px, l'aperçu est posé à côté
-// de la liste et, sans clic, la première de la liste y est affichée par défaut ; la croix (ou Échap) ne ferme qu'un
-// aperçu choisi et ramène à celui par défaut. Entre 1 024 et 1 440 px, l'aperçu ne s'ouvre qu'au clic, par-dessus
+// de la liste et, sans clic, la première de la liste y est affichée par défaut. La croix (ou Échap) ferme
+// l'aperçu, par défaut ou choisi, jusqu'au prochain clic (?v=0, demande de l'utilisatrice du 2026-12-08). Entre 1 024 et 1 440 px, l'aperçu ne s'ouvre qu'au clic, par-dessus
 // la liste (voir useApercuACote).
 // Mode « importer » (/recettes/importer) : une fenêtre sur PC, un écran sur téléphone.
 export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
@@ -52,6 +52,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const notice = location.state?.notice ?? '';
   const vu = Number(params.get('v'));
   const choisiId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
+  const ferme = params.get('v') === '0';
 
   const update = (next) => {
     const merged = {
@@ -60,7 +61,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       s: scope,
       cal: maxCalories,
       prot: minProteins,
-      v: choisiId ?? '',
+      v: choisiId ?? (ferme ? '0' : ''),
       ...next,
     };
     const clean = {};
@@ -83,9 +84,9 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     minProteins: Number(minProteins) > 0 ? minProteins : undefined,
   });
   // PC : sans choix dans l'adresse, l'aperçu montre la première de la liste affichée (déduite, jamais écrite
-  // dans l'adresse). Sans croix : il y a toujours un aperçu tant que la liste n'est pas vide.
+  // dans l'adresse), sauf si la croix l'a fermé (?v=0).
   const premiereId = search.loading || search.error ? null : (search.items[0]?.id ?? null);
-  const parDefaut = aCote && mode === 'liste' && !choisiId && premiereId;
+  const parDefaut = aCote && mode === 'liste' && !choisiId && !ferme && premiereId;
   const apercuId = choisiId ?? (parDefaut ? premiereId : null);
   const filtered =
     q.trim() !== '' ||
@@ -98,8 +99,9 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const fermerApercu = useCallback(() => {
     setParams(
       (current) => {
+        // ?v=0 : aperçu fermé ; il le reste (filtres, recherche) jusqu'au prochain clic
         const next = new URLSearchParams(current);
-        next.delete('v');
+        next.set('v', '0');
         return next;
       },
       { replace: true, state: location.state },
@@ -279,7 +281,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
           id={apercuId}
           kind={kind}
           flottant={!aCote}
-          onClose={choisiId ? fermerApercu : undefined}
+          onClose={fermerApercu}
         />
       )}
 

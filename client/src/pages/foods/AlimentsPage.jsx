@@ -48,10 +48,17 @@ export default function AlimentsPage() {
   // PC : ?v=12 est l'aliment de l'aperçu, choisi par un clic ; sans lui, c'est le premier résultat (voir plus bas)
   const vu = Number(params.get('v'));
   const choisiId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
+  // ?v=0 : aperçu fermé par la croix, jusqu'au prochain clic sur un aliment (2026-12-08)
+  const ferme = params.get('v') === '0';
   const update = (next) => {
     // Une nouvelle recherche ou un autre filtre efface le choix : l'aperçu reprend le premier résultat
     const nouvelleRecherche = next.q !== undefined || next.f !== undefined;
-    const merged = { q, f: filter, v: nouvelleRecherche ? '' : (choisiId ?? ''), ...next };
+    const merged = {
+      q,
+      f: filter,
+      v: nouvelleRecherche || !choisiId ? (ferme ? '0' : '') : choisiId,
+      ...next,
+    };
     // Plus de recherche : on retrouve le carnet, sans filtre gardé en cachette (sauf « Mes aliments »)
     if (!merged.q && merged.f !== 'user') merged.f = 'all';
     const clean = {};
@@ -107,12 +114,13 @@ export default function AlimentsPage() {
   const premierResultat = !search.loading && !search.error ? (items[0]?.id ?? null) : null;
   const premierCarnet = vus.items[0]?.id ?? souvent.items[0]?.food.id ?? mes.items[0]?.id ?? null;
   const premier = carnet ? premierCarnet : premierResultat;
-  const apercuId = choisiId ?? (aCote ? premier : null);
+  const apercuId = choisiId ?? (aCote && !ferme ? premier : null);
   const fermerApercu = useCallback(() => {
     setParams(
       (current) => {
+        // ?v=0 : aperçu fermé ; il le reste (filtres, recherche) jusqu'au prochain clic
         const next = new URLSearchParams(current);
-        next.delete('v');
+        next.set('v', '0');
         return next;
       },
       { replace: true, state: location.state },
@@ -228,7 +236,7 @@ export default function AlimentsPage() {
           key={apercuId}
           id={apercuId}
           flottant={!aCote}
-          onClose={choisiId ? fermerApercu : undefined}
+          onClose={fermerApercu}
           onVu={choisiId ? vus.add : undefined}
         />
       )}
