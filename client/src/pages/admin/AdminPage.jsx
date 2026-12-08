@@ -14,7 +14,7 @@ export default function AdminPage() {
       <EnTetePage titre="Administration" retour />
       <NavAdmin />
       <div className="space-y-4">
-        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0 lg:[&>*:last-child]:order-first">
           <InscriptionLibre />
           <Invitations />
         </div>

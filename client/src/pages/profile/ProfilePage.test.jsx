@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../test/axe.js';
@@ -275,6 +275,20 @@ describe('Navigation et droits', () => {
     renderApp('/admin');
     expect(await screen.findByRole('heading', { name: 'Administration' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Administration' })).toBeInTheDocument();
+  });
+
+  it('met le bouton de l’admin dans l’en-tête d’un écran, et plus de liens dans le profil', async () => {
+    mockApi({ 'GET /auth/me': { body: admin } });
+    const { router } = renderApp('/recettes');
+    await screen.findByRole('heading', { name: 'Recettes' });
+    const header = screen.getAllByRole('banner')[0];
+    expect(within(header).getByRole('link', { name: 'Administration' })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
+    await act(() => router.navigate('/profil'));
+    await screen.findByRole('heading', { name: 'Mon compte' });
+    expect(screen.queryByRole('link', { name: 'Réglages du planning' })).not.toBeInTheDocument();
   });
 
   it('renvoie un simple utilisateur qui ouvre /admin', async () => {

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { CalendarCog, ChevronRight, Lock, LogOut, Pencil, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router';
+import { Lock, LogOut, Pencil } from 'lucide-react';
 import EnTetePage from '../../components/layout/EnTetePage.jsx';
 import Bouton from '../../components/ui/Bouton.jsx';
 import Confirmation from '../../components/ui/Confirmation.jsx';
@@ -123,7 +122,7 @@ export default function ProfilePage() {
               </Bouton>
             </div>
           </Ticket>
-          <ThemeTicket avecLiens isAdmin={user.role === 'admin'} />
+          <ThemeTicket />
           <Deconnexion />
           <DeleteAccount />
         </div>
@@ -146,8 +145,10 @@ export default function ProfilePage() {
   );
 }
 
-// Ticket « Affichage » (thème clair, sombre ou automatique) ; sur téléphone, suivi des liens utiles.
-function ThemeTicket({ avecLiens = false, isAdmin = false }) {
+// Ticket « Affichage » : thème clair, sombre ou automatique.
+// Plus de « Liens » sur téléphone (2026-12-08) : l'admin a son bouton dans l'en-tête des écrans,
+// et « Réglages du planning » ne faisait qu'ouvrir le planning, qui a déjà son bouton de réglages.
+function ThemeTicket() {
   const [theme, setTheme] = useTheme();
   return (
     <Ticket aere>
@@ -165,29 +166,7 @@ function ThemeTicket({ avecLiens = false, isAdmin = false }) {
         ))}
       </div>
       <p className="mt-2 font-text text-ui text-encre-2">{THEME_AIDE[theme]}</p>
-      {avecLiens && (
-        <>
-          <TicketPartie>Liens</TicketPartie>
-          <ul className="space-y-2">
-            <LienLigne to="/planning" texte="Réglages du planning" icone={CalendarCog} />
-            {isAdmin && <LienLigne to="/admin" texte="Administration" icone={ShieldCheck} />}
-          </ul>
-        </>
-      )}
     </Ticket>
-  );
-}
-
-// Lien vers un autre écran, dessiné comme un bouton contour (comme « Modifier ») pour qu'on voie qu'il se touche.
-function LienLigne({ to, texte, icone: Icone }) {
-  return (
-    <li>
-      <Bouton as={Link} to={to} type="contour" className="w-full justify-start! px-4!">
-        <Icone size={18} strokeWidth={1.8} aria-hidden="true" />
-        <span className="flex-1 text-left">{texte}</span>
-        <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
-      </Bouton>
-    </li>
   );
 }
 
