@@ -1,4 +1,4 @@
-import { Outlet, useMatches } from 'react-router';
+import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 import { useSession } from '../../hooks/auth/useSession.js';
 import SideMenu from './SideMenu.jsx';
 import TabBar from './TabBar.jsx';
@@ -25,6 +25,9 @@ export default function Layout() {
         <Outlet />
       </main>
       <TabBar />
+      {/* Défilement : un nouvel écran s'ouvre en haut, le retour arrière retrouve l'endroit quitté (2026-12-08).
+          Clé = chemin seul : changer un filtre ou ouvrir un aperçu (`?q=`, `?apercu=`) ne fait pas remonter la page. */}
+      <ScrollRestoration getKey={(location) => location.pathname} />
     </div>
   );
 }
