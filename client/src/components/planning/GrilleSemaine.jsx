@@ -128,7 +128,15 @@ function TeteJour({ day, colonne, auj, onOpenDay, onCopyInto }) {
   const contenu = (
     <>
       <span className={`text-[15px] leading-tight font-bold ${auj ? 'text-tomate-fonce' : ''}`}>
-        {auj ? "Aujourd'hui" : <span className="capitalize">{jourCourt(day.date)}.</span>}{' '}
+        {auj ? (
+          <>
+            {/* Colonnes étroites (PC de 1 024 à 1 280 px) : le mot entier dépassait de la colonne */}
+            <span className="lg:max-xl:hidden">Aujourd'hui</span>
+            <span className="hidden lg:max-xl:inline">Auj.</span>
+          </>
+        ) : (
+          <span className="capitalize">{jourCourt(day.date)}.</span>
+        )}{' '}
         <span className={auj ? 'font-bold' : 'font-medium text-encre-2'}>
           {numeroJour(day.date)}
         </span>

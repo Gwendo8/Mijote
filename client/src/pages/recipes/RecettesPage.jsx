@@ -17,7 +17,7 @@ import EtatVide from '../../components/ui/EtatVide.jsx';
 import MessageErreur from '../../components/ui/MessageErreur.jsx';
 import { useSession } from '../../hooks/auth/useSession.js';
 import { useDebounced } from '../../hooks/common/useDebounced.js';
-import { useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
+import { useApercuACote, useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 import { useSemaineEnCours } from '../../hooks/planning/useSemaineEnCours.js';
 import { LIMIT, useRecipes } from '../../hooks/recipes/useRecipes.js';
 import { basePath, PORTEES } from '../../utils/recipes.js';
@@ -25,13 +25,16 @@ import { basePath, PORTEES } from '../../utils/recipes.js';
 // Liste des recettes : recherche (titre et ingrédients, sans accents), étiquettes, filtres.
 // Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20&v=12) : le retour depuis une fiche retrouve la liste telle quelle.
 // Téléphone : toucher une étiquette ouvre la fiche (/recettes/:id). PC : un clic ouvre l'aperçu à droite (?v=12),
-// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25). Sans clic, la première de la liste y est
-// affichée par défaut ; la croix (ou Échap) ne ferme qu'un aperçu choisi et ramène à celui par défaut.
+// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25). À partir de 1 440 px, l'aperçu est posé à côté
+// de la liste et, sans clic, la première de la liste y est affichée par défaut ; la croix (ou Échap) ne ferme qu'un
+// aperçu choisi et ramène à celui par défaut. Entre 1 024 et 1 440 px, l'aperçu ne s'ouvre qu'au clic, par-dessus
+// la liste (voir useApercuACote).
 // Mode « importer » (/recettes/importer) : une fenêtre sur PC, un écran sur téléphone.
 export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const idee = kind === 'idea';
   const base = basePath(kind);
   const isDesktop = useIsDesktop();
+  const aCote = useApercuACote();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useSession();
@@ -82,7 +85,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   // PC : sans choix dans l'adresse, l'aperçu montre la première de la liste affichée (déduite, jamais écrite
   // dans l'adresse). Sans croix : il y a toujours un aperçu tant que la liste n'est pas vide.
   const premiereId = search.loading || search.error ? null : (search.items[0]?.id ?? null);
-  const parDefaut = isDesktop && mode === 'liste' && !choisiId && premiereId;
+  const parDefaut = aCote && mode === 'liste' && !choisiId && premiereId;
   const apercuId = choisiId ?? (parDefaut ? premiereId : null);
   const filtered =
     q.trim() !== '' ||
@@ -130,7 +133,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     });
   const champRecherche = (
     <ChampRecherche
-      className="lg:w-85"
+      className="lg:w-85 lg:min-w-40 lg:shrink"
       value={q}
       onChange={(value) => update({ q: value })}
       label={idee ? 'Chercher une assiette' : 'Chercher une recette'}
@@ -146,17 +149,17 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     />
   );
 
-  // Aperçu ouvert : la page laisse sa place à droite (menu 248 + marge 32 + écart 24 + aperçu).
-  // Sur un grand écran le vide suffit et rien ne bouge ; sinon la liste se rétrécit, et sous 1 400 px
-  // la colonne de filtres se cache le temps de l'aperçu.
-  const placeApercu = apercuId
-    ? { maxWidth: `calc(100vw - ${248 + 32 + 24 + LARGEUR_APERCU}px)` }
-    : undefined;
+  // Aperçu posé à côté (1 440 px et plus) : la page laisse sa place à droite (menu 248 + marge 32 + écart 24 + aperçu).
+  // Sur un grand écran le vide suffit et rien ne bouge ; sinon la liste se rétrécit (moins de cartes par ligne).
+  const placeApercu =
+    apercuId && aCote
+      ? { maxWidth: `calc(100vw - ${248 + 32 + 24 + LARGEUR_APERCU}px)` }
+      : undefined;
 
   return (
     <div style={placeApercu}>
       <EnTetePage titre={idee ? 'Assiettes' : 'Recettes'}>
-        <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
+        <div className="hidden min-w-0 items-center gap-3 lg:flex [&>a]:shrink-0 [&>a]:whitespace-nowrap">
           {isDesktop && champRecherche}
           {!idee && (
             <Bouton as={Link} to="/recettes/importer" type="contour">
@@ -213,22 +216,14 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
         </div>
       )}
 
-      <div
-        className={`lg:grid lg:items-start lg:gap-7 ${
-          apercuId
-            ? 'min-[1400px]:grid-cols-[230px_minmax(0,1fr)]'
-            : 'lg:grid-cols-[230px_minmax(0,1fr)]'
-        }`}
-      >
+      <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-7">
         {isDesktop && (
-          <div className={apercuId ? 'hidden min-[1400px]:block' : ''}>
-            <ColonneFiltres
-              idee={idee}
-              filters={filters}
-              onChange={onFiltres}
-              onReset={() => update({ s: 'all', t: '', cal: '', prot: '' })}
-            />
-          </div>
+          <ColonneFiltres
+            idee={idee}
+            filters={filters}
+            onChange={onFiltres}
+            onReset={() => update({ s: 'all', t: '', cal: '', prot: '' })}
+          />
         )}
         <div className="min-w-0">
           {!isDesktop && <div className="mb-3">{champRecherche}</div>}
@@ -283,6 +278,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
           key={apercuId}
           id={apercuId}
           kind={kind}
+          flottant={!aCote}
           onClose={choisiId ? fermerApercu : undefined}
         />
       )}

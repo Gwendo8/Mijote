@@ -2,19 +2,20 @@ import { fullName } from '../../utils/names.js';
 import ActionsCompte from './ActionsCompte.jsx';
 
 // Colonnes du tableau (PC) : nom et e-mail, rôle, recettes, arrivée, actions.
-const COLONNES = 'lg:grid-cols-[minmax(0,1fr)_7rem_5.5rem_8rem_24rem]';
+const COLONNES = 'xl:grid-cols-[minmax(0,1fr)_7rem_5.5rem_8rem_24rem]';
 
 const dateCourte = (iso) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-// Comptes. PC : tableau, actions en fin de ligne. Téléphone : une carte par compte, ses actions sur une petite ligne sous le nom.
+// Comptes. Grand écran (1 280 px et plus) : tableau, actions en fin de ligne. En dessous : une carte par compte, ses actions
+// sur une petite ligne sous le nom (à 1 024 px, le tableau écrasait le nom en une lettre par ligne).
 // Un seul rendu pour les deux (mise en page par CSS) : pas de texte en double pour les lecteurs d'écran.
 export default function ListeComptes({ users, meId, onDone }) {
   return (
     <div>
       <div
         aria-hidden="true"
-        className={`hidden h-10 items-center gap-4 border-b-2 border-encre text-ui font-semibold text-encre-2 lg:grid ${COLONNES}`}
+        className={`hidden h-10 items-center gap-4 border-b-2 border-encre text-ui font-semibold text-encre-2 xl:grid ${COLONNES}`}
       >
         <span>Nom</span>
         <span>Rôle</span>
@@ -34,26 +35,26 @@ export default function ListeComptes({ users, meId, onDone }) {
                 {user.email}
               </span>
             </span>
-            <span className="text-ui lg:text-lecture">
-              <span className="lg:sr-only">Rôle : </span>
+            <span className="text-ui xl:text-lecture">
+              <span className="xl:sr-only">Rôle : </span>
               {user.role === 'admin' ? 'Admin' : 'Compte'}
-              <span className="text-encre-2 lg:hidden">
+              <span className="text-encre-2 xl:hidden">
                 {' · '}
                 {user.recipeCount} recette{user.recipeCount > 1 ? 's' : ''} · depuis le{' '}
                 {dateCourte(user.createdAt)}
               </span>
             </span>
-            <span className="hidden text-lecture lg:inline">
+            <span className="hidden text-lecture xl:inline">
               <span className="sr-only">Recettes : </span>
               {user.recipeCount}
             </span>
-            <span className="hidden text-lecture text-encre-2 lg:inline">
+            <span className="hidden text-lecture text-encre-2 xl:inline">
               <span className="sr-only">Arrivée le </span>
               {dateCourte(user.createdAt)}
             </span>
-            <span className="flex flex-wrap items-center gap-x-5 lg:justify-end">
+            <span className="flex flex-wrap items-center gap-x-5 xl:justify-end">
               {user.id === meId ? (
-                <span className="inline-flex min-h-11 items-center text-ui font-bold text-encre-2 lg:min-h-9">
+                <span className="inline-flex min-h-11 items-center text-ui font-bold text-encre-2 xl:min-h-9">
                   C’est toi
                 </span>
               ) : (

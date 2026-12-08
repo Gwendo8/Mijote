@@ -24,7 +24,7 @@ import {
 import { useOffSearch } from '../../hooks/foods/useFoodActions.js';
 import { libelleOff } from '../../utils/foods.js';
 import { MIN_LENGTH, useFoodSearch } from '../../hooks/foods/useFoodSearch.js';
-import { useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
+import { useApercuACote, useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 import { FILTRES } from '../../utils/foods.js';
 
 const SOURCES_TEXT = 'Données : Ciqual (ANSES), Open Food Facts, USDA FoodData Central';
@@ -36,6 +36,7 @@ const AUTO_OFF_SOUS = 3;
 
 export default function AlimentsPage() {
   const isDesktop = useIsDesktop();
+  const aCote = useApercuACote();
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -106,7 +107,7 @@ export default function AlimentsPage() {
   const premierResultat = !search.loading && !search.error ? (items[0]?.id ?? null) : null;
   const premierCarnet = vus.items[0]?.id ?? souvent.items[0]?.food.id ?? mes.items[0]?.id ?? null;
   const premier = carnet ? premierCarnet : premierResultat;
-  const apercuId = choisiId ?? (isDesktop ? premier : null);
+  const apercuId = choisiId ?? (aCote ? premier : null);
   const fermerApercu = useCallback(() => {
     setParams(
       (current) => {
@@ -118,9 +119,10 @@ export default function AlimentsPage() {
     );
   }, [setParams, location.state]);
   // Aperçu ouvert : la page laisse sa place à droite (menu 248 + marge 32 + écart 24 + aperçu), comme pour les recettes
-  const placeApercu = apercuId
-    ? { maxWidth: `calc(100vw - ${248 + 32 + 24 + LARGEUR_APERCU_ALIMENT}px)` }
-    : undefined;
+  const placeApercu =
+    apercuId && aCote
+      ? { maxWidth: `calc(100vw - ${248 + 32 + 24 + LARGEUR_APERCU_ALIMENT}px)` }
+      : undefined;
   const ouvrir = isDesktop ? (id) => update({ v: id }) : undefined;
 
   const boutonScan = (
@@ -225,6 +227,7 @@ export default function AlimentsPage() {
         <ApercuAliment
           key={apercuId}
           id={apercuId}
+          flottant={!aCote}
           onClose={choisiId ? fermerApercu : undefined}
           onVu={choisiId ? vus.add : undefined}
         />

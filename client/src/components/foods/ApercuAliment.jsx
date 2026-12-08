@@ -18,7 +18,7 @@ import EtiquetteNutritionnelle from './EtiquetteNutritionnelle.jsx';
 // `onVu(food)` : appelé quand l'aliment est affiché, pour l'ajouter aux « Vus récemment » (choix réel seulement).
 export const LARGEUR_APERCU_ALIMENT = 430;
 
-export default function ApercuAliment({ id, onClose, onVu }) {
+export default function ApercuAliment({ id, onClose, flottant = false, onVu }) {
   const { food, loading, error } = useFood(id);
 
   useEffect(() => {
@@ -29,28 +29,42 @@ export default function ApercuAliment({ id, onClose, onVu }) {
   }, [onClose]);
 
   return (
-    <aside
-      aria-label="Aperçu de l’aliment"
-      style={{ width: LARGEUR_APERCU_ALIMENT }}
-      className="fixed inset-y-0 right-0 z-20 flex flex-col overflow-y-auto border-l border-trait bg-surface px-6 py-5 text-encre"
-    >
-      <div className="mb-3 flex min-h-10 items-center justify-between">
-        <p className="text-ui font-semibold text-encre-2">Aperçu</p>
-        {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer l’aperçu"
-            className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
-          >
-            <X size={20} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-      {loading && <Chargement label="Chargement…" />}
-      <MessageErreur>{error}</MessageErreur>
-      {food && <Contenu key={food.id} food={food} onVu={onVu} />}
-    </aside>
+    <>
+      {/* Par-dessus la liste (écran de moins de 1 440 px) : un voile qu'on touche pour fermer */}
+      {flottant && onClose && (
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          onClick={onClose}
+          className="fixed inset-0 z-20 cursor-default bg-encre/25"
+        />
+      )}
+      <aside
+        aria-label="Aperçu de l’aliment"
+        style={{ width: LARGEUR_APERCU_ALIMENT }}
+        className={`fixed inset-y-0 right-0 z-30 flex flex-col overflow-y-auto border-l border-trait bg-surface px-6 py-5 text-encre ${
+          flottant ? 'shadow-[-12px_0_32px_-12px_rgb(28_34_48/0.35)]' : ''
+        }`}
+      >
+        <div className="mb-3 flex min-h-10 items-center justify-between">
+          <p className="text-ui font-semibold text-encre-2">Aperçu</p>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fermer l’aperçu"
+              className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
+            >
+              <X size={20} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {loading && <Chargement label="Chargement…" />}
+        <MessageErreur>{error}</MessageErreur>
+        {food && <Contenu key={food.id} food={food} onVu={onVu} />}
+      </aside>
+    </>
   );
 }
 

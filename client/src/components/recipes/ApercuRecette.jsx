@@ -16,7 +16,7 @@ import LigneIngredient from './LigneIngredient.jsx';
 // la page se rétrécit seulement si ce vide est trop petit (RecettesPage).
 export const LARGEUR_APERCU = 430;
 
-export default function ApercuRecette({ id, kind, onClose }) {
+export default function ApercuRecette({ id, kind, onClose, flottant = false }) {
   const charge = useRecipe(id);
   const mauvaisType = charge.recipe && charge.recipe.kind !== kind;
   const recipe = mauvaisType ? null : charge.recipe;
@@ -30,28 +30,42 @@ export default function ApercuRecette({ id, kind, onClose }) {
   }, [onClose]);
 
   return (
-    <aside
-      aria-label={kind === 'idea' ? 'Aperçu de l’assiette' : 'Aperçu de la recette'}
-      style={{ width: LARGEUR_APERCU }}
-      className="fixed inset-y-0 right-0 z-20 flex flex-col overflow-y-auto border-l border-trait bg-surface px-6 py-5 text-encre"
-    >
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-ui font-semibold text-encre-2">Aperçu</p>
-        {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer l’aperçu"
-            className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
-          >
-            <X size={20} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-      {charge.loading && <Chargement label="Chargement…" />}
-      <MessageErreur>{error}</MessageErreur>
-      {recipe && <Contenu recipe={recipe} />}
-    </aside>
+    <>
+      {/* Par-dessus la liste (écran de moins de 1 440 px) : un voile qu'on touche pour fermer */}
+      {flottant && onClose && (
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          onClick={onClose}
+          className="fixed inset-0 z-20 cursor-default bg-encre/25"
+        />
+      )}
+      <aside
+        aria-label={kind === 'idea' ? 'Aperçu de l’assiette' : 'Aperçu de la recette'}
+        style={{ width: LARGEUR_APERCU }}
+        className={`fixed inset-y-0 right-0 z-30 flex flex-col overflow-y-auto border-l border-trait bg-surface px-6 py-5 text-encre ${
+          flottant ? 'shadow-[-12px_0_32px_-12px_rgb(28_34_48/0.35)]' : ''
+        }`}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <p className="text-ui font-semibold text-encre-2">Aperçu</p>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fermer l’aperçu"
+              className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
+            >
+              <X size={20} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {charge.loading && <Chargement label="Chargement…" />}
+        <MessageErreur>{error}</MessageErreur>
+        {recipe && <Contenu recipe={recipe} />}
+      </aside>
+    </>
   );
 }
 
