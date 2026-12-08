@@ -130,6 +130,14 @@ docker compose exec api npm run ciqual:import -- /tmp/ciqual
 rm -rf /tmp/ciqual
 ```
 
+Données de démonstration (VM dev ou local seulement, après Ciqual) : 15 recettes et idées, des étiquettes, le planning de cette semaine et de la suivante, et deux comptes « Léa Démo » et « Tom Démo » (`@mijote.invalid`, sans connexion possible) qui partagent des recettes et un planning. Relancer n'écrit rien en double ; `--retirer` enlève ce qui a été ajouté (sauf les étiquettes). Le script refuse de tourner si `APP_URL` n'est ni `localhost` ni `dev-…`.
+
+```bash
+cd /opt/mijote
+docker compose exec api npm run demo:fill -- ton@email.fr
+docker compose exec api npm run demo:fill -- ton@email.fr --retirer   # pour tout enlever
+```
+
 Le message « .env not found » est normal : sous Docker, les réglages arrivent par `/srv/mijote/.env`, pas par un fichier dans le conteneur.
 
 Fait en dev le 2026-12-04 : compte admin créé (connexion essayée par l'utilisatrice), Ciqual en base (3 484 aliments ; le second passage de l'import les a trouvés tous « inchangés »).
