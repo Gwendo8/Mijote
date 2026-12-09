@@ -27,3 +27,7 @@ server/uploads/
 # Outils de Claude Code (réglages locaux, captures Playwright)
 .claude/
 .playwright-mcp/
+
+# Tests de bout en bout (Playwright)
+test-results/
+playwright-report/
