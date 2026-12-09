@@ -26,7 +26,12 @@ export default function QuestionAliment({
         C’est lequel ?
         <span className="sr-only"> Flèches haut et bas pour parcourir, Entrée pour valider.</span>
       </p>
-      {foods.length === 0 && (
+      {question.offEnCours && (
+        <p role="status" className="px-3 py-2 text-ui text-encre-2">
+          Je cherche aussi chez Open Food Facts…
+        </p>
+      )}
+      {foods.length === 0 && !question.offEnCours && (
         <p className="px-3 py-2 text-ui text-encre-2">
           Aucun aliment trouvé pour « {question.word} ». Essaie « Plus de choix » ou crée l’aliment.
         </p>

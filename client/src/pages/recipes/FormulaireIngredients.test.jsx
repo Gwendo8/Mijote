@@ -172,7 +172,12 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     });
     await taper(1, 'skyr');
     const question = await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
-    expect(within(question).getByRole('button', { name: /Skyr nature 0 %/ })).toBeInTheDocument();
+    expect(
+      within(question).getByText('Je cherche aussi chez Open Food Facts…'),
+    ).toBeInTheDocument();
+    expect(
+      await within(question).findByRole('button', { name: /Skyr nature 0 %/ }, TEMPS),
+    ).toBeInTheDocument();
     expect(within(question).getByText(/Siggi’s, produit Open Food Facts/)).toBeInTheDocument();
     const appels = fetchMock.mock.calls.filter(([url]) => String(url).includes('/off/search'));
     expect(appels).toHaveLength(1);
@@ -189,8 +194,30 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     });
     await taper(1, 'babybel');
     const question = await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
-    expect(within(question).getByText(/Open Food Facts n’a pas pu répondre/)).toBeInTheDocument();
+    expect(
+      await within(question).findByText(/Open Food Facts n’a pas pu répondre/, {}, TEMPS),
+    ).toBeInTheDocument();
   });
+
+  it('frappe lente, lettre par lettre (téléphone) : un seul appel à Open Food Facts, pour le mot fini', async () => {
+    const off = [];
+    mockApi(base).mockImplementation(async (url) => {
+      const u = decodeURIComponent(String(url));
+      if (u.includes('/auth/me')) return Response.json(alice);
+      if (u.includes('/tags')) return Response.json([]);
+      const q = new URL(u, 'http://localhost').searchParams.get('q');
+      if (u.includes('/foods/choices')) return Response.json(choix(q.trim()).body);
+      if (u.includes('/off/search')) {
+        off.push(q);
+        return Response.json(page([]).body);
+      }
+      return Response.json(page([]).body);
+    });
+    renderApp('/recettes/nouveau');
+    const user = userEvent.setup({ delay: 500 });
+    await user.type(await screen.findByLabelText('Ingrédient 1'), 'nutella');
+    await waitFor(() => expect(off).toEqual(['nutella']), { timeout: 3000 });
+  }, 15000);
 
   it('assez de propositions dans la base : ne dérange pas Open Food Facts', async () => {
     const fetchMock = ouvrir({

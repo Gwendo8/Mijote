@@ -100,7 +100,9 @@ export default function LigneIngredientSaisie({
             {!question
               ? 'touche pour choisir'
               : question.foods.length === 0
-                ? 'aucun aliment trouvé'
+                ? question.offEnCours
+                  ? 'je cherche chez Open Food Facts…'
+                  : 'aucun aliment trouvé'
                 : 'choisis l’aliment dans la liste'}
           </span>
           {fin}

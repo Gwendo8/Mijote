@@ -5,6 +5,10 @@ import { decouperListe, estPasCompte, grammesDeLaLigne } from '../../utils/ingre
 import { emptyRow } from '../../utils/recipes.js';
 
 const DELAI = 400; // pause de frappe avant de chercher l'aliment de la ligne
+// Pause de plus avant Open Food Facts (limité à 10 recherches par minute pour tout le serveur) : sur téléphone, on
+// tape lettre par lettre, et sans elle « n », « nu », « nut »… partaient chacun (2026-12-09, 7 appels pour
+// « nutella » : la limite était épuisée avant le vrai mot).
+const OFF_PAUSE = 600;
 
 // Les lignes d'ingrédients d'un formulaire de recette (une zone de texte par ingrédient) et le choix de leur aliment.
 //
@@ -29,7 +33,7 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
       ...row,
     })),
   );
-  const [infos, setInfos] = useState({}); // par ligne : { searching, question: { word, foods, offEchec } | null }
+  const [infos, setInfos] = useState({}); // par ligne : { searching, question: { word, foods, offEnCours, offEchec } | null }
   const [openKey, setOpenKey] = useState(null); // la ligne dont « C'est lequel ? » est ouvert
   const [highlight, setHighlight] = useState(0);
   const [toFocus, setToFocus] = useState(null);
@@ -108,24 +112,34 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
     const vus = new Set(choisis.map((food) => food.id));
     let foods = [...choisis, ...trouves.filter((food) => !vus.has(food.id))];
     // Moins de 3 propositions : on demande aussi à Open Food Facts (même règle que la page Aliments et le
-    // sélecteur, choix de l'utilisatrice le 2026-12-09). Limite atteinte ou panne : on garde ce qu'on a.
-    let offEchec = false;
-    if (foods.length < AUTO_OFF_SOUS) {
-      const produits = await searchOffFoods(result.word)
-        .then((page) => page.items)
-        .catch(() => {
-          offEchec = true;
-          return [];
-        });
-      if (!current(key, text)) return;
-      const connus = new Set(foods.map((food) => food.id));
-      foods = [...foods, ...produits.filter((food) => !connus.has(food.id))];
-    }
-    setInfo(key, { searching: false, question: { word: result.word, foods, offEchec } });
+    // sélecteur, choix de l'utilisatrice le 2026-12-09). Les propositions de la base s'affichent d'abord ; Open
+    // Food Facts n'est appelé que si la ligne n'a pas changé pendant la pause. Limite atteinte ou panne : on le dit.
+    const peu = foods.length < AUTO_OFF_SOUS;
+    setInfo(key, { searching: false, question: { word: result.word, foods, offEnCours: peu } });
     if (focusRef.current === key) {
       setHighlight(0);
       setOpenKey(key);
     }
+    if (!peu) return;
+
+    await new Promise((resolve) => setTimeout(resolve, OFF_PAUSE));
+    // La frappe a continué (la recherche suivante s'en charge) ou un aliment a déjà été choisi : on s'arrête
+    const encore = () => {
+      const row = current(key, text);
+      return row && !row.food && !row.isNegligible;
+    };
+    if (!encore()) return;
+    let offEchec = false;
+    const produits = await searchOffFoods(result.word)
+      .then((page) => page.items)
+      .catch(() => {
+        offEchec = true;
+        return [];
+      });
+    if (!encore()) return;
+    const connus = new Set(foods.map((food) => food.id));
+    foods = [...foods, ...produits.filter((food) => !connus.has(food.id))];
+    setInfo(key, { searching: false, question: { word: result.word, foods, offEchec } });
   }
 
   function schedule(key, text, delay = DELAI) {
