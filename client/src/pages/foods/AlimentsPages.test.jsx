@@ -284,6 +284,39 @@ describe('Fiche d’un aliment', () => {
     expect(await screen.findByText('Correction enregistrée.')).toBeInTheDocument();
   });
 
+  it('retaper la valeur d’origine sur un aliment corrigé retire la correction', async () => {
+    const corrige = {
+      ...skyr,
+      energyKcal: 65,
+      isCorrected: true,
+      original: { name: 'Skyr nature', energyKcal: 63, proteinsG: 11, carbsG: 4, fatsG: 0.2 },
+      correctionNote: null,
+    };
+    const fetchMock = mockApi({
+      'GET /auth/me': { body: admin },
+      'GET /foods/1': { body: corrige },
+      'GET /foods/1/recipes': { body: [] },
+      'DELETE /admin/foods/1/correction': { status: 204 },
+    });
+    renderApp('/aliments/1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Corriger' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/d’origine \(Ciqual\)/)).toBeInTheDocument();
+    const kcal = within(dialog).getByLabelText('Calories (kcal)');
+    await userEvent.clear(kcal);
+    await userEvent.type(kcal, '63');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer la correction' }),
+    );
+    expect(await screen.findByText('Retour à la valeur d’origine.')).toBeInTheDocument();
+    expect(screen.queryByText(/Change au moins une valeur/)).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(
+        ([u, init]) => String(u).includes('/admin/foods/1/correction') && init?.method === 'DELETE',
+      ),
+    ).toBe(true);
+  });
+
   it('propose « Modifier » pour mon aliment', async () => {
     mockApi({
       'GET /auth/me': { body: alice },

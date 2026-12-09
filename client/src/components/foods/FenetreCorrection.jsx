@@ -17,7 +17,8 @@ const CHAMPS = [
 
 // Correction d'un aliment commun par l'admin. L'aliment d'origine n'est jamais modifié : la correction
 // est gardée à côté, et la valeur d'origine reste affichée sur la fiche.
-// On envoie seulement ce qui diffère de la valeur d'origine ; « Revenir à l'origine » efface la correction.
+// On envoie seulement ce qui diffère de la valeur d'origine ; « Revenir à l'origine », ou retaper toutes
+// les valeurs d'origine, efface la correction.
 export default function FenetreCorrection({ food, onClose, onDone }) {
   const base = food.original ?? food;
   const save = useSaveCorrection(food.id);
@@ -57,6 +58,12 @@ export default function FenetreCorrection({ food, onClose, onDone }) {
       }
     }
     if (Object.keys(body).length === 0) {
+      // Tout est revenu aux valeurs d'origine sur un aliment déjà corrigé : c'est un retour à l'origine,
+      // pas une erreur (l'admin s'est trompée et retape les bonnes valeurs).
+      if (food.isCorrected) {
+        setErrors({});
+        return reset();
+      }
       return setErrors({
         energyKcal: 'Change au moins une valeur pour enregistrer une correction',
       });
@@ -78,7 +85,7 @@ export default function FenetreCorrection({ food, onClose, onDone }) {
     <Fenetre titre="Corriger cet aliment" onClose={onClose} large>
       <form onSubmit={submit} noValidate className="space-y-4">
         <p className="font-text text-ui text-encre-2">
-          La valeur d’origine ({base.source === 'ciqual' ? 'Ciqual' : 'Open Food Facts'}) n’est pas
+          La valeur d’origine ({food.source === 'ciqual' ? 'Ciqual' : 'Open Food Facts'}) n’est pas
           modifiée : elle reste affichée sur la fiche.
         </p>
         <Champ
