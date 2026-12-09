@@ -46,7 +46,8 @@ function formatDate(iso) {
 export default function ProfilePage() {
   const { user } = useSession();
   const isDesktop = useIsDesktop();
-  const [theme] = useTheme();
+  // Un seul état pour la ligne « Thème » et le choix ouvert : sinon la ligne garde l'ancien thème
+  const [theme, setTheme] = useTheme();
   const [ouvert, setOuvert] = useState(null);
   const [notice, setNotice] = useState('');
   const logout = useLogout(false);
@@ -159,7 +160,13 @@ export default function ProfilePage() {
               <h2 id="panneau-compte" className="mb-4 text-[20px] font-extrabold tracking-tight">
                 {TITRES[choisi]}
               </h2>
-              <ContenuSection section={choisi} enLigne onSaved={saved} />
+              <ContenuSection
+                section={choisi}
+                enLigne
+                onSaved={saved}
+                theme={theme}
+                setTheme={setTheme}
+              />
             </section>
             {version}
           </div>
@@ -170,7 +177,7 @@ export default function ProfilePage() {
           <div className="mt-6 text-center">{version}</div>
           {ouvert && (
             <Fenetre titre={TITRES[ouvert]} onClose={() => setOuvert(null)}>
-              <ContenuSection section={ouvert} onSaved={saved} />
+              <ContenuSection section={ouvert} onSaved={saved} theme={theme} setTheme={setTheme} />
             </Fenetre>
           )}
         </>
@@ -225,16 +232,15 @@ function Groupe({ titre, children }) {
 }
 
 // Ce qui s'ouvre pour une ligne (feuille du bas sur téléphone, panneau de droite sur PC).
-function ContenuSection({ section, enLigne = false, onSaved }) {
+function ContenuSection({ section, enLigne = false, onSaved, theme, setTheme }) {
   if (section === 'infos') return <InfosForm enLigne={enLigne} onSaved={onSaved} />;
   if (section === 'mot-de-passe') return <PasswordForm enLigne={enLigne} onSaved={onSaved} />;
   if (section === 'appareils') return <DeconnexionPartout />;
-  return <ChoixTheme />;
+  return <ChoixTheme theme={theme} setTheme={setTheme} />;
 }
 
 // Thème clair, sombre ou automatique, gardé sur l'appareil.
-function ChoixTheme() {
-  const [theme, setTheme] = useTheme();
+function ChoixTheme({ theme, setTheme }) {
   return (
     <div>
       <div role="group" aria-label="Thème de l’appli" className="grid grid-cols-3 gap-2">

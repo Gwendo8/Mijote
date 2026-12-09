@@ -143,6 +143,8 @@ describe('Profil', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sombre' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(localStorage.getItem('mijote-theme')).toBe('dark');
+    // La ligne « Thème » suit tout de suite, sans revenir sur la page
+    expect(screen.getByRole('button', { name: /^Thème/ })).toHaveTextContent('Sombre');
   });
 
   it('se déconnecte de cet appareil puis revient à la connexion', async () => {
