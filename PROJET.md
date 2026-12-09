@@ -225,7 +225,7 @@ Statut : back fait (bloc 4) ; front fait (blocs 5a et 5b : vue du jour et de la 
 
 ### Déploiement (serveur maison, sur le modèle de Platine)
 
-Statut : VM dev en ligne depuis le 2026-12-04 (https://dev-mijote.gwendo.fr : premier déploiement réussi, exécution 47352343491 ; `/api/health` répond `{"status":"ok"}` et le site 200, vérifié par Claude avec curl ; pas encore vu sur le téléphone). Compte admin créé et connexion essayée par l'utilisatrice ; Ciqual importé dans la base dev (3 484 aliments). Prod pas commencée.
+Statut : VM dev en ligne depuis le 2026-12-04 (https://dev-mijote.gwendo.fr : premier déploiement réussi, exécution 47352343491 ; `/api/health` répond `{"status":"ok"}` et le site 200, vérifié par Claude avec curl ; pas encore vu sur le téléphone). Compte admin créé et connexion essayée par l'utilisatrice ; Ciqual importé dans la base dev (3 484 aliments). Prod en ligne depuis le 2026-12-09 (https://mijote.gwendo.fr : « Prod — déployer » réussi, exécution 48311519785 ; `/api/health` `{"status":"ok"}` et site 200, vérifiés par Claude avec curl ; compte admin créé et Ciqual importé, 3 484 aliments, par l'utilisatrice ; pas encore vu dans un navigateur ni sur le téléphone).
 
 - Pas-à-pas de mise en ligne (accès au serveur, Cloudflare, runner, base, dossiers, `.env`, admin et Ciqual, prod) : `DEPLOIEMENT.md` à la racine, à suivre depuis le Mac de l'utilisatrice (Tailscale, raccourcis `ssh dev` / `ssh prod` et notes du serveur dessus). Référence de ce qui a été fait pour Platine : guide Proxmox (artefact claude.ai de l'utilisatrice, étapes 30 à 40). Les VM s'administrent en `root`, sans `sudo` ; runners Platine dans `/home/github/actions-runner`, installés par `/root/installer-runner.sh` (lu le 2026-12-04 : propre à Platine, à ne pas lancer pour Mijote). Mijote a son script `/root/installer-runner-mijote.sh` sur la VM dev (code par `https://` car dépôt public, dossiers, runner dans `/home/github/actions-runner-mijote`), décrit dans `DEPLOIEMENT.md`.
 
@@ -246,13 +246,21 @@ Statut : VM dev en ligne depuis le 2026-12-04 (https://dev-mijote.gwendo.fr : pr
   - Photos des recettes : dossier de la VM branché sur le conteneur (`UPLOAD_DIR`).
   - `trust proxy` : derrière le tunnel Cloudflare puis Traefik il en faut 2, sinon tous les visiteurs partagent les compteurs anti-abus. Réglage `TRUST_PROXY` repris de Platine (vide = 1 en production) : mettre `TRUST_PROXY=2` dans `/srv/mijote/.env`.
   - `NODE_ENV=production` exige `BREVO_API_KEY` et `MAIL_FROM_EMAIL` (sinon l'API refuse de démarrer, `server/src/config/env.js`).
-  - Runners GitHub : sur un compte personnel, un runner est attaché à un seul dépôt ; ceux de Platine ne prendront pas les travaux de Mijote. Il faut un second runner par VM pour Mijote (étiquettes `dev` et `prod`, compte `github`) : `vm-dev-mijote` en ligne depuis le 2026-12-04, `vm-prod-mijote` pas encore installé.
+  - Runners GitHub : sur un compte personnel, un runner est attaché à un seul dépôt ; ceux de Platine ne prendront pas les travaux de Mijote. Il faut un second runner par VM pour Mijote (étiquettes `dev` et `prod`, compte `github`) : `vm-dev-mijote` en ligne depuis le 2026-12-04, `vm-prod-mijote` en ligne depuis le 2026-12-09.
   - Variables : `APP_URL` et `CORS_ORIGIN` (adresse publique), `BREVO_API_KEY` (invitations), `OFF_USER_AGENT`.
   - Données locales actuelles (recettes de l'utilisatrice) : `pg_dump` puis `pg_restore` si elle veut les garder, sinon base neuve.
 
 ### Liste de courses
 
 Statut : à faire
+
+### Audit et tests de bout en bout
+
+Statut : premier audit complet fait le 2026-12-09 (0 critique, 1 important, 13 mineurs, 6 suggestions ; tous « à corriger »)
+
+- Rapport : `AUDIT.md` (racine) ; les audits suivants rangeront l'ancien dans `audits/AAAA-MM-JJ-<sujet>.md`
+- Tests de bout en bout : `npm run test:e2e` à la racine (`@playwright/test`, Chromium téléchargé par `npx playwright install chromium`) ; configuration `playwright.config.js` (API sur la base de test, port 3101 ; front port 5181 avec `API_PROXY_TARGET`) ; `e2e/global-setup.js` → `e2e/prepare-db.mjs` (refuse une base qui ne finit pas par `_test`, migre, vide, crée Julie, Tom et un aliment, données dans `e2e/donnees.mjs`) ; outils `e2e/outils.js` ; parcours `e2e/{connexion,recette,planning,partage}.spec.js` ; `e2e/package.json` met le dossier en modules ES (`import.meta`). Résultats dans `test-results/` (ignoré par git).
+- Piège : ne pas lancer `npm run test:e2e` en même temps que `npm test` du serveur, ils vident la même base `mijote_test`.
 
 ## Décisions
 
@@ -418,5 +426,7 @@ Statut : à faire
 - 2026-12-09 — À la demande de l'utilisatrice (« API démarrée » puis arrêt immédiat de `npm run dev`) : `server/src/server.js` affiche la vraie erreur de démarrage (port déjà utilisé ou autre) et s'arrête avec le code 1. Cause trouvée : un `npm run dev` du 2026-12-08 tournait encore sur le port 3000. Vérifié par Claude : message affiché avec le port pris, lint vert ; démarrage normal pas encore revu.
 - 2026-12-09 — Signalé par l'utilisatrice (PC et téléphone) : dans Mon compte, la ligne « Thème » gardait l'ancien thème jusqu'à revenir sur la page. Cause : deux `useTheme()` séparés (la ligne et `ChoixTheme`). `ProfilePage.jsx` n'en garde qu'un et le passe au choix ; test ajouté dans `ProfilePage.test.jsx` (il échouait sans la correction). Client : lint et tests du profil verts ; pas vu dans un navigateur.
 - 2026-12-09 — Signalé par l'utilisatrice : sur un aliment déjà corrigé, retaper les valeurs d'origine puis « Enregistrer la correction » affichait « Change au moins une valeur… », sans moyen évident de revenir en arrière. `FenetreCorrection.jsx` retire maintenant la correction dans ce cas (même effet que « Revenir à la valeur d'origine ») ; l'erreur reste pour un aliment jamais corrigé. Au passage, la fenêtre disait « Open Food Facts » pour un aliment Ciqual corrigé (`original` n'a pas de `source`) : elle lit `food.source`. Test ajouté dans `pages/foods/AlimentsPages.test.jsx`. Client : lint, 375 tests et build verts ; pas vu dans un navigateur.
+- 2026-12-09 — Premier audit complet (`AUDIT.md`) et 4 parcours de bout en bout (`e2e/`, 5 tests verts). Aucun problème critique ; important : le site servi par Caddy n'envoie aucun en-tête de sécurité (I-1). Ajout de `@playwright/test` en dépendance de dev à la racine et du script `test:e2e`.
+- 2026-12-09 — Prod mise en ligne avec l'utilisatrice, à sa demande (étapes de `DEPLOIEMENT.md`) : route `mijote.gwendo.fr` dans Cloudflare, clé `pc-travail` ajoutée sur la VM prod par `qm guest exec` depuis Proxmox (Proxmox n'a pas de clé vers les VM), script du runner copié par `scp`, base et `.env`, runner `vm-prod-mijote`, premier « Prod — déployer » réussi, admin et Ciqual. `DEPLOIEMENT.md` mis à jour (étapes 1, 3, 7 et 9). Vérifié par Claude avec curl (santé et site) ; pas encore vu dans un navigateur.
 
-<!-- ia-kit:synchro arbre=9c797971ed8905d3f336c742e3dde7855d7edfa5 projet=fdd5fa84e1846d7d1acff19d16c1dfd39bfd6fea : point de synchro des hooks ia-kit, ne pas modifier -->
+<!-- ia-kit:synchro arbre=4527fcda6721ce9cbf97c0be859b0c2684c16b33 projet=ea5dc9d82407e1eee068ae7389bb115e04c94b2d : point de synchro des hooks ia-kit, ne pas modifier -->

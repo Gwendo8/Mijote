@@ -16,6 +16,7 @@ Ordre : d'abord la **VM dev** (étapes 1 à 8), la prod plus tard (étape 9).
 - Depuis le Mac ou le PC du boulot, avec Tailscale allumé. Règle Tailscale (2026-12-04) : le Mac et le PC du boulot peuvent joindre Proxmox, le serveur ne peut joindre ni l'un ni l'autre.
 - Raccourcis dans `~/.ssh/config` (Mac : guide Proxmox, étapes 30 et 38 ; PC du boulot : ajoutés le 2026-12-04, clé `pc-travail`) : `ssh dev` ouvre la VM dev en `root`, en rebondissant par Proxmox (`ssh prod` pour la prod, `ssh proxmox` pour Proxmox).
 - Les VM s'administrent en `root` : pas de `sudo` (le compte `gwen` n'y a aucun droit d'administration).
+- Clé `pc-travail` ajoutée sur la VM prod le 2026-12-09 : Proxmox n'a pas de clé vers les VM (`ssh root@192.168.1.201` depuis Proxmox demande un mot de passe), elle a été écrite par l'agent invité QEMU, depuis Proxmox : `KEY=$(grep -m1 pc-travail /root/.ssh/authorized_keys | sed 's/^ *//')` puis `qm guest exec 101 -- bash -c "echo '$KEY' >> /root/.ssh/authorized_keys"` (VMID : `qm list`, prod = 101, dev = 102). Même méthode pour toute nouvelle clé.
 - Pour retirer l'accès du PC du boulot : effacer la ligne finissant par `pc-travail` dans `/root/.ssh/authorized_keys`, sur Proxmox et dans chaque VM.
 
 ## 2. Adresse dans Cloudflare
@@ -48,7 +49,7 @@ Mijote a son propre script, `/root/installer-runner-mijote.sh` (créé sur la VM
 3. S'arrête si `/srv/mijote/.env` n'existe pas encore (sinon le runner lancerait un déploiement sans réglages).
 4. Sinon, lit le jeton d'inscription sur l'entrée, installe le runner dans `/home/github/actions-runner-mijote` (version 2.338.2 vérifiée par son empreinte, comme Platine), le déclare pour `Gwendo8/Mijote` et le lance en service (`actions.runner.Gwendo8-Mijote.<nom>`).
 
-Pour la prod, copier le script depuis la dev : `ssh dev cat /root/installer-runner-mijote.sh | ssh prod 'cat > /root/installer-runner-mijote.sh'`.
+Pour la prod, copier le script depuis la dev, depuis le terminal du PC ou du Mac (pas depuis une VM : elles n'ont pas de clé l'une vers l'autre) : `scp dev:/root/installer-runner-mijote.sh .` puis `scp installer-runner-mijote.sh prod:/root/`, puis effacer la copie locale. Pas de `ssh … | ssh …` sous PowerShell : le tuyau peut ajouter des fins de ligne Windows au script.
 
 Premier passage (code et dossiers) :
 
@@ -106,6 +107,7 @@ grep -oE '^[A-Z_]+=' /srv/mijote/.env          # noms seulement, sans les valeur
 ## 7. État
 
 - VM dev faite le 2026-12-04 : runner `vm-dev-mijote` en ligne, premier déploiement réussi (exécution 47352343491 : tests 2 min, déploiement 41 s), `https://dev-mijote.gwendo.fr/api/health` répond `{"status":"ok"}` et le site répond 200 (vérifié par Claude avec curl). Pas encore vu sur le téléphone.
+- VM prod faite le 2026-12-09 : route `mijote.gwendo.fr` ajoutée dans le tunnel de la VM prod, base `mijote` et `/srv/mijote/.env` créés (9 réglages), runner `vm-prod-mijote` en ligne, « Prod — déployer » réussi (exécution 48311519785, commit `ea90405`, 46 s) ; `https://mijote.gwendo.fr/api/health` répond `{"status":"ok"}` et le site 200 (vérifié par Claude avec curl). Compte admin créé et Ciqual importé (3 484 aliments).
 
 ## 8. Après la première mise en route (VM dev)
 
@@ -144,7 +146,7 @@ Fait en dev le 2026-12-04 : compte admin créé (connexion essayée par l'utilis
 
 Facultatif, pour garder les recettes de la base locale : `pg_dump` de la base locale, `pg_restore` dans la base `mijote` de la VM (avant de créer l'admin), et copie du dossier `server/uploads` dans `/srv/mijote/uploads`.
 
-## 9. Prod (plus tard)
+## 9. Prod (faite le 2026-12-09, voir l'étape 7)
 
 Les écrans admin (invitations) sont faits depuis le 2026-12-03 : la prod peut se préparer quand la dev convient.
 
