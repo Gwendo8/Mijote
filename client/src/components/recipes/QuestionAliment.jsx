@@ -1,5 +1,6 @@
 import { foodName, foodOrigine } from '../../utils/foods.js';
 import { grammesDeLaLigne, kcalDeLaLigne, kcalTexte } from '../../utils/ingredients.js';
+import Roue from '../ui/Roue.jsx';
 
 const MAX = 4;
 
@@ -27,7 +28,8 @@ export default function QuestionAliment({
         <span className="sr-only"> Flèches haut et bas pour parcourir, Entrée pour valider.</span>
       </p>
       {question.offEnCours && (
-        <p role="status" className="px-3 py-2 text-ui text-encre-2">
+        <p role="status" className="flex items-center gap-1.5 px-3 py-2 text-ui text-encre-2">
+          <Roue />
           Je cherche aussi chez Open Food Facts…
         </p>
       )}

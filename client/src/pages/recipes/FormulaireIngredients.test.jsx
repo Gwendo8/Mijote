@@ -219,6 +219,18 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     await waitFor(() => expect(off).toEqual(['nutella']), { timeout: 3000 });
   }, 15000);
 
+  it('mot de moins de 3 lettres : ne demande rien à Open Food Facts', async () => {
+    const fetchMock = ouvrir({
+      'GET /foods/choices?q=pk': choix('pk'),
+      'GET /foods?q=pk&limit=8': page([]),
+    });
+    await taper(1, 'pk');
+    const question = await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
+    expect(within(question).getByText(/Aucun aliment trouvé pour « pk »/)).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/off/search'))).toBe(false);
+  });
+
   it('assez de propositions dans la base : ne dérange pas Open Food Facts', async () => {
     const fetchMock = ouvrir({
       'GET /foods/choices?q=curry': choix('curry'),

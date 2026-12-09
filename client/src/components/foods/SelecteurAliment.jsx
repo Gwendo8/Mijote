@@ -14,6 +14,7 @@ import { calculerGrammes } from '../../utils/quantites.js';
 import Bouton from '../ui/Bouton.jsx';
 import Champ from '../ui/Champ.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
+import Roue from '../ui/Roue.jsx';
 import AlimentLigne from './AlimentLigne.jsx';
 import ChampRecherche from './ChampRecherche.jsx';
 
@@ -143,13 +144,9 @@ export default function SelecteurAliment({
       )}
       <MessageErreur>{search.error}</MessageErreur>
       {search.loading && (
-        <p role="status" className="text-ui text-encre-2">
+        <p role="status" className="flex items-center gap-1.5 text-ui text-encre-2">
+          <Roue />
           Recherche…
-        </p>
-      )}
-      {searching && !search.loading && !search.error && items.length === 0 && off.pending && (
-        <p role="status" className="text-ui text-encre-2">
-          Recherche chez Open Food Facts…
         </p>
       )}
       {searching && !search.loading && !search.error && items.length === 0 && !off.pending && (
@@ -173,7 +170,14 @@ export default function SelecteurAliment({
             aria-busy={off.pending || undefined}
             className="min-h-9 cursor-pointer text-libelle font-bold underline underline-offset-2 disabled:opacity-50"
           >
-            {off.pending ? 'Recherche…' : libelleOff(off)}
+            {off.pending ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Roue />
+                Recherche chez Open Food Facts…
+              </span>
+            ) : (
+              libelleOff(off)
+            )}
           </button>
           <MessageErreur>{off.error}</MessageErreur>
           {off.done && !off.error && (

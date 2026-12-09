@@ -5,6 +5,10 @@ import { MIN_LENGTH } from './useFoodSearch.js';
 
 // En dessous de ce nombre de résultats dans la base, on cherche aussi chez Open Food Facts.
 export const AUTO_OFF_SOUS = 3;
+// Recherche automatique : après 1,5 s sans frappe, et pas pour moins de 3 lettres (le bouton marche dès 2).
+// Choix de l'utilisatrice le 2026-12-09 : quelqu'un qui tape lentement ne doit pas épuiser la limite.
+const PAUSE_AUTO = 1500;
+const LETTRES_AUTO = 3;
 
 // Recherche Open Food Facts, automatique ou au clic (page Aliments et sélecteur d'aliment des recettes).
 // Automatique (choix de l'utilisatrice) : seulement quand la base trouve moins de 3 aliments, une fois la frappe
@@ -18,12 +22,13 @@ export function useOffAuto(q, search, actif = true) {
   const term = q.trim();
   const peutChercher = actif && term.length >= MIN_LENGTH;
 
-  const calme = useDebounced(q, 800).trim();
+  const calme = useDebounced(q, PAUSE_AUTO).trim();
   const tentee = useRef(null);
   const { search: lancer } = off;
   const peu = search.items.length < AUTO_OFF_SOUS;
   const pret =
     peutChercher &&
+    term.length >= LETTRES_AUTO &&
     calme === term &&
     !search.loading &&
     !search.error &&

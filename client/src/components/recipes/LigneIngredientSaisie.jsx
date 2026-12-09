@@ -3,6 +3,7 @@ import { Check, ChevronRight, CircleAlert, X } from 'lucide-react';
 import { foodName } from '../../utils/foods.js';
 import { kcalDeLaLigne, kcalTexte, poidsAffiche } from '../../utils/ingredients.js';
 import QuestionAliment from './QuestionAliment.jsx';
+import Roue from '../ui/Roue.jsx';
 
 const BASE =
   'mt-1 flex w-full cursor-pointer items-center gap-1.5 rounded-[8px] px-0.5 py-1 text-left text-[12.5px] leading-snug lg:text-[14px]';
@@ -86,7 +87,11 @@ export default function LigneIngredientSaisie({
       );
     } else if (info?.searching) {
       dessous = (
-        <p role="status" className="mt-1 px-0.5 py-1 text-[12.5px] text-encre-2 lg:text-[14px]">
+        <p
+          role="status"
+          className="mt-1 flex items-center gap-1.5 px-0.5 py-1 text-[12.5px] text-encre-2 lg:text-[14px]"
+        >
+          <Roue />
           Je cherche l’aliment…
         </p>
       );
@@ -97,13 +102,20 @@ export default function LigneIngredientSaisie({
             à préciser
           </span>
           <span className="min-w-0 flex-1 text-encre-2">
-            {!question
-              ? 'touche pour choisir'
-              : question.foods.length === 0
-                ? question.offEnCours
-                  ? 'je cherche chez Open Food Facts…'
-                  : 'aucun aliment trouvé'
-                : 'choisis l’aliment dans la liste'}
+            {!question ? (
+              'touche pour choisir'
+            ) : question.foods.length === 0 ? (
+              question.offEnCours ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Roue />
+                  je cherche chez Open Food Facts…
+                </span>
+              ) : (
+                'aucun aliment trouvé'
+              )
+            ) : (
+              'choisis l’aliment dans la liste'
+            )}
           </span>
           {fin}
         </button>

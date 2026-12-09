@@ -5,10 +5,12 @@ import { decouperListe, estPasCompte, grammesDeLaLigne } from '../../utils/ingre
 import { emptyRow } from '../../utils/recipes.js';
 
 const DELAI = 400; // pause de frappe avant de chercher l'aliment de la ligne
-// Pause de plus avant Open Food Facts (limité à 10 recherches par minute pour tout le serveur) : sur téléphone, on
-// tape lettre par lettre, et sans elle « n », « nu », « nut »… partaient chacun (2026-12-09, 7 appels pour
-// « nutella » : la limite était épuisée avant le vrai mot).
-const OFF_PAUSE = 600;
+// Open Food Facts est limité à 10 recherches par minute pour tout le serveur. Sur téléphone, on tape lettre par
+// lettre : sans précaution, « n », « nu », « nut »… partaient chacun (2026-12-09, 7 appels pour « nutella », la
+// limite était épuisée avant le vrai mot). D'où, choix de l'utilisatrice le 2026-12-09 : environ 1,5 s sans
+// frappe en tout (DELAI + OFF_PAUSE) et pas d'appel pour un mot de moins de 3 lettres.
+const OFF_PAUSE = 1100;
+const OFF_LETTRES_MIN = 3;
 
 // Les lignes d'ingrédients d'un formulaire de recette (une zone de texte par ingrédient) et le choix de leur aliment.
 //
@@ -114,7 +116,7 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
     // Moins de 3 propositions : on demande aussi à Open Food Facts (même règle que la page Aliments et le
     // sélecteur, choix de l'utilisatrice le 2026-12-09). Les propositions de la base s'affichent d'abord ; Open
     // Food Facts n'est appelé que si la ligne n'a pas changé pendant la pause. Limite atteinte ou panne : on le dit.
-    const peu = foods.length < AUTO_OFF_SOUS;
+    const peu = foods.length < AUTO_OFF_SOUS && result.word.length >= OFF_LETTRES_MIN;
     setInfo(key, { searching: false, question: { word: result.word, foods, offEnCours: peu } });
     if (focusRef.current === key) {
       setHighlight(0);

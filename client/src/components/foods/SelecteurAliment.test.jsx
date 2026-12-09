@@ -157,4 +157,20 @@ describe('SelecteurAliment', () => {
       await screen.findByText(/Open Food Facts est surchargé/, {}, { timeout: 3000 }),
     ).toBeInTheDocument();
   });
+
+  it('moins de 3 lettres : pas de recherche automatique, mais le bouton marche', async () => {
+    const fetchMock = mockApi({
+      'GET /foods?q=pk&limit=50': page([]),
+      'GET /foods/off/search?q=pk': page([siggis]),
+    });
+    render(<SelecteurAliment onAdd={() => {}} />);
+    await userEvent.type(screen.getByLabelText('Chercher un aliment'), 'pk');
+    await screen.findByText(/Aucun aliment trouvé/);
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+    expect(appelsOff(fetchMock)).toHaveLength(0);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Chercher aussi chez Open Food Facts' }),
+    );
+    expect(await screen.findByRole('button', { name: /Skyr nature 0 %/ })).toBeInTheDocument();
+  });
 });
