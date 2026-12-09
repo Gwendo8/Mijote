@@ -107,7 +107,7 @@ grep -oE '^[A-Z_]+=' /srv/mijote/.env          # noms seulement, sans les valeur
 ## 7. État
 
 - VM dev faite le 2026-12-04 : runner `vm-dev-mijote` en ligne, premier déploiement réussi (exécution 47352343491 : tests 2 min, déploiement 41 s), `https://dev-mijote.gwendo.fr/api/health` répond `{"status":"ok"}` et le site répond 200 (vérifié par Claude avec curl). Pas encore vu sur le téléphone.
-- VM prod faite le 2026-12-09 : route `mijote.gwendo.fr` ajoutée dans le tunnel de la VM prod, base `mijote` et `/srv/mijote/.env` créés (9 réglages), runner `vm-prod-mijote` en ligne, « Prod — déployer » réussi (exécution 48311519785, commit `ea90405`, 46 s) ; `https://mijote.gwendo.fr/api/health` répond `{"status":"ok"}` et le site 200 (vérifié par Claude avec curl). Compte admin créé et Ciqual importé (3 484 aliments).
+- VM prod faite le 2026-12-09 : route `mijote.gwendo.fr` ajoutée dans le tunnel de la VM prod, base `mijote` et `/srv/mijote/.env` créés (9 réglages), runner `vm-prod-mijote` en ligne, « Prod — déployer » réussi (exécution 48311519785, commit `ea90405`, 46 s) ; `https://mijote.gwendo.fr/api/health` répond `{"status":"ok"}` et le site 200 (vérifié par Claude avec curl). Compte admin créé et Ciqual importé (3 484 aliments) ; connexion essayée par l'utilisatrice, ça marche.
 
 ## 8. Après la première mise en route (VM dev)
 
