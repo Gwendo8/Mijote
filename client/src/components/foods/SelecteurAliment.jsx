@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useDebounced } from '../../hooks/common/useDebounced.js';
 import { MIN_LENGTH, useFoodSearch } from '../../hooks/foods/useFoodSearch.js';
+import { useOffAuto } from '../../hooks/foods/useOffAuto.js';
 import {
   foodName,
   foodSummary,
   formatKcal,
+  libelleOff,
   parseDecimal,
   portionValues,
 } from '../../utils/foods.js';
@@ -23,8 +25,9 @@ import ChampRecherche from './ChampRecherche.jsx';
 // `initialQuery` : recherche déjà écrite ; `initialFood` : aliment déjà choisi (on ne change alors que le poids).
 // Aliment sans calories (143 aliments Ciqual n'en ont pas) : un message le dit, et s'ils sont fournis,
 // `onCompleter(food, gramsText)` (« Compléter les calories » : créer son aliment) et `onCorriger(food)` (admin).
-// Il cherche dans tout (Ciqual, Open Food Facts en cache, mes aliments). Il ne crée rien et n'appelle pas l'API
-// lui-même : la recherche passe par `useFoodSearch`.
+// Il cherche dans tout (Ciqual, produits Open Food Facts déjà gardés, mes aliments), puis chez Open Food Facts
+// comme la page Aliments : tout seul sous 3 résultats, ou par le bouton (`useOffAuto`). Il ne crée rien et
+// n'appelle pas l'API lui-même : la recherche passe par `useFoodSearch` et `useOffAuto`.
 export default function SelecteurAliment({
   onAdd,
   submitLabel = 'Ajouter',
@@ -43,6 +46,7 @@ export default function SelecteurAliment({
   // grammes calculés d'après la ligne, ou null
   const [calcul, setCalcul] = useState(() => calculerGrammes(quantite, initialFood?.measures));
   const search = useFoodSearch(useDebounced(q), 'all');
+  const { off, peutChercher, items } = useOffAuto(q, search);
 
   function choose(item) {
     const calcule = calculerGrammes(quantite, item.measures);
@@ -138,22 +142,48 @@ export default function SelecteurAliment({
         <p className="font-text text-ui text-encre-2">Tape au moins 2 lettres pour chercher.</p>
       )}
       <MessageErreur>{search.error}</MessageErreur>
-      {searching && !search.loading && !search.error && search.items.length === 0 && (
-        <p role="status" className="font-text text-lecture">
-          Aucun aliment trouvé. Essaie un autre mot, ou crée ton aliment.
-        </p>
-      )}
       {search.loading && (
         <p role="status" className="text-ui text-encre-2">
           Recherche…
         </p>
       )}
-      {search.items.length > 0 && (
+      {searching && !search.loading && !search.error && items.length === 0 && off.pending && (
+        <p role="status" className="text-ui text-encre-2">
+          Recherche chez Open Food Facts…
+        </p>
+      )}
+      {searching && !search.loading && !search.error && items.length === 0 && !off.pending && (
+        <p role="status" className="font-text text-lecture">
+          Aucun aliment trouvé. Essaie un autre mot, ou crée ton aliment.
+        </p>
+      )}
+      {items.length > 0 && (
         <ul className="max-h-72 divide-y-2 divide-dotted divide-tirets overflow-y-auto">
-          {search.items.map((item) => (
+          {items.map((item) => (
             <AlimentLigne key={item.id} food={item} onChoose={choose} unite />
           ))}
         </ul>
+      )}
+      {peutChercher && !search.loading && !search.error && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={off.search}
+            disabled={off.pending || off.attente > 0}
+            aria-busy={off.pending || undefined}
+            className="min-h-9 cursor-pointer text-libelle font-bold underline underline-offset-2 disabled:opacity-50"
+          >
+            {off.pending ? 'Recherche…' : libelleOff(off)}
+          </button>
+          <MessageErreur>{off.error}</MessageErreur>
+          {off.done && !off.error && (
+            <p role="status" className="font-text text-ui text-encre-2">
+              {off.items.length === 0
+                ? 'Open Food Facts n’a rien trouvé de plus.'
+                : `Open Food Facts : ${off.items.length} produit${off.items.length > 1 ? 's' : ''} de plus dans la liste.`}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

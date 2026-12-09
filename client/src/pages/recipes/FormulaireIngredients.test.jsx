@@ -159,6 +159,49 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
     expect(screen.getByRole('group', { name: 'C’est lequel ?' })).toBeInTheDocument();
   });
 
+  it('moins de 3 propositions : demande aussi à Open Food Facts, une seule fois, et ses produits se choisissent', async () => {
+    const skyr = aliment(50, 'Skyr nature 0 %', {
+      source: 'off',
+      brand: 'Siggi’s',
+      energyKcal: 57,
+    });
+    const fetchMock = ouvrir({
+      'GET /foods/choices?q=skyr': choix('skyr'),
+      'GET /foods?q=skyr&limit=8': page([]),
+      'GET /foods/off/search?q=skyr': page([skyr]),
+    });
+    await taper(1, 'skyr');
+    const question = await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
+    expect(within(question).getByRole('button', { name: /Skyr nature 0 %/ })).toBeInTheDocument();
+    expect(within(question).getByText(/Siggi’s, produit Open Food Facts/)).toBeInTheDocument();
+    const appels = fetchMock.mock.calls.filter(([url]) => String(url).includes('/off/search'));
+    expect(appels).toHaveLength(1);
+  });
+
+  it('Open Food Facts surchargé : le dit dans « C’est lequel ? » au lieu de se taire', async () => {
+    ouvrir({
+      'GET /foods/choices?q=babybel': choix('babybel'),
+      'GET /foods?q=babybel&limit=8': page([]),
+      'GET /foods/off/search?q=babybel': {
+        status: 502,
+        body: { error: { message: 'Open Food Facts est surchargé pour le moment' } },
+      },
+    });
+    await taper(1, 'babybel');
+    const question = await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
+    expect(within(question).getByText(/Open Food Facts n’a pas pu répondre/)).toBeInTheDocument();
+  });
+
+  it('assez de propositions dans la base : ne dérange pas Open Food Facts', async () => {
+    const fetchMock = ouvrir({
+      'GET /foods/choices?q=curry': choix('curry'),
+      'GET /foods?q=curry&limit=8': page([rouge, vert, poudre]),
+    });
+    await taper(1, 'curry');
+    await screen.findByRole('group', { name: 'C’est lequel ?' }, TEMPS);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/off/search'))).toBe(false);
+  });
+
   it('sel, poivre, eau : « pas compté » tout seul ; « Ne pas compter » le fait aussi à la main', async () => {
     const fetchMock = ouvrir({
       'GET /foods/choices?q=sel': choix('sel'),

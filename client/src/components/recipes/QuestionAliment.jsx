@@ -31,6 +31,13 @@ export default function QuestionAliment({
           Aucun aliment trouvé pour « {question.word} ». Essaie « Plus de choix » ou crée l’aliment.
         </p>
       )}
+      {/* Panne, surcharge ou limite atteinte : la recherche Open Food Facts n'a pas pu se faire */}
+      {question.offEchec && (
+        <p role="status" className="px-3 pb-2 text-mention text-encre-2">
+          Open Food Facts n’a pas pu répondre pour le moment : réessaie dans un instant avec « Plus
+          de choix ».
+        </p>
+      )}
       <ul>
         {foods.map((food, index) => {
           const grammes = grammesDeLaLigne(ligne, food);

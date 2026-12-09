@@ -36,6 +36,9 @@ describe('utils/foods', () => {
   it('résume la source et les protéines', () => {
     expect(foodSummary({ source: 'ciqual', proteinsG: 11 })).toBe('Ciqual, 11 g de prot.');
     expect(foodSummary({ source: 'off', proteinsG: null })).toBe('Open Food Facts');
+    expect(foodSummary({ source: 'off', brand: ' Siggi’s ', proteinsG: 10 })).toBe(
+      'Siggi’s, Open Food Facts, 10 g de prot.',
+    );
   });
 
   it('calcule une portion, null si une valeur est inconnue', () => {

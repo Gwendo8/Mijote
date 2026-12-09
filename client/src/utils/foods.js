@@ -48,7 +48,9 @@ export function foodName(food) {
 // « Ciqual, 11 g de prot. » : sous le nom d'un résultat de recherche.
 export function foodSummary(food) {
   const proteins = food.proteinsG === null ? null : `${formatNombre(food.proteinsG)} g de prot.`;
-  return [sourceLabel(food.source), proteins].filter(Boolean).join(', ');
+  // Produit Open Food Facts : la marque d'abord, sinon trois « Skyr nature » se ressemblent dans la liste
+  const marque = food.source === 'off' ? food.brand?.trim() : null;
+  return [marque, sourceLabel(food.source), proteins].filter(Boolean).join(', ');
 }
 
 // Pour une portion en grammes : calories et macros (null si la valeur de l'aliment est inconnue).

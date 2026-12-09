@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Plus, ScanBarcode } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import CarnetAliments from './CarnetAliments.jsx';
@@ -16,14 +16,14 @@ import EtatVide from '../../components/ui/EtatVide.jsx';
 import MessageErreur from '../../components/ui/MessageErreur.jsx';
 import { useSession } from '../../hooks/auth/useSession.js';
 import { useDebounced } from '../../hooks/common/useDebounced.js';
+import { useOffAuto } from '../../hooks/foods/useOffAuto.js';
 import {
   useFrequentFoods,
   useMyFoodsPreview,
   useRecentFoods,
 } from '../../hooks/foods/useCarnetAliments.js';
-import { useOffSearch } from '../../hooks/foods/useFoodActions.js';
 import { libelleOff } from '../../utils/foods.js';
-import { MIN_LENGTH, useFoodSearch } from '../../hooks/foods/useFoodSearch.js';
+import { useFoodSearch } from '../../hooks/foods/useFoodSearch.js';
 import { useApercuACote, useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 import { FILTRES } from '../../utils/foods.js';
 
@@ -31,8 +31,6 @@ const SOURCES_TEXT = 'Données : Ciqual (ANSES), Open Food Facts, USDA FoodData 
 
 // Aliments : recherche (Ciqual, produits Open Food Facts, mes aliments), valeurs pour 100 g, scan du code-barres.
 // La recherche et le filtre vivent dans l'adresse (?q=skyr&f=ciqual) : le retour depuis une fiche les retrouve.
-// En dessous de ce nombre de résultats dans la base, on cherche aussi chez Open Food Facts.
-const AUTO_OFF_SOUS = 3;
 
 export default function AlimentsPage() {
   const isDesktop = useIsDesktop();
@@ -69,35 +67,12 @@ export default function AlimentsPage() {
   };
 
   const search = useFoodSearch(useDebounced(q), filter);
-  const off = useOffSearch(q);
-  const term = q.trim();
-  const canSearchOff = term.length >= MIN_LENGTH && (filter === 'all' || filter === 'off');
-
-  // Recherche Open Food Facts automatique (choix de l'utilisatrice) : seulement quand la base trouve
-  // moins de 3 aliments, une fois la frappe finie, et une seule fois par recherche. Open Food Facts limite
-  // les appels (10 recherches par minute pour tout le serveur) : le reste du temps, le lien suffit.
-  const calme = useDebounced(q, 800).trim();
-  const tentee = useRef(null);
-  const { search: lancerOff } = off;
-  const peu = search.items.length < AUTO_OFF_SOUS;
-  const pret =
-    canSearchOff &&
-    calme === term &&
-    !search.loading &&
-    !search.error &&
-    !search.idle &&
-    off.attente === 0;
-  useEffect(() => {
-    if (!pret || !peu || tentee.current === term) return;
-    tentee.current = term;
-    lancerOff();
-  }, [pret, peu, term, lancerOff]);
-
-  // Les produits venus d'Open Food Facts s'ajoutent à la liste (sans doublon)
-  const known = new Set(search.items.map((food) => food.id));
-  const items = canSearchOff
-    ? [...search.items, ...off.items.filter((food) => !known.has(food.id))]
-    : search.items;
+  // Open Food Facts : automatique sous 3 résultats, ou au clic (voir useOffAuto)
+  const {
+    off,
+    peutChercher: canSearchOff,
+    items,
+  } = useOffAuto(q, search, filter === 'all' || filter === 'off');
 
   // Avant toute recherche : le carnet (vus récemment, mes aliments, souvent dans mes recettes)
   const carnet = search.idle && !search.mine;
@@ -189,6 +164,7 @@ export default function AlimentsPage() {
         <Resultats
           search={search}
           items={items}
+          offEnCours={off.pending}
           filter={filter}
           isDesktop={isDesktop}
           onOpen={ouvrir}
@@ -251,7 +227,7 @@ export default function AlimentsPage() {
   );
 }
 
-function Resultats({ search, items, filter, isDesktop, onOpen, choisieId, onCreate }) {
+function Resultats({ search, items, offEnCours, filter, isDesktop, onOpen, choisieId, onCreate }) {
   if (search.loading) return <Chargement label="Recherche en cours…" />;
   if (search.error) {
     return (
@@ -262,6 +238,9 @@ function Resultats({ search, items, filter, isDesktop, onOpen, choisieId, onCrea
         </Bouton>
       </div>
     );
+  }
+  if (items.length === 0 && offEnCours) {
+    return <Chargement label="Recherche chez Open Food Facts…" />;
   }
   if (items.length === 0) {
     return search.mine ? (

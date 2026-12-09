@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { getFoodChoices, searchFoods } from '../../services/foods/foodsService.js';
+import { getFoodChoices, searchFoods, searchOffFoods } from '../../services/foods/foodsService.js';
+import { AUTO_OFF_SOUS } from '../foods/useOffAuto.js';
 import { decouperListe, estPasCompte, grammesDeLaLigne } from '../../utils/ingredients.js';
 import { emptyRow } from '../../utils/recipes.js';
 
@@ -28,7 +29,7 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
       ...row,
     })),
   );
-  const [infos, setInfos] = useState({}); // par ligne : { searching, question: { word, foods } | null }
+  const [infos, setInfos] = useState({}); // par ligne : { searching, question: { word, foods, offEchec } | null }
   const [openKey, setOpenKey] = useState(null); // la ligne dont « C'est lequel ? » est ouvert
   const [highlight, setHighlight] = useState(0);
   const [toFocus, setToFocus] = useState(null);
@@ -105,8 +106,22 @@ export function useIngredients(initialRows, { resolveAtStart = false } = {}) {
       .catch(() => []);
     if (!current(key, text)) return;
     const vus = new Set(choisis.map((food) => food.id));
-    const foods = [...choisis, ...trouves.filter((food) => !vus.has(food.id))];
-    setInfo(key, { searching: false, question: { word: result.word, foods } });
+    let foods = [...choisis, ...trouves.filter((food) => !vus.has(food.id))];
+    // Moins de 3 propositions : on demande aussi à Open Food Facts (même règle que la page Aliments et le
+    // sélecteur, choix de l'utilisatrice le 2026-12-09). Limite atteinte ou panne : on garde ce qu'on a.
+    let offEchec = false;
+    if (foods.length < AUTO_OFF_SOUS) {
+      const produits = await searchOffFoods(result.word)
+        .then((page) => page.items)
+        .catch(() => {
+          offEchec = true;
+          return [];
+        });
+      if (!current(key, text)) return;
+      const connus = new Set(foods.map((food) => food.id));
+      foods = [...foods, ...produits.filter((food) => !connus.has(food.id))];
+    }
+    setInfo(key, { searching: false, question: { word: result.word, foods, offEchec } });
     if (focusRef.current === key) {
       setHighlight(0);
       setOpenKey(key);
