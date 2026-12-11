@@ -140,6 +140,10 @@ export async function search({
   return { ids: rows.map((row) => row.id), total: count };
 }
 
+// Titres de mes recettes (ou de mes assiettes), pour refuser un nom déjà pris
+export const titlesOf = (ownerId, kind, options = {}) =>
+  Recipe.findAll({ where: { ownerId, kind }, attributes: ['id', 'title'], raw: true, ...options });
+
 export const create = (data, options = {}) => Recipe.create(data, options);
 export const update = (id, data, options = {}) =>
   Recipe.update(data, { where: { id }, ...options });

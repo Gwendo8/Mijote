@@ -360,6 +360,40 @@ describe('PUT et DELETE /api/recipes/:id', () => {
     expect((await agent.put('/api/recipes/999').send(body())).status).toBe(404);
   });
 
+  it('jamais deux recettes ni deux assiettes du même nom chez moi (accents et majuscules ignorés)', async () => {
+    const { user, agent } = await userAgent();
+    const camille = await createUser(other);
+    const food = await createFood();
+    const mienne = await createRecipe(user, { title: 'Crème brûlée' });
+    await createRecipe(camille, { title: 'Tarte', visibility: 'public' });
+    await createRecipe(user, { title: 'Salade', kind: 'idea' });
+
+    const refus = await agent.post('/api/recipes').send(body({ title: '  creme  BRULEE ' }));
+    expect(refus.status).toBe(400);
+    expect(refus.body.error.details).toEqual([
+      expect.objectContaining({
+        path: ['title'],
+        message: 'Tu as déjà une recette qui s’appelle « Crème brûlée »',
+      }),
+    ]);
+
+    const assiette = { kind: 'idea', servings: 1, ingredients: [{ foodId: food.id, grams: 100 }] };
+    const refusAssiette = await agent.post('/api/recipes').send({ ...assiette, title: 'salade' });
+    expect(refusAssiette.status).toBe(400);
+    expect(refusAssiette.body.error.details[0].message).toBe(
+      'Tu as déjà une assiette qui s’appelle « Salade »',
+    );
+
+    // permis : le nom d'une recette publique d'une autre personne, une recette du nom d'une assiette
+    expect((await agent.post('/api/recipes').send(body({ title: 'Tarte' }))).status).toBe(201);
+    expect((await agent.post('/api/recipes').send(body({ title: 'Salade' }))).status).toBe(201);
+
+    // modifier : garder son propre nom passe, prendre celui d'une autre de mes recettes non
+    const put = (title) => agent.put(`/api/recipes/${mienne.id}`).send(body({ title }));
+    expect((await put('Crème Brûlée')).status).toBe(200);
+    expect((await put('tarte')).status).toBe(400);
+  });
+
   it('supprime la recette (204)', async () => {
     const { user, agent } = await userAgent();
     const recipe = await createRecipe(user, { ingredients: [{ label: 'x' }] });
@@ -476,6 +510,25 @@ describe('POST /api/recipes/:id/copy', () => {
       name: 'Granola maison (de Gwen, 2)',
       energyKcal: 450,
     });
+  });
+
+  it('titre de la copie : « (copie) », « (copie 2) » si le nom est déjà pris chez moi', async () => {
+    const { user, agent } = await userAgent();
+    const recipe = await createRecipe(user, { title: 'Bol' });
+    const titreCopie = async (id) =>
+      (await agent.post(`/api/recipes/${id}/copy`).expect(201)).body.title;
+    const copie1 = await titreCopie(recipe.id);
+    expect(copie1).toBe('Bol (copie)');
+    expect(await titreCopie(recipe.id)).toBe('Bol (copie 2)');
+    // copier une copie repart du nom d'origine
+    const { id } = await Recipe.findOne({ where: { title: 'Bol (copie)' } });
+    expect(await titreCopie(id)).toBe('Bol (copie 3)');
+
+    // la recette publique d'une autre : même titre si je ne l'ai pas, sinon « (copie) »
+    const camille = await createUser(other);
+    const publique = await createRecipe(camille, { title: 'Tarte', visibility: 'public' });
+    expect(await titreCopie(publique.id)).toBe('Tarte');
+    expect(await titreCopie(publique.id)).toBe('Tarte (copie)');
   });
 
   it('l’original disparu ou plus visible : copiedFrom vaut null', async () => {

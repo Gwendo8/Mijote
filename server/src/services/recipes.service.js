@@ -225,6 +225,35 @@ export async function list(userId, query) {
 
 // ---------- Création, modification ----------
 
+// Une personne n'a jamais deux recettes (ni deux assiettes) du même nom, sans tenir compte des
+// accents ni des majuscules. Une recette et une assiette peuvent porter le même nom, et le nom
+// d'une recette d'une autre personne reste permis (choix de l'utilisatrice, 2026-12-10).
+const sameTitle = (a, b) => normalizeSearchText(a) === normalizeSearchText(b);
+
+async function assertTitleFree(userId, kind, title, exceptId) {
+  const found = (await recipesRepository.titlesOf(userId, kind)).find(
+    (recipe) => recipe.id !== exceptId && sameTitle(recipe.title, title),
+  );
+  if (found) {
+    const what = kind === 'idea' ? 'une assiette' : 'une recette';
+    throw invalid(['title'], `Tu as déjà ${what} qui s’appelle « ${found.title} »`);
+  }
+}
+
+// Titre d'une copie : le même s'il est libre chez moi, sinon « (copie) », « (copie 2) »…
+// Un titre qui finit déjà par « (copie N) » repart de son nom d'origine.
+const COPY_SUFFIX = / \(copie(?: \d+)?\)$/;
+function freeCopyTitle(title, takenTitles) {
+  const isTaken = (candidate) => takenTitles.some((taken) => sameTitle(taken, candidate));
+  if (!isTaken(title)) return title;
+  const base = title.replace(COPY_SUFFIX, '');
+  for (let n = 1; ; n += 1) {
+    const suffix = n === 1 ? ' (copie)' : ` (copie ${n})`;
+    const candidate = base.slice(0, 255 - suffix.length) + suffix;
+    if (!isTaken(candidate)) return candidate;
+  }
+}
+
 const isUsableFood = (food, userId, alreadyInRecipe) =>
   (food.source !== 'user' || food.ownerId === userId) && (!food.archivedAt || alreadyInRecipe);
 
@@ -297,6 +326,7 @@ async function writeContent(recipeId, { ingredients, tagIds, shareIds }, transac
 }
 
 export async function create(userId, body) {
+  await assertTitleFree(userId, body.kind, body.title);
   const prepared = await prepare(userId, body.kind, body);
   // Photo de l'import : téléchargée avant d'écrire en base (un échec ne bloque pas la création)
   const photoPath = body.photoUrl ? await photos.storeFromUrl(body.photoUrl) : null;
@@ -318,6 +348,7 @@ export async function create(userId, body) {
 
 export async function update(userId, id, body) {
   const recipe = await findOwned(userId, id);
+  await assertTitleFree(userId, recipe.kind, body.title, id);
   const prepared = await prepare(
     userId,
     recipe.kind,
@@ -388,6 +419,8 @@ async function alimentDeLaCopie(userId, food, transaction) {
 
 export async function copy(userId, id) {
   const source = await findVisible(userId, id);
+  const myTitles = (await recipesRepository.titlesOf(userId, source.kind)).map((r) => r.title);
+  const title = freeCopyTitle(source.title, myTitles);
   const photoPath = await photos.duplicate(source.photoPath);
   try {
     const copied = await inTransaction(async (transaction) => {
@@ -414,7 +447,7 @@ export async function copy(userId, id) {
         {
           ownerId: userId,
           kind: source.kind,
-          title: source.title,
+          title,
           description: source.description,
           instructions: source.instructions,
           servings: source.servings,

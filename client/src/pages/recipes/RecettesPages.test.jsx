@@ -303,6 +303,25 @@ describe('Recettes, création', () => {
     expect(await screen.findByText('Les grammes sont trop élevés')).toBeInTheDocument();
   });
 
+  it('nom déjà pris : le dit sous le titre', async () => {
+    mockApi({
+      ...base,
+      'POST /recipes': apiError(400, 'Données invalides', [
+        { path: ['title'], message: 'Tu as déjà une recette qui s’appelle « Soupe »' },
+      ]),
+    });
+    renderApp('/recettes/nouveau');
+    await userEvent.type(await screen.findByLabelText('Titre'), 'soupe');
+    await userEvent.type(screen.getByLabelText('Ingrédient 1'), 'une pincée de sel');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer la recette' }).at(-1));
+    expect(
+      await screen.findByText('Tu as déjà une recette qui s’appelle « Soupe »'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Titre')).toHaveAccessibleDescription(
+      expect.stringContaining('Tu as déjà une recette'),
+    );
+  });
+
   it('ouvre le formulaire rempli avec un brouillon d’import, et envoie l’adresse de la photo', async () => {
     const draft = {
       title: 'Shakshuka facile',

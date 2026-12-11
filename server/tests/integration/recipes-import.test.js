@@ -141,7 +141,7 @@ describe('POST /api/recipes/import', () => {
     expect(created.body.photoUrl).toBeTruthy();
 
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
-    const without = await agent.post('/api/recipes').send(payload);
+    const without = await agent.post('/api/recipes').send({ ...payload, title: 'Gratin 2' });
     expect(without.status).toBe(201);
     expect(without.body.photoUrl).toBeNull();
   });
