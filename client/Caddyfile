@@ -4,6 +4,21 @@
 	encode zstd gzip
 	root * /srv
 
+	# En-têtes de sécurité (l'API a les siens, posés par helmet).
+	# - frame-ancestors 'none' : aucun autre site ne peut afficher Mijote dans un cadre (clic détourné).
+	# - scripts, styles, polices : uniquement ceux du site (d'où theme.js en fichier à part).
+	# - images : aussi https: (photo trouvée par l'import d'un lien, affichée avant l'enregistrement),
+	#   data: (petites images intégrées par Vite) et blob: (aperçu d'une photo choisie sur l'appareil).
+	# - camera=(self) : seul Mijote peut demander la caméra (scan du code-barres).
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+	}
+
 	# Fichiers de assets/ : leur nom change à chaque construction, ils peuvent être gardés un an.
 	# Un fichier absent répond 404 (et non index.html, qui serait alors gardé un an sous ce nom).
 	handle /assets/* {

@@ -24,7 +24,7 @@ Les points à reprendre sont surtout du réglage : le site servi par Caddy n'env
 - **Pourquoi c'est un problème** : sans `frame-ancestors`, n'importe quel site peut afficher Mijote dans un cadre invisible et faire cliquer la personne connectée à son insu (« détournement de clic ») : par exemple lui faire passer une recette en « Tout le monde » ou ouvrir l'inscription si c'est l'admin. Sans CSP, une faille d'injection future dans le front aurait le champ libre. C'est le seul endroit de l'appli où la protection manque, et la correction tient en quelques lignes.
 - **Correction proposée** : dans le bloc `:80` du Caddyfile, ajouter un bloc `header` : `Content-Security-Policy` (au minimum `frame-ancestors 'none'; object-src 'none'; base-uri 'self'`, puis `default-src 'self'` en vérifiant que les polices, les images d'import par lien et le scan marchent encore), `X-Content-Type-Options nosniff`, `Referrer-Policy strict-origin-when-cross-origin`, `Strict-Transport-Security "max-age=31536000"`. Voir aussi M-2 pour le cache, dans le même fichier.
 - **Agent responsable** : `front` (fichier du client), à vérifier ensuite sur le serveur dev.
-- **Statut** : à corriger.
+- **Statut** : corrigé le 2026-12-16 (`client/Caddyfile`, `client/public/theme.js`, `client/src/schemas/config.js`), vérifié en local, à déployer.
 
 ## 🟡 Mineur
 
@@ -42,7 +42,7 @@ Les points à reprendre sont surtout du réglage : le site servi par Caddy n'env
 - **Où** : `client/Caddyfile`.
 - **Pourquoi** : sur le téléphone, chaque ouverture peut retélécharger tout le JavaScript (687 Ko) au lieu de le garder ; plus lent en 4G et pour la future PWA hors ligne.
 - **Correction proposée** : `@assets path /assets/*` + `header @assets Cache-Control "public, max-age=31536000, immutable"`, et `Cache-Control: no-cache` sur `index.html` (pour recevoir tout de suite une nouvelle version).
-- **Agent** : `front` · **Statut** : à corriger.
+- **Agent** : `front` · **Statut** : corrigé le 2026-12-09 (688c47b), vérifié en prod avec curl le 2026-12-15.
 
 ### M-3 — Tout le front dans un seul fichier JavaScript de 687 Ko
 

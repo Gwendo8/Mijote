@@ -14,17 +14,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Mijote" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script>
-      // Applique le thème choisi avant l'affichage (évite un flash). Clair par défaut.
-      try {
-        var t = localStorage.getItem('mijote-theme');
-        if (t === 'dark' || t === 'auto' || t === 'light') {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch {
-        /* stockage indisponible : thème clair */
-      }
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>
