@@ -29,12 +29,16 @@ export default function BandeauSemaine({ week, aujourdhui }) {
               valeur={formatNombre(resume.moyenne)}
               unite="kcal"
             />
-            <Stat
-              libelle="Protéines"
-              valeur={`${formatNombre(resume.proteins)} g`}
-              unite={`soit ${formatNombre(parJour)} g par jour`}
-              couleur="text-prot-texte"
-            />
+            {resume.proteinesInconnues ? (
+              <Stat libelle="Protéines" valeur="Inconnues" unite="" couleur="text-encre-2" />
+            ) : (
+              <Stat
+                libelle={resume.proteinesAuMoins ? 'Protéines (au moins)' : 'Protéines'}
+                valeur={`${formatNombre(resume.proteins)} g`}
+                unite={`soit ${formatNombre(parJour)} g par jour`}
+                couleur="text-prot-texte"
+              />
+            )}
             <div className="flex min-w-0 flex-col border-l border-trait px-5.5">
               <small className="text-libelle text-encre-2">À compléter</small>
               <b className="text-[17px] leading-tight font-bold">

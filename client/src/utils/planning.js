@@ -68,11 +68,23 @@ export function groupBySlot(entries, slots) {
     .filter((group) => group.entries.length > 0);
 }
 
+// Protéines connues d'une liste de lignes : `sans` = lignes sans protéines (texte libre, recette à compléter),
+// `inconnues` = aucune ligne n'en donne (le total 0 serait faux : on écrit « inconnues »),
+// `auMoins` = certaines seulement en donnent (le total est un minimum : « au moins 30 g »).
+export function infoProteines(entries) {
+  const sans = entries.filter((entry) => entry.proteins == null).length;
+  const inconnues = entries.length > 0 && sans === entries.length;
+  return { sans, inconnues, auMoins: sans > 0 && !inconnues };
+}
+
 // Résumé de la semaine : jours avec au moins un plat, total, moyenne par jour rempli.
 export function resumeSemaine(week) {
   const joursRemplis = week.days.filter((day) => day.entries.length > 0).length;
   const calories = week.totals.calories;
+  const proteines = infoProteines(week.days.flatMap((day) => day.entries));
   return {
+    proteinesInconnues: proteines.inconnues,
+    proteinesAuMoins: proteines.auMoins,
     joursRemplis,
     calories,
     proteins: week.totals.proteins,

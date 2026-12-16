@@ -5,6 +5,7 @@ import {
   formatParts,
   formatSemaine,
   groupBySlot,
+  infoProteines,
   jourComplet,
   mondayOf,
   resumeSemaine,
@@ -75,5 +76,30 @@ describe('affichages', () => {
       totals: { calories: 2000, proteins: 100, unknownCount: 1 },
     };
     expect(resumeSemaine(week)).toMatchObject({ joursRemplis: 2, moyenne: 1000, inconnues: 1 });
+  });
+});
+
+describe('protéines connues', () => {
+  it('dit « inconnues » quand aucune ligne ne donne ses protéines (jamais 0 g)', () => {
+    expect(infoProteines([{ proteins: null }, { proteins: null }])).toEqual({
+      sans: 2,
+      inconnues: true,
+      auMoins: false,
+    });
+  });
+
+  it('dit « au moins » quand certaines lignes seulement donnent leurs protéines', () => {
+    expect(infoProteines([{ proteins: 30 }, { proteins: null }])).toMatchObject({
+      inconnues: false,
+      auMoins: true,
+    });
+  });
+
+  it('donne le total tel quel quand toutes les lignes sont connues, ou quand le jour est vide', () => {
+    expect(infoProteines([{ proteins: 30 }, { proteins: 0 }])).toMatchObject({
+      inconnues: false,
+      auMoins: false,
+    });
+    expect(infoProteines([])).toMatchObject({ inconnues: false, auMoins: false });
   });
 });

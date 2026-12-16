@@ -121,7 +121,9 @@ describe('Planning, semaine (téléphone)', () => {
     );
     // 380 + 520 : la ligne sans calories n'est pas comptée, et on le dit
     expect(screen.getAllByText('900').length).toBeGreaterThan(0);
-    expect(screen.getByText('Protéines')).toBeInTheDocument();
+    // « Restau » ne donne pas ses protéines : le total du jour est un minimum
+    expect(screen.getByText('Protéines (au moins)')).toBeInTheDocument();
+    expect(screen.getByText('Glucides et lipides (au plus)')).toBeInTheDocument();
     expect(screen.getByText(/1 ligne sans calories connues, non comptée/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Modifier : Restau' })).toHaveTextContent('?');
     // 300 (lundi, recette retirée) + 900 (jeudi) = 1 200 kcal sur 2 jours

@@ -1,5 +1,5 @@
 import { proteinOnlyShares } from '../../utils/macros.js';
-import { formatNombre, jourComplet } from '../../utils/planning.js';
+import { formatNombre, infoProteines, jourComplet } from '../../utils/planning.js';
 import Anneau from '../ui/Anneau.jsx';
 
 // Le résumé du jour : un grand anneau (calories au centre) et sa légende. L'API ne donne que les calories et les
@@ -8,6 +8,7 @@ export default function ResumeJour({ day, grand = false }) {
   const kcal = day.totalCalories > 0 ? day.totalCalories : null;
   const taille = grand ? 140 : 128;
   const reste = kcal === null ? null : Math.max(0, kcal - day.totalProteins * 4);
+  const proteines = infoProteines(day.entries);
   return (
     <section
       aria-label={`Résumé du ${jourComplet(day.date)}`}
@@ -34,17 +35,23 @@ export default function ResumeJour({ day, grand = false }) {
         ) : (
           // Libellé puis valeur en dessous : « Glucides et lipides 1 053 kcal » ne tient pas sur une ligne
           // à côté de l'anneau sur téléphone (2026-12-08).
+          // Protéines inconnues : pas de « Glucides et lipides », qui vaudrait toutes les calories (faux).
+          // Protéines connues en partie : protéines « au moins », glucides et lipides « au plus ».
           <ul className="space-y-2">
             <Legende
               couleur="bg-prot"
-              libelle="Protéines"
-              valeur={`${formatNombre(day.totalProteins)} g`}
+              libelle={proteines.auMoins ? 'Protéines (au moins)' : 'Protéines'}
+              valeur={proteines.inconnues ? 'Inconnues' : `${formatNombre(day.totalProteins)} g`}
             />
-            <Legende
-              couleur="bg-tirets"
-              libelle="Glucides et lipides"
-              valeur={`${formatNombre(reste)} kcal`}
-            />
+            {!proteines.inconnues && (
+              <Legende
+                couleur="bg-tirets"
+                libelle={
+                  proteines.auMoins ? 'Glucides et lipides (au plus)' : 'Glucides et lipides'
+                }
+                valeur={`${formatNombre(reste)} kcal`}
+              />
+            )}
           </ul>
         )}
         {day.unknownCount > 0 && (

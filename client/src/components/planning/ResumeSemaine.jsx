@@ -32,7 +32,10 @@ export default function ResumeSemaine({ week, selected }) {
         <p className="font-text text-ui leading-normal">
           {formatNombre(resume.calories)} kcal prévues sur {resume.joursRemplis}{' '}
           {resume.joursRemplis > 1 ? 'jours' : 'jour'}, soit {formatNombre(resume.moyenne)} en
-          moyenne, dont {formatNombre(resume.proteins)} g de protéines.
+          moyenne,{' '}
+          {resume.proteinesInconnues
+            ? 'protéines inconnues.'
+            : `dont ${resume.proteinesAuMoins ? 'au moins ' : ''}${formatNombre(resume.proteins)} g de protéines.`}
           {resume.inconnues > 0 &&
             ` ${resume.inconnues} ${resume.inconnues > 1 ? 'lignes' : 'ligne'} sans calories connues non ${resume.inconnues > 1 ? 'comptées' : 'comptée'}.`}
         </p>

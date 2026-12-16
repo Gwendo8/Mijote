@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { proteinOnlyShares } from '../../utils/macros.js';
 import {
   formatNombre,
+  infoProteines,
   jourComplet,
   jourCourt,
   numeroJour,
@@ -162,6 +163,7 @@ function TeteJour({ day, colonne, auj, onOpenDay, onCopyInto }) {
           </span>
           {day.totalProteins > 0 && (
             <span className="text-[12.5px] leading-tight font-semibold text-prot-texte">
+              {infoProteines(day.entries).auMoins && '≥ '}
               {formatNombre(day.totalProteins)} g prot.
             </span>
           )}
