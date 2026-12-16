@@ -173,9 +173,13 @@ export default function FormulaireRecette({
       : null;
   const resume = {
     kcal: kcalResume,
+    // Rien de calculé (aucune ligne comptée) : `null` partout, affiché « – » comme les « ? kcal », au lieu de
+    // « 0 g » inventés (choix de l'utilisatrice, 2026-12-16).
     macros: manualOpen
       ? { proteins: parseDecimal(fields.proteinsManual) ?? undefined }
-      : calcul.perServing,
+      : auMoinsUn
+        ? calcul.perServing
+        : { proteins: null, carbs: null, fats: null },
     // Saisie à la main : glucides et lipides inconnus, donc la part des protéines en bleu et le reste en gris
     // (comme la fiche), pas un anneau tout bleu.
     partages: manualOpen

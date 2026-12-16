@@ -69,13 +69,16 @@ export function CarteTotale({ resume, parties }) {
             ['Glucides', macros.carbs, 'bg-gluc'],
             ['Lipides', macros.fats, 'bg-lip'],
           ]
-            // Valeur inconnue (saisie à la main sans glucides ni lipides) : pas de ligne, jamais « 0 g »
-            .filter(([, grammes]) => grammes !== null && grammes !== undefined)
+            // `undefined` : valeur inconnue (saisie à la main sans glucides ni lipides), pas de ligne, jamais « 0 g ».
+            // `null` : rien de calculé pour l'instant, ligne gardée avec « – ».
+            .filter(([, grammes]) => grammes !== undefined)
             .map(([nom, grammes, couleur]) => (
               <li key={nom} className="flex items-center gap-2">
                 <span aria-hidden="true" className={`size-2.5 rounded-[3px] ${couleur}`} />
                 {nom}
-                <b className="ml-auto tabular-nums">{formatNombre(grammes, 0)} g</b>
+                <b className="ml-auto tabular-nums">
+                  {grammes === null ? '–' : `${formatNombre(grammes, 0)} g`}
+                </b>
               </li>
             ))}
         </ul>

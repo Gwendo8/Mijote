@@ -29,8 +29,10 @@ export default function GrilleSemaine({
   const colonneAuj = week.days.findIndex((day) => day.date === aujourdhui);
   return (
     <div
-      className="relative grid gap-2.5"
-      style={{ gridTemplateColumns: '128px repeat(7, minmax(0, 1fr))' }}
+      // Sous 1 280 px, colonne des créneaux amincie (96 px) pour élargir les jours ; « Porridg / e… » était coupé
+      // au milieu du mot à 1 024 px (choix de l'utilisatrice, 2026-12-16 : garder les 7 colonnes plutôt que le
+      // planning du téléphone).
+      className="relative grid grid-cols-[96px_repeat(7,minmax(0,1fr))] gap-2 xl:grid-cols-[128px_repeat(7,minmax(0,1fr))] xl:gap-2.5"
     >
       {colonneAuj >= 0 && (
         <div
@@ -237,7 +239,7 @@ function CasePleine({ style, slot, papier, entries, date, onAdd, onOpenEntry }) 
   return (
     <div className="group @container relative z-10" style={style}>
       <div
-        className="ticket-dente flex h-full flex-col gap-1.75 rounded-[4px] bg-(--papier) px-2.5 pt-3 pb-3 text-encre"
+        className="ticket-dente flex h-full flex-col gap-1.75 rounded-[4px] bg-(--papier) px-1.5 pt-3 pb-3 text-encre xl:px-2.5"
         style={{ '--papier': `var(--${papier})` }}
       >
         {entries.map((entry, i) => (

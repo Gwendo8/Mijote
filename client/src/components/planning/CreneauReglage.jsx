@@ -16,7 +16,9 @@ export default function CreneauReglage({
   onDelete,
 }) {
   return (
-    <li className="flex items-center gap-2 py-2">
+    // Sous 360 px, les petits boutons passent sous le nom (le nom garde l'interrupteur à côté) : « Petit-déjeuner »
+    // se coupait en deux lignes à 320 px (choix de l'utilisatrice, 2026-12-16).
+    <li className="flex flex-wrap items-center gap-2 py-2">
       <div className="min-w-0 flex-1">
         <p className="font-extrabold [overflow-wrap:anywhere]">{slot.name}</p>
         <p className="text-mention text-encre-2">
@@ -24,44 +26,46 @@ export default function CreneauReglage({
           {slot.isHidden ? ' · masqué' : ''}
         </p>
       </div>
-      <button
-        type="button"
-        className={petit}
-        disabled={busy || premier}
-        onClick={() => onMove(-1)}
-        aria-label={`Monter « ${slot.name} »`}
-      >
-        <ArrowUp size={16} strokeWidth={1.8} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className={petit}
-        disabled={busy || dernier}
-        onClick={() => onMove(1)}
-        aria-label={`Descendre « ${slot.name} »`}
-      >
-        <ArrowDown size={16} strokeWidth={1.8} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className={petit}
-        disabled={busy}
-        onClick={onRename}
-        aria-label={`Renommer « ${slot.name} »`}
-      >
-        <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
-      </button>
-      {!slot.isDefault && (
+      <div className="flex gap-2 max-[360px]:order-last max-[360px]:basis-full">
+        <button
+          type="button"
+          className={petit}
+          disabled={busy || premier}
+          onClick={() => onMove(-1)}
+          aria-label={`Monter « ${slot.name} »`}
+        >
+          <ArrowUp size={16} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={petit}
+          disabled={busy || dernier}
+          onClick={() => onMove(1)}
+          aria-label={`Descendre « ${slot.name} »`}
+        >
+          <ArrowDown size={16} strokeWidth={1.8} aria-hidden="true" />
+        </button>
         <button
           type="button"
           className={petit}
           disabled={busy}
-          onClick={onDelete}
-          aria-label={`Supprimer « ${slot.name} »`}
+          onClick={onRename}
+          aria-label={`Renommer « ${slot.name} »`}
         >
-          <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+          <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
         </button>
-      )}
+        {!slot.isDefault && (
+          <button
+            type="button"
+            className={petit}
+            disabled={busy}
+            onClick={onDelete}
+            aria-label={`Supprimer « ${slot.name} »`}
+          >
+            <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <button
         type="button"
         role="switch"

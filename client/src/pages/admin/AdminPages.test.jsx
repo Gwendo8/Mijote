@@ -200,9 +200,7 @@ describe('Administration : étiquettes', () => {
       'POST /admin/tags': (o) => ({ status: 201, body: { id: 1, ...JSON.parse(o.body) } }),
     });
     renderApp('/admin/etiquettes');
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Ajouter les étiquettes proposées' }),
-    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Étiquettes proposées' }));
     await waitFor(() =>
       expect(fetchMock.mock.calls.filter(([, o]) => o?.method === 'POST')).toHaveLength(9),
     );

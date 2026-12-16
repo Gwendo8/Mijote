@@ -39,7 +39,9 @@ export default function CorrectionsPage() {
           aGauche
         />
         <Bouton as={Link} to="/aliments" type="contour" className="mb-3 w-full sm:w-auto">
-          Chercher un aliment à corriger
+          {/* Libellé court : « Chercher un aliment à corriger » passait sur deux lignes à 320 px (choix de
+              l'utilisatrice, 2026-12-16). */}
+          Chercher un aliment
         </Bouton>
         {notice && (
           <div className="mb-3">

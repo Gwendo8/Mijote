@@ -118,8 +118,10 @@ export default function Etiquettes() {
           titre="Aucune étiquette"
           texte="Les recettes n’ont pas d’étiquette tant que tu n’en crées pas. Tu peux ajouter celles que je te propose, puis les modifier."
         >
+          {/* Libellé court : « Ajouter les étiquettes proposées » passait sur deux lignes à 320 et 375 px
+              (choix de l'utilisatrice, 2026-12-16) ; le texte au-dessus dit déjà qu'on les ajoute. */}
           <Bouton pending={proposed.pending} pendingLabel="Ajout…" onClick={addProposed}>
-            Ajouter les étiquettes proposées
+            Étiquettes proposées
           </Bouton>
         </EtatVide>
       )}
