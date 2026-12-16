@@ -238,7 +238,7 @@ describe('Assiettes, fiche', () => {
     const { router } = renderApp('/assiettes/12');
     await userEvent.click(await screen.findByRole('button', { name: 'Supprimer l’assiette' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: /Supprimer « Bol skyr »/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: /Supprimer Bol skyr/ }));
     expect(await screen.findByText(/« Bol skyr » est supprimée/)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/assiettes');
     expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'DELETE')).toBe(true);

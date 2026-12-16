@@ -61,7 +61,7 @@ export default function BarreSelection({ idee, choisies, possibles, onToutChoisi
         <DialogueConfirmation
           titre={`Supprimer ${n} ${mot} ?`}
           message={`${titres.join(', ')}${reste > 0 ? ` et ${reste} ${reste > 1 ? 'autres' : 'autre'}` : ''} ${n > 1 ? 'seront supprimées' : 'sera supprimée'} pour de bon, avec ${n > 1 ? 'leurs photos' : 'sa photo'}.${autres === 1 ? ' Attention : une de ces fiches est celle d’une autre personne.' : autres > 1 ? ` Attention : ${autres} de ces fiches sont celles d’autres personnes.` : ''} Les copies faites par d’autres personnes restent. Dans le planning, les cases qui les utilisaient gardent leur titre en texte libre.`}
-          confirmLabel={n > 1 ? `Supprimer les ${n} ${mot}` : `Supprimer « ${choisies[0].title} »`}
+          confirmLabel={n > 1 ? `Supprimer les ${n} ${mot}` : `Supprimer ${choisies[0].title}`}
           pending={remove.pending}
           error={remove.error}
           onConfirm={confirmer}

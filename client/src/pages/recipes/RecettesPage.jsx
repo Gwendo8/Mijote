@@ -116,6 +116,28 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     setSupprimees(`${n} ${nom(idee, n)} ${n > 1 ? 'supprimées' : 'supprimée'}.`);
     search.reload();
   }
+  // Puce « Sélectionner » (même taille que la puce « Filtres ») : à côté des filtres sur téléphone,
+  // à côté du nombre de fiches sur PC. Elle devient « Annuler » en mode sélection.
+  const boutonSelection = (coches || possibles.length > 0) && (
+    <button
+      type="button"
+      aria-pressed={Boolean(coches)}
+      onClick={() => {
+        setSupprimees('');
+        setCoches(coches ? null : new Set());
+      }}
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-puce border-[1.5px] border-trait bg-surface px-3 text-ui font-semibold whitespace-nowrap lg:min-h-9"
+    >
+      {coches ? (
+        'Annuler'
+      ) : (
+        <>
+          <ListChecks size={16} strokeWidth={1.8} aria-hidden="true" />
+          Sélectionner
+        </>
+      )}
+    </button>
+  );
   const filtered =
     q.trim() !== '' ||
     tagIds.length > 0 ||
@@ -259,40 +281,25 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
           {!isDesktop && <div className="mb-3">{champRecherche}</div>}
           {!idee && <BandeauJour jour={semaine.jour} slots={semaine.slots} />}
           {!isDesktop && (
-            <div className="mb-3">
-              <BarreFiltres
-                idee={idee}
-                filters={filters}
-                onChange={onFiltres}
-                total={search.loading || search.error ? null : search.total}
-              />
+            <div className="mb-3 flex items-center gap-1.5">
+              <div className="min-w-0 flex-1">
+                <BarreFiltres
+                  idee={idee}
+                  filters={filters}
+                  onChange={onFiltres}
+                  total={search.loading || search.error ? null : search.total}
+                />
+              </div>
+              {boutonSelection}
             </div>
           )}
 
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p role="status" className="text-ui text-encre-2">
+            <p role="status" className="whitespace-nowrap text-ui text-encre-2">
               {search.loading || search.error ? ' ' : `${search.total} ${nom(idee, search.total)}`}
             </p>
             <div className="flex shrink-0 items-center gap-2">
-              {(coches || possibles.length > 0) && (
-                <Bouton
-                  type="contour"
-                  aria-pressed={Boolean(coches)}
-                  onClick={() => {
-                    setSupprimees('');
-                    setCoches(coches ? null : new Set());
-                  }}
-                >
-                  {coches ? (
-                    'Annuler'
-                  ) : (
-                    <>
-                      <ListChecks size={16} strokeWidth={1.8} aria-hidden="true" />
-                      Sélectionner
-                    </>
-                  )}
-                </Bouton>
-              )}
+              {isDesktop && boutonSelection}
               {!idee && !coches && (
                 <Bouton as={Link} to="/recettes/importer" type="contour" className="lg:hidden">
                   <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />

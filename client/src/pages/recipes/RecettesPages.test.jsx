@@ -249,7 +249,7 @@ describe('Recettes, fiche', () => {
     renderApp('/recettes/12');
     await userEvent.click(await screen.findByRole('button', { name: 'Supprimer la recette' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: /Supprimer « Shakshuka »/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: /Supprimer Shakshuka/ }));
     expect(await screen.findByText(/« Shakshuka » est supprimée/)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'DELETE')).toBe(true);
   });

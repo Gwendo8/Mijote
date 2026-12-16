@@ -51,7 +51,7 @@ export default function SupprimerRecette({ recipe, icone = false, className = ''
         <DialogueConfirmation
           titre={`Supprimer ${idee ? 'l’assiette' : 'la recette'} ?`}
           message={`${recipe.isMine ? '' : `Cette fiche est celle de ${fullName(recipe.owner)}. `}« ${recipe.title} » sera supprimée pour de bon, avec sa photo. Les copies faites par d’autres personnes restent. Dans le planning, les cases qui l’utilisaient gardent son titre en texte libre.`}
-          confirmLabel={`Supprimer « ${recipe.title} »`}
+          confirmLabel={`Supprimer ${recipe.title}`}
           pending={remove.pending}
           error={remove.error}
           onConfirm={confirm}
