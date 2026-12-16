@@ -23,9 +23,16 @@ export default function MesAliments({
 }) {
   const montres = desktop ? items : items.slice(0, NB_TEL);
   const creer = (
-    <Bouton as={Link} to="/aliments/nouveau" type="contour" className={petit}>
+    // Même nom partout (« Nouvel aliment », comme « Nouvelle recette ») ; tomate sur téléphone, seul moyen de créer
+    // un aliment sur l'écran ; contour sur PC, où le bouton tomate est en haut de la page (2026-12-16).
+    <Bouton
+      as={Link}
+      to="/aliments/nouveau"
+      type={desktop ? 'contour' : 'principal'}
+      className={petit}
+    >
       <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
-      {desktop ? 'Créer' : 'Créer un aliment'}
+      Nouvel aliment
     </Bouton>
   );
 

@@ -53,9 +53,10 @@ function Accueil() {
       titre="Ton carnet est vide pour l’instant"
       texte="Tu n’as pas encore créé d’aliment. Cherche-en un dans la barre ci-dessus (Ciqual, Open Food Facts) ou crée celui que tu ne trouves nulle part : les aliments que tu ouvres et ceux de tes recettes apparaîtront ici."
     >
-      <Bouton as={Link} to="/aliments/nouveau">
+      {/* Contour : le bouton tomate « Nouvel aliment » est déjà en haut de la page (un seul par écran, 2026-12-16). */}
+      <Bouton as={Link} to="/aliments/nouveau" type="contour">
         <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-        Créer un aliment
+        Nouvel aliment
       </Bouton>
     </EtatVide>
   );

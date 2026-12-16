@@ -245,9 +245,10 @@ function Resultats({ search, items, offEnCours, filter, isDesktop, onOpen, chois
   if (items.length === 0) {
     return search.mine ? (
       <EtatVide texte="Tu n’as pas encore créé d’aliment. Ajoute celui que tu ne trouves nulle part ailleurs.">
-        <Bouton onClick={onCreate}>
+        {/* Un seul bouton tomate par écran : sur PC, « Nouvel aliment » est déjà en haut (2026-12-16). */}
+        <Bouton type={isDesktop ? 'contour' : 'principal'} onClick={onCreate}>
           <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-          Créer un aliment
+          Nouvel aliment
         </Bouton>
       </EtatVide>
     ) : (
