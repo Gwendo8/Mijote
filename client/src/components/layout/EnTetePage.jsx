@@ -9,7 +9,9 @@ const bouton =
 // de l'administration (bouclier, à la demande de l'utilisatrice le 2026-12-08 : le lien du profil ne se voyait pas)
 // (un titre long, comme « Assiettes », est un peu plus petit pour tenir sur une ligne) (ou, avec `retour`, un bouton retour à gauche ; `retour="fermer"` : une croix, pour un formulaire qu'on quitte). PC : le titre seul, le menu latéral fait le reste.
 // Sur un petit téléphone, le titre rétrécit avec l'écran (22 px à 320 px, 32 px dès 470 px) pour laisser la place
-// aux boutons ronds (2026-12-16 : « Planning » était caché par le bouton de partage à 320 px).
+// aux boutons ronds (2026-12-16 : « Planning » était caché par le bouton de partage à 320 px). Un titre de plusieurs
+// mots passe à la ligne s'il manque encore de place ; un titre d'un seul mot finit par « … » plutôt que de passer
+// sous les boutons.
 // `children` (recherche, boutons) : à droite du titre. Sur PC, le titre ne rétrécit jamais ; s'il manque de place,
 // les boutons passent sur la ligne du dessous, alignés à gauche sous le titre (2026-12-08 : sur un écran de portable, le titre était réduit à « R »).
 export default function EnTetePage({ titre, retour = false, children }) {
@@ -32,9 +34,11 @@ export default function EnTetePage({ titre, retour = false, children }) {
         </button>
       )}
       <h1
-        className={`min-w-0 flex-1 truncate font-extrabold tracking-[-0.025em] lg:text-ecran-pc ${
-          retour || titre.length > 10 ? 'text-[26px]' : 'text-[clamp(22px,6.8vw,32px)]'
-        } ${children ? 'lg:min-w-fit' : ''}`}
+        className={`min-w-0 flex-1 font-extrabold tracking-[-0.025em] lg:text-ecran-pc ${
+          retour || titre.length > 10
+            ? 'text-[clamp(22px,6.8vw,26px)]'
+            : 'text-[clamp(22px,6.8vw,32px)]'
+        } ${titre.includes(' ') ? '' : 'truncate'} ${children ? 'lg:min-w-fit' : ''}`}
       >
         {titre}
       </h1>
