@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import app from '../../src/app.js';
 import { Food, FoodCorrection, Recipe, RecipeShare } from '../../src/models/index.js';
 import {
+  createAdmin,
   createFood,
   createRecipe,
   createTag,
@@ -36,6 +37,13 @@ describe('routes /api/recipes : droits', () => {
     expect((await request(app).post('/api/recipes').send(body())).status).toBe(401);
     expect((await request(app).put('/api/recipes/1').send(body())).status).toBe(401);
     expect((await request(app).delete('/api/recipes/1')).status).toBe(401);
+    expect(
+      (
+        await request(app)
+          .post('/api/recipes/delete')
+          .send({ ids: [1] })
+      ).status,
+    ).toBe(401);
     expect((await request(app).post('/api/recipes/1/copy')).status).toBe(401);
     expect(
       (await request(app).post('/api/recipes/import').send({ url: 'https://a.fr' })).status,
@@ -400,6 +408,69 @@ describe('PUT et DELETE /api/recipes/:id', () => {
     expect((await agent.delete(`/api/recipes/${recipe.id}`)).status).toBe(204);
     expect(await Recipe.count()).toBe(0);
     expect((await agent.get(`/api/recipes/${recipe.id}`)).status).toBe(404);
+  });
+});
+
+describe('suppression par l’admin et suppression multiple', () => {
+  it('l’admin supprime la recette publique d’une autre personne, pas une privée qu’il ne voit pas', async () => {
+    const autrice = await createUser(other);
+    const admin = await createAdmin();
+    const agent = await loginAgent(admin);
+    const publique = await createRecipe(autrice, { visibility: 'public' });
+    const privee = await createRecipe(autrice, { title: 'Secrète' });
+
+    expect((await agent.delete(`/api/recipes/${publique.id}`)).status).toBe(204);
+    expect((await agent.delete(`/api/recipes/${privee.id}`)).status).toBe(404);
+    expect(await Recipe.count()).toBe(1);
+  });
+
+  it('l’admin ne peut toujours pas modifier la recette d’une autre personne (403)', async () => {
+    const autrice = await createUser(other);
+    const agent = await loginAgent(await createAdmin());
+    const publique = await createRecipe(autrice, { visibility: 'public' });
+    expect((await agent.put(`/api/recipes/${publique.id}`).send(body())).status).toBe(403);
+  });
+
+  it('supprime plusieurs recettes et assiettes à moi (200, nombre supprimé)', async () => {
+    const { user, agent } = await userAgent();
+    const a = await createRecipe(user, { title: 'A' });
+    const b = await createRecipe(user, { title: 'B', kind: 'idea' });
+    const garde = await createRecipe(user, { title: 'C' });
+
+    const res = await agent.post('/api/recipes/delete').send({ ids: [a.id, b.id, a.id] });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ deleted: 2 });
+    expect((await Recipe.findAll()).map((r) => r.id)).toEqual([garde.id]);
+  });
+
+  it('tout ou rien : une recette d’une autre personne dans la liste → 403 et rien n’est supprimé', async () => {
+    const { user, agent } = await userAgent();
+    const autrice = await createUser(other);
+    const mienne = await createRecipe(user, { title: 'A' });
+    const publique = await createRecipe(autrice, { visibility: 'public' });
+
+    const res = await agent.post('/api/recipes/delete').send({ ids: [mienne.id, publique.id] });
+    expect(res.status).toBe(403);
+    expect(await Recipe.count()).toBe(2);
+  });
+
+  it('l’admin supprime d’un coup les siennes et les publiques des autres', async () => {
+    const autrice = await createUser(other);
+    const admin = await createAdmin();
+    const agent = await loginAgent(admin);
+    const mienne = await createRecipe(admin, { title: 'A' });
+    const publique = await createRecipe(autrice, { visibility: 'public' });
+
+    const res = await agent.post('/api/recipes/delete').send({ ids: [mienne.id, publique.id] });
+    expect(res.status).toBe(200);
+    expect(await Recipe.count()).toBe(0);
+  });
+
+  it('refuse une liste vide ou invalide (400)', async () => {
+    const { agent } = await userAgent();
+    expect((await agent.post('/api/recipes/delete').send({ ids: [] })).status).toBe(400);
+    expect((await agent.post('/api/recipes/delete').send({ ids: ['x'] })).status).toBe(400);
+    expect((await agent.post('/api/recipes/delete').send({})).status).toBe(400);
   });
 });
 

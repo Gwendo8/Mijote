@@ -2,10 +2,12 @@ import { Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 import Anneau from '../ui/Anneau.jsx';
+import { bordure, racineProps } from '../../utils/selection.js';
+import CaseSelection from './CaseSelection.jsx';
 import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
 import { formatNombre } from '../../utils/foods.js';
 import { displayNameFor } from '../../utils/names.js';
-import { basePath, formatParts } from '../../utils/recipes.js';
+import { formatParts } from '../../utils/recipes.js';
 
 // Au-delà, les aliments suivants se résument en « +2 » (la fiche donne tout le détail).
 const MAX_ALIMENTS = 8;
@@ -17,7 +19,15 @@ const MAX_ALIMENTS = 8;
 // `talon` : { libelle: 'Mer. midi', papier: 'menthe' }, posé à côté du titre si l'assiette est au planning.
 // `onOpen(id)` (PC) : un clic ouvre l'aperçu à droite au lieu de la fiche ; Ctrl ou Cmd + clic ouvre toujours la fiche.
 // `choisie` : la rangée de l'aperçu ouvert, entourée de rouge.
-export default function RangeeAssiette({ recipe, userId, talon, onOpen, choisie = false }) {
+// `selection` : mode « Sélectionner », voir CarteRecette.
+export default function RangeeAssiette({
+  recipe,
+  userId,
+  talon,
+  onOpen,
+  choisie = false,
+  selection,
+}) {
   const isDesktop = useIsDesktop();
   const auteur = recipe.isMine ? null : displayNameFor(recipe.owner, userId);
   const nutrition = recipe.nutrition;
@@ -27,6 +37,7 @@ export default function RangeeAssiette({ recipe, userId, talon, onOpen, choisie 
   const aliments = recipe.ingredients ?? [];
   const visibles = aliments.slice(0, MAX_ALIMENTS);
   const reste = aliments.length - visibles.length;
+  const Racine = selection ? 'div' : Link;
 
   const etiquetteTalon = talon && (
     <span
@@ -39,16 +50,13 @@ export default function RangeeAssiette({ recipe, userId, talon, onOpen, choisie 
 
   return (
     <li className="border-t border-trait first:border-t-0">
-      <Link
-        to={`${basePath(recipe.kind)}/${recipe.id}`}
-        onClick={(event) => {
-          if (!onOpen || event.metaKey || event.ctrlKey || event.shiftKey) return;
-          event.preventDefault();
-          onOpen(recipe.id);
-        }}
-        aria-current={choisie ? 'true' : undefined}
-        className={`-mx-2 flex items-start gap-2.5 rounded-xl border-2 px-2 py-3.5 hover:bg-fond lg:items-center lg:gap-4 ${choisie ? 'border-tomate' : 'border-transparent'}`}
+      <Racine
+        {...racineProps(recipe, { onOpen, choisie, selection })}
+        className={`-mx-2 flex items-start gap-2.5 rounded-xl border-2 px-2 py-3.5 hover:bg-fond lg:items-center lg:gap-4 ${bordure(choisie, selection)}`}
       >
+        {selection?.possible && (
+          <CaseSelection recipe={recipe} selection={selection} className="self-center" />
+        )}
         <Anneau kcal={kcal} partages={partages} taille={isDesktop ? 76 : 48} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] leading-tight font-bold lg:text-[17px]">
@@ -115,7 +123,7 @@ export default function RangeeAssiette({ recipe, userId, talon, onOpen, choisie 
             {auteur && <p className="text-[12.5px] text-encre-2">de {auteur}</p>}
           </div>
         )}
-      </Link>
+      </Racine>
     </li>
   );
 }

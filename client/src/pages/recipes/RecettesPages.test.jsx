@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../test/axe.js';
-import { alice, apiError, mockApi, renderApp, sentBody } from '../../test/helpers.jsx';
+import { admin, alice, apiError, mockApi, renderApp, sentBody } from '../../test/helpers.jsx';
 
 const lea = { id: 5, firstName: 'Léa', lastName: 'Durand' };
 const nutrition = (k, p) => ({
@@ -127,6 +127,56 @@ describe.each([
     expect(await screen.findByText('Créer une recette')).toBeInTheDocument();
   });
 
+  it('« Sélectionner » : coche ses fiches, celles des autres sont grisées, supprime après confirmation', async () => {
+    const fetchMock = mockApi({
+      ...base,
+      'GET /recipes?kind=recipe&scope=all&limit=50': page([
+        short(1, 'Shakshuka'),
+        short(2, 'Dahl'),
+        short(3, 'Pad thaï', { isMine: false, owner: lea }),
+      ]),
+      'POST /recipes/delete': { body: { deleted: 2 } },
+    });
+    const { container } = renderApp('/recettes');
+    await screen.findByRole('heading', { name: 'Shakshuka' });
+    await userEvent.click(screen.getByRole('button', { name: 'Sélectionner' }));
+
+    expect(screen.queryByRole('checkbox', { name: 'Choisir « Pad thaï »' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Supprimer' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Choisir « Shakshuka »' }));
+    // toucher la carte coche aussi
+    await userEvent.click(screen.getByRole('heading', { name: 'Dahl' }));
+    expect(screen.getByText('2 recettes choisies')).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer (2)' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('« Shakshuka », « Dahl » seront supprimées pour de bon');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Supprimer les 2 recettes' }));
+    expect(await screen.findByText('2 recettes supprimées.')).toBeInTheDocument();
+    expect(sentBody(fetchMock, 'POST /recipes/delete')).toEqual({ ids: [1, 2] });
+  });
+
+  it('admin : « Tout choisir » coche aussi les fiches des autres, et la confirmation le dit', async () => {
+    mockApi({
+      ...base,
+      'GET /auth/me': { body: admin },
+      'GET /recipes?kind=recipe&scope=all&limit=50': page([
+        short(1, 'Shakshuka', { owner: admin }),
+        short(3, 'Pad thaï', { isMine: false, owner: lea, visibility: 'public' }),
+      ]),
+    });
+    renderApp('/recettes');
+    await screen.findByRole('heading', { name: 'Shakshuka' });
+    await userEvent.click(screen.getByRole('button', { name: 'Sélectionner' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tout choisir' }));
+    expect(screen.getByRole('checkbox', { name: 'Choisir « Pad thaï »' })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer (2)' }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent(
+      'une de ces fiches est celle d’une autre personne',
+    );
+  });
+
   it('dit une phrase claire si le chargement échoue, avec « Réessayer »', async () => {
     mockApi({ ...base, 'GET /recipes?kind=recipe&scope=all&limit=50': apiError(500, 'x') });
     renderApp('/recettes');
@@ -202,6 +252,27 @@ describe('Recettes, fiche', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: /Supprimer « Shakshuka »/ }));
     expect(await screen.findByText(/« Shakshuka » est supprimée/)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'DELETE')).toBe(true);
+  });
+
+  it('admin : supprime la recette d’une autre personne depuis la fiche, en le disant', async () => {
+    mockApi({
+      ...base,
+      'GET /auth/me': { body: admin },
+      'GET /recipes/12': { body: detail({ isMine: false, owner: lea, visibility: 'public' }) },
+    });
+    renderApp('/recettes/12');
+    await userEvent.click(await screen.findByRole('button', { name: /Supprimer/ }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('celle de Léa Durand');
+  });
+
+  it('recette d’une autre personne : pas de suppression pour un compte normal', async () => {
+    mockApi({
+      ...base,
+      'GET /recipes/12': { body: detail({ isMine: false, owner: lea, visibility: 'public' }) },
+    });
+    renderApp('/recettes/12');
+    await screen.findByRole('button', { name: 'Copier chez moi' });
+    expect(screen.queryByRole('button', { name: /Supprimer/ })).toBeNull();
   });
 
   it('partage avec une personne choisie par son nom', async () => {

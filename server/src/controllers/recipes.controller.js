@@ -18,8 +18,12 @@ export async function update(req, res) {
 }
 
 export async function remove(req, res) {
-  await recipesService.remove(req.user.id, req.validated.params.id);
+  await recipesService.remove(req.user, req.validated.params.id);
   res.status(204).end();
+}
+
+export async function removeMany(req, res) {
+  res.json(await recipesService.removeMany(req.user, req.validated.body.ids));
 }
 
 export async function copy(req, res) {

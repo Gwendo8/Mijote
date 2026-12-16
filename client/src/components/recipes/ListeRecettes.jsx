@@ -5,7 +5,14 @@ import CarteRecette from './CarteRecette.jsx';
 // colonnes que de cartes d'au moins 200 px ; quand la place manque, il y a moins de cartes par ligne, jamais des
 // cartes étroites (2026-12-08, retour de l'utilisatrice sur l'écran de son Mac).
 // `onOpen` et `choisieId` : voir CarteRecette.
-export default function ListeRecettes({ recipes, userId, talons, onOpen, choisieId = null }) {
+export default function ListeRecettes({
+  recipes,
+  userId,
+  talons,
+  onOpen,
+  choisieId = null,
+  selection,
+}) {
   return (
     <div className="@container">
       <ul className="grid grid-cols-2 gap-3 max-lg:@min-[450px]:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
@@ -17,6 +24,8 @@ export default function ListeRecettes({ recipes, userId, talons, onOpen, choisie
             talon={talons?.get(recipe.id)}
             onOpen={onOpen}
             choisie={recipe.id === choisieId}
+            selection={selection?.(recipe)}
+            selection={selection?.(recipe)}
           />
         ))}
       </ul>

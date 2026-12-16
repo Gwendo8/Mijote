@@ -1,8 +1,10 @@
 import { Clock, ListOrdered, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import Anneau from '../ui/Anneau.jsx';
+import { bordure, racineProps } from '../../utils/selection.js';
+import CaseSelection from './CaseSelection.jsx';
 import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
-import { basePath, formatMinutes, formatParts, totalMinutes } from '../../utils/recipes.js';
+import { formatMinutes, formatParts, totalMinutes } from '../../utils/recipes.js';
 import { displayNameFor } from '../../utils/names.js';
 
 // Une recette dans la liste : carte blanche centrée (anneau avec photo, titre, calories par part,
@@ -12,26 +14,37 @@ import { displayNameFor } from '../../utils/names.js';
 // `talon` : { libelle: 'Mer. midi', papier: 'menthe' }, posé en haut à gauche si la recette est au planning.
 // `onOpen(id)` (PC) : un clic ouvre l'aperçu à droite au lieu de la fiche ; Ctrl ou Cmd + clic ouvre toujours la fiche.
 // `choisie` : la carte de l'aperçu ouvert, entourée de rouge.
-export default function CarteRecette({ recipe, userId, talon, onOpen, choisie = false }) {
+// `selection` (mode « Sélectionner », 2026-12-16) : { possible, selected, onToggle } ; la carte n'est plus un lien,
+// toucher la carte ou sa case la coche. Une fiche qu'on n'a pas le droit de supprimer est grisée, sans case.
+export default function CarteRecette({
+  recipe,
+  userId,
+  talon,
+  onOpen,
+  choisie = false,
+  selection,
+}) {
   const auteur = recipe.isMine ? null : displayNameFor(recipe.owner, userId);
   const nutrition = recipe.nutrition;
   const kcal = nutrition?.caloriesPerServing ?? null;
   const proteins = nutrition?.proteinsPerServing ?? null;
   const partages = macroShares(nutrition?.perServing ?? {}) ?? proteinOnlyShares(kcal, proteins);
   const total = totalMinutes(recipe);
+  const Racine = selection ? 'div' : Link;
 
   return (
     <li>
-      <Link
-        to={`${basePath(recipe.kind)}/${recipe.id}`}
-        onClick={(event) => {
-          if (!onOpen || event.metaKey || event.ctrlKey || event.shiftKey) return;
-          event.preventDefault();
-          onOpen(recipe.id);
-        }}
-        aria-current={choisie ? 'true' : undefined}
-        className={`relative flex h-full flex-col items-center gap-2.5 rounded-carte border-2 bg-surface px-3 py-3.5 text-center transition-transform duration-150 hover:-translate-y-0.5 ${choisie ? 'border-tomate' : 'border-transparent'}`}
+      <Racine
+        {...racineProps(recipe, { onOpen, choisie, selection })}
+        className={`relative flex h-full flex-col items-center gap-2.5 rounded-carte border-2 bg-surface px-3 py-3.5 text-center transition-transform duration-150 ${selection ? '' : 'hover:-translate-y-0.5'} ${bordure(choisie, selection)}`}
       >
+        {selection?.possible && (
+          <CaseSelection
+            recipe={recipe}
+            selection={selection}
+            className="absolute top-2.5 right-2.5"
+          />
+        )}
         {talon && (
           <span
             style={{ background: `var(--${talon.papier})` }}
@@ -82,7 +95,7 @@ export default function CarteRecette({ recipe, userId, talon, onOpen, choisie = 
           </span>
           {auteur && <span>de {auteur}</span>}
         </p>
-      </Link>
+      </Racine>
     </li>
   );
 }

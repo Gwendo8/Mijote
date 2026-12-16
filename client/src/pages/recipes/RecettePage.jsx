@@ -6,7 +6,6 @@ import CorrectionCalories from '../../components/recipes/CorrectionCalories.jsx'
 import EtapesRecette from '../../components/recipes/EtapesRecette.jsx';
 import FicheRecette from '../../components/recipes/FicheRecette.jsx';
 import MettreAuPlanning from '../../components/planning/MettreAuPlanning.jsx';
-import SupprimerRecette from '../../components/recipes/SupprimerRecette.jsx';
 import Chargement from '../../components/ui/Chargement.jsx';
 import Confirmation from '../../components/ui/Confirmation.jsx';
 import MessageErreur from '../../components/ui/MessageErreur.jsx';
@@ -61,7 +60,6 @@ function FicheEnGrand({ id, kind }) {
           <FicheRecette key={recipe.id} recipe={recipe} avecEtapes={!idee} />
           <MettreAuPlanning recipe={recipe} />
           {idee && <CorrectionCalories recipe={recipe} onChanged={changed} />}
-          {recipe.isMine && <SupprimerRecette recipe={recipe} />}
         </div>
       )}
       {recipe && isDesktop && idee && (
@@ -73,7 +71,6 @@ function FicheEnGrand({ id, kind }) {
             </div>
             <CorrectionCalories recipe={recipe} onChanged={changed} />
           </div>
-          {recipe.isMine && <SupprimerRecette recipe={recipe} />}
         </div>
       )}
       {recipe && isDesktop && !idee && (
@@ -85,7 +82,6 @@ function FicheEnGrand({ id, kind }) {
             </div>
             <TicketEtapes recipe={recipe} />
           </div>
-          {recipe.isMine && <SupprimerRecette recipe={recipe} />}
         </div>
       )}
     </div>

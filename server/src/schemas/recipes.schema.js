@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pagination } from './common.schema.js';
+import { idParams, pagination } from './common.schema.js';
 
 const text = (label, max) =>
   z
@@ -150,4 +150,12 @@ export const listRecipesQuery = z.object({
 
 export const importBody = z.object({
   url: httpUrl('L’adresse du lien'),
+});
+
+// Suppression de plusieurs recettes : 1 à 100 identifiants
+export const removeManyBody = z.object({
+  ids: z
+    .array(idParams.shape.id, { error: 'Liste de recettes invalide' })
+    .min(1, { error: 'Choisis au moins une recette' })
+    .max(100, { error: 'Pas plus de 100 recettes à la fois' }),
 });

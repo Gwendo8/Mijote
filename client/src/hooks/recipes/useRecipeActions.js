@@ -3,6 +3,7 @@ import {
   copyRecipe,
   createRecipe,
   deleteRecipe,
+  deleteRecipes,
   deleteRecipePhoto,
   importRecipe,
   updateRecipe,
@@ -22,6 +23,8 @@ export function useUpdateRecipe(id) {
 export function useDeleteRecipe(id) {
   return useAction(useCallback(() => deleteRecipe(id), [id]));
 }
+
+export const useDeleteRecipes = () => useAction(deleteRecipes);
 
 export function useCopyRecipe(id) {
   return useAction(useCallback(() => copyRecipe(id), [id]));

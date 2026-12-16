@@ -257,3 +257,7 @@ export async function prepareImage(file) {
 // Nombre de filtres actifs : de qui, une par étiquette, calories, protéines (la recherche par mot n'en fait pas partie).
 export const compterFiltres = ({ scope, maxCalories, minProteins, tagIds }) =>
   (scope !== 'all' ? 1 : 0) + (maxCalories ? 1 : 0) + (minProteins ? 1 : 0) + tagIds.length;
+
+// Droit de supprimer : sa propre fiche ; l'admin peut aussi supprimer celles des autres qu'il voit
+// (2026-12-16). Le serveur vérifie de toute façon.
+export const peutSupprimer = (recipe, user) => Boolean(recipe.isMine || user?.role === 'admin');

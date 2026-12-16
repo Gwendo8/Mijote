@@ -1,22 +1,29 @@
 import { useState } from 'react';
 import { Copy, Pencil, Share2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
+import { useSession } from '../../hooks/auth/useSession.js';
 import { useCopyRecipe } from '../../hooks/recipes/useRecipeActions.js';
-import { basePath } from '../../utils/recipes.js';
+import { basePath, peutSupprimer } from '../../utils/recipes.js';
 import Bouton from '../ui/Bouton.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
 import FenetrePartage from './FenetrePartage.jsx';
+import SupprimerRecette from './SupprimerRecette.jsx';
 
 const iconeBouton =
   'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond';
 
-// Les actions d'une fiche selon les droits : la mienne → Partager et Modifier ; celle d'une autre personne → « Copier chez moi ».
+// Les actions d'une fiche selon les droits : la mienne → Partager, Modifier et Supprimer ; celle d'une autre
+// personne → « Copier chez moi » (et Supprimer pour l'admin).
 // `icones` : de simples icônes de 40 px (téléphone) ; sinon des boutons avec leur texte (PC).
 // `onChanged(message)` : prévenu après un partage, pour recharger la fiche.
 export default function BarreActionsRecette({ recipe, icones = false, onChanged }) {
   const navigate = useNavigate();
   const [sharing, setSharing] = useState(false);
   const copy = useCopyRecipe(recipe.id);
+  const { user } = useSession();
+  const supprimer = peutSupprimer(recipe, user) && (
+    <SupprimerRecette recipe={recipe} icone={icones} />
+  );
 
   async function copier() {
     const result = await copy.run();
@@ -32,10 +39,13 @@ export default function BarreActionsRecette({ recipe, icones = false, onChanged 
   if (!recipe.isMine) {
     return (
       <div className="space-y-2">
-        <Bouton type="contour" onClick={copier} pending={copy.pending} pendingLabel="Copie…">
-          <Copy size={16} strokeWidth={1.8} aria-hidden="true" />
-          Copier chez moi
-        </Bouton>
+        <div className="flex items-center gap-2">
+          <Bouton type="contour" onClick={copier} pending={copy.pending} pendingLabel="Copie…">
+            <Copy size={16} strokeWidth={1.8} aria-hidden="true" />
+            Copier chez moi
+          </Bouton>
+          {supprimer}
+        </div>
         <MessageErreur>{copy.error}</MessageErreur>
       </div>
     );
@@ -74,6 +84,7 @@ export default function BarreActionsRecette({ recipe, icones = false, onChanged 
             </Bouton>
           </>
         )}
+        {supprimer}
       </div>
       {sharing && (
         <FenetrePartage

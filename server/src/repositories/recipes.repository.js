@@ -148,6 +148,7 @@ export const create = (data, options = {}) => Recipe.create(data, options);
 export const update = (id, data, options = {}) =>
   Recipe.update(data, { where: { id }, ...options });
 export const remove = (id) => Recipe.destroy({ where: { id } });
+export const removeMany = (ids) => Recipe.destroy({ where: { id: ids } });
 
 export async function replaceIngredients(recipeId, ingredients, options = {}) {
   await RecipeIngredient.destroy({ where: { recipeId }, ...options });

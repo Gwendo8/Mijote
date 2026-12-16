@@ -9,14 +9,16 @@ import {
   createRecipeBody,
   importBody,
   listRecipesQuery,
+  removeManyBody,
   updateRecipeBody,
 } from '../schemas/recipes.schema.js';
 
 const router = Router();
 router.use(requireAuth);
 
-// `/import` passe avant `/:id`
+// `/import` et `/delete` passent avant `/:id`
 router.post('/import', importLimiter, validate({ body: importBody }), controller.importFromUrl);
+router.post('/delete', validate({ body: removeManyBody }), controller.removeMany);
 router.get('/', validate({ query: listRecipesQuery }), controller.list);
 router.post('/', validate({ body: createRecipeBody }), controller.create);
 router.get('/:id', validate({ params: idParams }), controller.get);

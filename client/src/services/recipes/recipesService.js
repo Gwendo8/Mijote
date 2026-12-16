@@ -41,6 +41,9 @@ export const createRecipe = (values) => apiFetch('/recipes', { method: 'POST', j
 export const updateRecipe = (id, values) =>
   apiFetch(`/recipes/${id}`, { method: 'PUT', json: values });
 export const deleteRecipe = (id) => apiFetch(`/recipes/${id}`, { method: 'DELETE' });
+// Plusieurs d'un coup (tout ou rien) : répond { deleted }
+export const deleteRecipes = (ids) =>
+  apiFetch('/recipes/delete', { method: 'POST', json: { ids } });
 export const copyRecipe = (id) => apiFetch(`/recipes/${id}/copy`, { method: 'POST' });
 export const importRecipe = (url) => apiFetch('/recipes/import', { method: 'POST', json: { url } });
 

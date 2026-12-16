@@ -39,6 +39,16 @@ async function findOwned(userId, id) {
   return recipe;
 }
 
+// Recette supprimable : la sienne ; l'admin peut aussi supprimer toute recette qu'il voit
+// (choix de l'utilisatrice, 2026-12-16 : il ne voit toujours pas les recettes privées des autres).
+async function findDeletable(user, id) {
+  const recipe = await findVisible(user.id, id);
+  if (recipe.ownerId !== user.id && user.role !== 'admin') {
+    throw new HttpError(403, 'Tu ne peux supprimer que tes propres recettes');
+  }
+  return recipe;
+}
+
 // ---------- Présentation ----------
 
 export const photoUrl = (recipe) =>
@@ -362,10 +372,21 @@ export async function update(userId, id, body) {
   return get(userId, id);
 }
 
-export async function remove(userId, id) {
-  const recipe = await findOwned(userId, id);
+export async function remove(user, id) {
+  const recipe = await findDeletable(user, id);
   await recipesRepository.remove(id);
   await photos.removeFiles([recipe.photoPath]);
+}
+
+// Suppression de plusieurs recettes d'un coup : tout ou rien. Si une seule est introuvable ou
+// interdite, rien n'est supprimé (on vérifie toutes les recettes avant d'effacer).
+export async function removeMany(user, ids) {
+  const uniques = [...new Set(ids)];
+  const recipes = [];
+  for (const id of uniques) recipes.push(await findDeletable(user, id));
+  await recipesRepository.removeMany(uniques);
+  await photos.removeFiles(recipes.map((recipe) => recipe.photoPath));
+  return { deleted: uniques.length };
 }
 
 // ---------- Copie ----------

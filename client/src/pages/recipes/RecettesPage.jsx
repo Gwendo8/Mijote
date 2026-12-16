@@ -1,11 +1,12 @@
-import { useCallback } from 'react';
-import { BookOpen, Link2, Plus, Salad, X } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { BookOpen, Link2, ListChecks, Plus, Salad, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import ChampRecherche from '../../components/foods/ChampRecherche.jsx';
 import EnTetePage from '../../components/layout/EnTetePage.jsx';
 import FenetreImport from '../../components/recipes/FenetreImport.jsx';
 import ApercuRecette, { LARGEUR_APERCU } from '../../components/recipes/ApercuRecette.jsx';
 import BandeauJour from '../../components/recipes/BandeauJour.jsx';
+import BarreSelection from '../../components/recipes/BarreSelection.jsx';
 import { BarreFiltres, ColonneFiltres } from '../../components/recipes/FiltresRecettes.jsx';
 import ListeAssiettes from '../../components/recipes/ListeAssiettes.jsx';
 import ListeRecettes from '../../components/recipes/ListeRecettes.jsx';
@@ -20,7 +21,7 @@ import { useDebounced } from '../../hooks/common/useDebounced.js';
 import { useApercuACote, useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 import { useSemaineEnCours } from '../../hooks/planning/useSemaineEnCours.js';
 import { LIMIT, useRecipes } from '../../hooks/recipes/useRecipes.js';
-import { basePath, PORTEES } from '../../utils/recipes.js';
+import { basePath, peutSupprimer, PORTEES } from '../../utils/recipes.js';
 
 // Liste des recettes : recherche (titre et ingrédients, sans accents), étiquettes, filtres.
 // Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20&v=12) : le retour depuis une fiche retrouve la liste telle quelle.
@@ -30,6 +31,8 @@ import { basePath, PORTEES } from '../../utils/recipes.js';
 // l'aperçu, par défaut ou choisi, jusqu'au prochain clic (?v=0, demande de l'utilisatrice du 2026-12-08). Entre 1 024 et 1 440 px, l'aperçu ne s'ouvre qu'au clic, par-dessus
 // la liste (voir useApercuACote).
 // Mode « importer » (/recettes/importer) : une fenêtre sur PC, un écran sur téléphone.
+// « Sélectionner » (2026-12-16) : des cases sur les fiches qu'on a le droit de supprimer (les siennes ; toutes
+// celles qu'il voit pour l'admin), puis une barre en bas pour les supprimer d'un coup.
 export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const idee = kind === 'idea';
   const base = basePath(kind);
@@ -49,7 +52,10 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const scope = PORTEES.some((p) => p.id === requested) ? requested : 'all';
   const maxCalories = params.get('cal') ?? '';
   const minProteins = params.get('prot') ?? '';
-  const notice = location.state?.notice ?? '';
+  const [supprimees, setSupprimees] = useState('');
+  const notice = supprimees || (location.state?.notice ?? '');
+  // Mode « Sélectionner » : null quand il est fermé, sinon les identifiants cochés
+  const [coches, setCoches] = useState(null);
   const vu = Number(params.get('v'));
   const choisiId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
   const ferme = params.get('v') === '0';
@@ -88,6 +94,28 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const premiereId = search.loading || search.error ? null : (search.items[0]?.id ?? null);
   const parDefaut = aCote && mode === 'liste' && !choisiId && !ferme && premiereId;
   const apercuId = choisiId ?? (parDefaut ? premiereId : null);
+  const possibles =
+    search.loading || search.error ? [] : search.items.filter((r) => peutSupprimer(r, user));
+  const choisies = coches ? possibles.filter((r) => coches.has(r.id)) : [];
+  const basculer = (id) =>
+    setCoches((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const selection = coches
+    ? (recipe) => ({
+        possible: peutSupprimer(recipe, user),
+        selected: coches.has(recipe.id),
+        onToggle: basculer,
+      })
+    : undefined;
+  function apresSuppression(n) {
+    setCoches(null);
+    setSupprimees(`${n} ${nom(idee, n)} ${n > 1 ? 'supprimées' : 'supprimée'}.`);
+    search.reload();
+  }
   const filtered =
     q.trim() !== '' ||
     tagIds.length > 0 ||
@@ -245,12 +273,33 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
             <p role="status" className="text-ui text-encre-2">
               {search.loading || search.error ? ' ' : `${search.total} ${nom(idee, search.total)}`}
             </p>
-            {!idee && (
-              <Bouton as={Link} to="/recettes/importer" type="contour" className="lg:hidden">
-                <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
-                Importer par lien
-              </Bouton>
-            )}
+            <div className="flex shrink-0 items-center gap-2">
+              {(coches || possibles.length > 0) && (
+                <Bouton
+                  type="contour"
+                  aria-pressed={Boolean(coches)}
+                  onClick={() => {
+                    setSupprimees('');
+                    setCoches(coches ? null : new Set());
+                  }}
+                >
+                  {coches ? (
+                    'Annuler'
+                  ) : (
+                    <>
+                      <ListChecks size={16} strokeWidth={1.8} aria-hidden="true" />
+                      Sélectionner
+                    </>
+                  )}
+                </Bouton>
+              )}
+              {!idee && !coches && (
+                <Bouton as={Link} to="/recettes/importer" type="contour" className="lg:hidden">
+                  <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                  Importer par lien
+                </Bouton>
+              )}
+            </div>
           </div>
 
           <Resultats
@@ -261,14 +310,27 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
             talons={semaine.talons}
             onOpen={isDesktop ? (id) => update({ v: id }) : undefined}
             choisieId={apercuId}
+            selection={selection}
             onCreate={() => navigate(`${base}/nouveau`)}
             onReset={() => setParams({}, { replace: true })}
           />
+          {coches && (
+            <BarreSelection
+              idee={idee}
+              choisies={choisies}
+              possibles={possibles}
+              onToutChoisir={(tout) =>
+                setCoches(tout ? new Set(possibles.map((r) => r.id)) : new Set())
+              }
+              onDone={apresSuppression}
+            />
+          )}
         </div>
       </div>
 
       <Link
         to={`${base}/nouveau`}
+        hidden={Boolean(coches)}
         className="fixed right-4 bottom-[calc(max(0.375rem,env(safe-area-inset-bottom))+5rem)] z-10 inline-flex min-h-12 items-center gap-2 rounded-coin bg-tomate px-5 font-heading text-ui font-extrabold text-sur-tomate shadow-[0_6px_16px_-6px_rgb(28_34_48/0.35)] hover:brightness-90 lg:hidden"
       >
         <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -308,6 +370,7 @@ function Resultats({
   talons,
   onOpen,
   choisieId,
+  selection,
   onCreate,
   onReset,
 }) {
@@ -356,8 +419,9 @@ function Resultats({
         recipes={search.items}
         userId={userId}
         talons={talons}
-        onOpen={onOpen}
-        choisieId={choisieId}
+        onOpen={selection ? undefined : onOpen}
+        choisieId={selection ? null : choisieId}
+        selection={selection}
       />
       {search.total > LIMIT && (
         <p className="mt-3 text-ui text-encre-2">
