@@ -64,7 +64,7 @@ async function assertPublicHost(hostname) {
   try {
     addresses = await lookup(host, { all: true });
   } catch {
-    throw new HttpError(502, 'Impossible de joindre cette page');
+    throw new HttpError(424, 'Impossible de joindre cette page');
   }
   if (addresses.length === 0 || addresses.some(({ address }) => ipIsInternal(address))) {
     throw REFUSED;
@@ -86,7 +86,7 @@ function parseUrl(value) {
 
 // Lit le corps par morceaux et s'arrête dès que la taille maximale est dépassée
 async function readBody(response, maxBytes) {
-  const tooBig = new HttpError(502, 'Cette page est trop lourde');
+  const tooBig = new HttpError(424, 'Cette page est trop lourde');
   const declared = Number(response.headers.get('content-length'));
   if (declared > maxBytes) throw tooBig;
 
@@ -123,13 +123,17 @@ export async function safeFetch(rawUrl, { maxBytes, accept = '*/*' }) {
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get('location');
         await response.body?.cancel();
-        if (!location) throw new HttpError(502, 'Impossible de joindre cette page');
+        if (!location) throw new HttpError(424, 'Impossible de joindre cette page');
         url = parseUrl(new URL(location, url).href);
         continue;
       }
       if (!response.ok) {
         await response.body?.cancel();
-        throw new HttpError(502, 'Impossible de joindre cette page');
+        // 401 / 403 : le site bloque les robots (souvent une page de contrôle « Just a moment… »)
+        if ([401, 403].includes(response.status)) {
+          throw new HttpError(424, 'Ce site refuse la lecture automatique');
+        }
+        throw new HttpError(424, 'Impossible de joindre cette page');
       }
       return {
         buffer: await readBody(response, maxBytes),
@@ -140,7 +144,7 @@ export async function safeFetch(rawUrl, { maxBytes, accept = '*/*' }) {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     // délai dépassé, connexion refusée, certificat invalide...
-    throw new HttpError(502, 'Impossible de joindre cette page');
+    throw new HttpError(424, 'Impossible de joindre cette page');
   }
-  throw new HttpError(502, 'Cette page redirige trop de fois');
+  throw new HttpError(424, 'Cette page redirige trop de fois');
 }

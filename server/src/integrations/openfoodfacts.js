@@ -9,7 +9,7 @@ const BASE_URL = 'https://world.openfoodfacts.org';
 const FIELDS = 'code,product_name,product_name_fr,brands,categories,nutriments';
 const TIMEOUT_MS = 8000;
 
-const unavailable = () => new HttpError(502, 'Open Food Facts ne répond pas, réessaie plus tard');
+const unavailable = () => new HttpError(424, 'Open Food Facts ne répond pas, réessaie plus tard');
 
 // Limites d'Open Food Facts, par adresse IP (documentation officielle de leur API) :
 // 10 recherches et 15 lectures de produit par minute. Tout Mijote passe par l'adresse du serveur :
@@ -54,7 +54,7 @@ async function getJson(url) {
   // 503 : Open Food Facts limite tout le monde quand il est surchargé (limites globales de leur API)
   if (response.status === 503) {
     throw new HttpError(
-      502,
+      424,
       'Open Food Facts est surchargé pour le moment, réessaie dans un instant',
     );
   }
@@ -115,7 +115,7 @@ export function toFoodData(product) {
   };
 }
 
-// Un produit par code-barres : null s'il n'existe pas, 502 si le service ne répond pas.
+// Un produit par code-barres : null s'il n'existe pas, 424 si le service ne répond pas.
 export async function fetchProduct(barcode) {
   takeBudget('product');
   const body = await getJson(

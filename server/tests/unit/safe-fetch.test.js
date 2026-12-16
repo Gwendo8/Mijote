@@ -86,13 +86,13 @@ describe('safeFetch', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('suit jusqu’à 3 redirections puis abandonne (502)', async () => {
+  it('suit jusqu’à 3 redirections puis abandonne (424)', async () => {
     const redirect = () => new Response(null, { status: 301, headers: { location: '/suite' } });
     vi.stubGlobal(
       'fetch',
       vi.fn().mockImplementation(async () => redirect()),
     );
-    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 502 });
+    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 424 });
 
     const fetchMock = vi.fn().mockResolvedValueOnce(redirect()).mockResolvedValueOnce(html('fin'));
     vi.stubGlobal('fetch', fetchMock);
@@ -101,21 +101,21 @@ describe('safeFetch', () => {
     expect(result.finalUrl).toBe('https://exemple.fr/suite');
   });
 
-  it('refuse une page trop lourde, annoncée ou non (502)', async () => {
+  it('refuse une page trop lourde, annoncée ou non (424)', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(html('x'.repeat(2000))));
-    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 502 });
+    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 424 });
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(html('petit', { headers: { 'content-length': '5000' } })),
     );
-    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 502 });
+    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 424 });
   });
 
-  it('répond 502 si la page est en erreur ou injoignable, et refuse un nom sans adresse', async () => {
+  it('répond 424 si la page est en erreur ou injoignable, et refuse un nom sans adresse', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('non', { status: 404 })));
-    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 502 });
+    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 424 });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
-    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 502 });
+    await expect(safeFetch('https://exemple.fr/', options)).rejects.toMatchObject({ status: 424 });
     lookup.mockResolvedValue([]); // le nom ne correspond à aucune adresse
     await expect(safeFetch('https://inconnu.example/', options)).rejects.toMatchObject({
       status: 400,

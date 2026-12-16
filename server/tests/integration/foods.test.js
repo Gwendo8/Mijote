@@ -717,7 +717,7 @@ describe('Open Food Facts', () => {
     expect(res.body.name).toBe('Nutella ancien');
   });
 
-  it('renvoie 404 pour un produit inconnu, 502 si le service est en panne, 400 pour un code invalide', async () => {
+  it('renvoie 404 pour un produit inconnu, 424 si le service est en panne, 400 pour un code invalide', async () => {
     const { agent } = await userAgent();
     mockFetch(() => reply({ status: 0, status_verbose: 'product not found' }, 404));
     const notFound = await agent.get('/api/foods/barcode/12345678');
@@ -725,10 +725,10 @@ describe('Open Food Facts', () => {
     expect(notFound.body.error.message).toBe('Produit introuvable : ajoute-le à la main');
 
     mockFetch(() => reply({}, 503));
-    expect((await agent.get('/api/foods/barcode/12345678')).status).toBe(502);
+    expect((await agent.get('/api/foods/barcode/12345678')).status).toBe(424);
     mockFetch(() => Promise.reject(new Error('timeout')));
     const down = await agent.get('/api/foods/barcode/12345678');
-    expect(down.status).toBe(502);
+    expect(down.status).toBe(424);
     expect(down.body.error.message).toBe('Open Food Facts ne répond pas, réessaie plus tard');
 
     expect((await agent.get('/api/foods/barcode/123')).status).toBe(400);
@@ -773,13 +773,13 @@ describe('Open Food Facts', () => {
     expect((await agent.get('/api/foods?q=noisette')).body.total).toBe(1);
   });
 
-  it('refuse une recherche trop courte (400) et signale la panne (502)', async () => {
+  it('refuse une recherche trop courte (400) et signale la panne (424)', async () => {
     const { agent } = await userAgent();
     expect((await agent.get('/api/foods/off/search?q=n')).status).toBe(400);
     mockFetch(() => reply({}, 500));
-    expect((await agent.get('/api/foods/off/search?q=nutella')).status).toBe(502);
+    expect((await agent.get('/api/foods/off/search?q=nutella')).status).toBe(424);
     mockFetch(() => reply({}, 404));
-    expect((await agent.get('/api/foods/off/search?q=nutella')).status).toBe(502);
+    expect((await agent.get('/api/foods/off/search?q=nutella')).status).toBe(424);
   });
 
   it('limite commune : 10 recherches Open Food Facts par minute pour tout le serveur (429)', async () => {
@@ -802,7 +802,7 @@ describe('Open Food Facts', () => {
     const { agent } = await userAgent();
     mockFetch(() => reply({}, 503));
     const res = await agent.get('/api/foods/off/search?q=alpro');
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(424);
     expect(res.body.error.message).toMatch(/surchargé/);
   });
 

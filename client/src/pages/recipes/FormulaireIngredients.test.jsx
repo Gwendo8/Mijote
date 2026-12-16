@@ -188,7 +188,7 @@ describe('Nouvelle recette : une ligne par ingrédient', () => {
       'GET /foods/choices?q=babybel': choix('babybel'),
       'GET /foods?q=babybel&limit=8': page([]),
       'GET /foods/off/search?q=babybel': {
-        status: 502,
+        status: 424,
         body: { error: { message: 'Open Food Facts est surchargé pour le moment' } },
       },
     });

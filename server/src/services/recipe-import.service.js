@@ -21,10 +21,23 @@ function decode(buffer, contentType) {
 // Lit la fiche Recipe (schema.org) d'une page et renvoie un brouillon. Rien n'est enregistré :
 // la personne complète (aliments, grammes) puis enregistre avec POST /api/recipes.
 export async function importFromUrl(url) {
-  const { buffer, contentType, finalUrl } = await safeFetch(url, {
-    maxBytes: MAX_PAGE_BYTES,
-    accept: 'text/html,application/xhtml+xml',
-  });
+  let page;
+  try {
+    page = await safeFetch(url, {
+      maxBytes: MAX_PAGE_BYTES,
+      accept: 'text/html,application/xhtml+xml',
+    });
+  } catch (error) {
+    // Page illisible (site qui bloque, injoignable, trop lourde) : on dit quoi faire à la place
+    if (error.status === 424) {
+      throw new HttpError(
+        424,
+        `${error.message} : ajoute la recette à la main (le lien sera gardé)`,
+      );
+    }
+    throw error;
+  }
+  const { buffer, contentType, finalUrl } = page;
   if (contentType && !/html|xml/i.test(contentType)) throw NO_RECIPE;
 
   const draft = parseRecipePage(decode(buffer, contentType), finalUrl);

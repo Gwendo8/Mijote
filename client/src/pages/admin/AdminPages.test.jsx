@@ -89,7 +89,7 @@ describe('Administration : comptes', () => {
   });
 
   it('envoie un lien de réinitialisation, ou explique l’échec d’e-mail', async () => {
-    mockApi(base({ 'POST /admin/users/7/reset-link': apiError(502, 'E-mail non envoyé') }));
+    mockApi(base({ 'POST /admin/users/7/reset-link': apiError(424, 'E-mail non envoyé') }));
     renderApp('/admin');
     await userEvent.click(await screen.findByRole('button', { name: /Envoyer un lien/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer le lien' }));

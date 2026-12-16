@@ -3,21 +3,21 @@ import { HttpError } from '../../src/utils/HttpError.js';
 import { Invitation, PasswordResetToken } from '../../src/models/index.js';
 import { createAdmin, createInvitation, createUser, loginAgent, resetAll } from '../helpers.js';
 
-// E-mail impossible à envoyer (Brevo en panne) : on remplace l'envoi par une erreur 502
+// E-mail impossible à envoyer (Brevo en panne) : on remplace l'envoi par une erreur 424
 vi.mock('../../src/integrations/mailer.js', async (importOriginal) => ({
   ...(await importOriginal()),
   sendEmail: vi.fn(async () => {
-    throw new HttpError(502, "L'e-mail n'a pas pu être envoyé, réessaie plus tard");
+    throw new HttpError(424, "L'e-mail n'a pas pu être envoyé, réessaie plus tard");
   }),
 }));
 
 beforeEach(resetAll);
 
-describe('e-mail non envoyé (502)', () => {
+describe('e-mail non envoyé (424)', () => {
   it('ne garde pas l’invitation créée', async () => {
     const agent = await loginAgent(await createAdmin());
     const res = await agent.post('/api/admin/invitations').send({ email: 'ami@example.fr' });
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(424);
     expect(await Invitation.count()).toBe(0);
   });
 
@@ -27,7 +27,7 @@ describe('e-mail non envoyé (502)', () => {
     const before = invitation.tokenHash;
     expect(
       (await agent.post('/api/admin/invitations').send({ email: 'ami@example.fr' })).status,
-    ).toBe(502);
+    ).toBe(424);
     expect((await Invitation.findByPk(invitation.id)).tokenHash).toBe(before);
     expect(token).toBeTruthy();
   });
@@ -35,7 +35,7 @@ describe('e-mail non envoyé (502)', () => {
   it('ne garde pas le lien de réinitialisation', async () => {
     const agent = await loginAgent(await createAdmin());
     const user = await createUser({ email: 'zoe@example.fr' });
-    expect((await agent.post(`/api/admin/users/${user.id}/reset-link`)).status).toBe(502);
+    expect((await agent.post(`/api/admin/users/${user.id}/reset-link`)).status).toBe(424);
     expect(await PasswordResetToken.count()).toBe(0);
   });
 });

@@ -155,12 +155,12 @@ describe.each([
     expect(grise).toBeDisabled();
   });
 
-  it('explique la panne d’Open Food Facts (502)', async () => {
+  it('explique la panne d’Open Food Facts (424)', async () => {
     mockApi({
       'GET /auth/me': { body: alice },
       'GET /foods?q=skyr&limit=50': page([skyr]),
       'GET /foods/off/search?q=skyr': apiError(
-        502,
+        424,
         'Open Food Facts ne répond pas, réessaie plus tard',
       ),
     });
@@ -206,7 +206,7 @@ describe('Aliments, scan du code-barres', () => {
   it.each([
     [404, 'Produit introuvable', /pas chez Open Food Facts/],
     [429, 'Trop de requêtes', /Trop de produits cherchés/],
-    [502, 'Open Food Facts ne répond pas, réessaie plus tard', /Open Food Facts ne répond pas/],
+    [424, 'Open Food Facts ne répond pas, réessaie plus tard', /Open Food Facts ne répond pas/],
   ])('gère l’erreur %s', async (status, message, expected) => {
     const dialog = await openScan({
       'GET /foods/barcode/5060334870123': apiError(status, message),

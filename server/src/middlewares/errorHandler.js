@@ -3,7 +3,9 @@ import { HttpError } from '../utils/HttpError.js';
 
 // Dernier middleware : transforme toute erreur en réponse JSON.
 // Une HttpError porte une phrase écrite pour l'utilisateur (« Open Food Facts est surchargé… ») : elle passe
-// telle quelle, même en 502. Un plantage imprévu devient « Erreur serveur » en production, sans détail technique.
+// telle quelle. Un plantage imprévu devient « Erreur serveur » en production, sans détail technique.
+// Panne d'un service extérieur : 424 et non 502, car Cloudflare (devant le site) remplace la réponse d'un 502
+// par sa propre page d'erreur et la phrase se perd.
 // eslint-disable-next-line no-unused-vars -- Express reconnaît ce middleware grâce à ses 4 paramètres
 export function errorHandler(err, req, res, next) {
   const status = err.status ?? 500;

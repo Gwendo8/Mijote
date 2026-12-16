@@ -45,7 +45,7 @@ export default function FenetreScan({ onClose, onUse, onCode }) {
     if (result.error?.status === 429) {
       return setError('Trop de produits cherchés à la suite. Patiente une minute, puis réessaie.');
     }
-    // 502 et autres : la phrase vient de getErrorMessage (dans lookup.error)
+    // 424 et autres : la phrase vient de getErrorMessage (dans lookup.error)
     setError(true);
   }
 

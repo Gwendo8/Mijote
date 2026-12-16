@@ -50,10 +50,13 @@ describe('getErrorMessage (401)', () => {
     );
     expect(getErrorMessage(new ApiError(422, 'Erreur 422'))).toMatch(/erreur est survenue/);
   });
-  it('garde la phrase du serveur pour une panne d’un service extérieur (502)', () => {
+  it('garde la phrase du serveur pour une panne d’un service extérieur (424)', () => {
     expect(
-      getErrorMessage(new ApiError(502, 'Open Food Facts ne répond pas, réessaie plus tard')),
+      getErrorMessage(new ApiError(424, 'Open Food Facts ne répond pas, réessaie plus tard')),
     ).toBe('Open Food Facts ne répond pas, réessaie plus tard');
+    expect(getErrorMessage(new ApiError(424, 'Erreur 424'))).toMatch(/erreur est survenue/);
+  });
+  it('message général pour un 502 (page d’erreur de Cloudflare, sans phrase lisible)', () => {
     expect(getErrorMessage(new ApiError(502, 'Erreur 502'))).toMatch(/erreur est survenue/);
   });
 });

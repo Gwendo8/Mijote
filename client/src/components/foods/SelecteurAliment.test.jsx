@@ -143,11 +143,11 @@ describe('SelecteurAliment', () => {
     expect(await screen.findByRole('button', { name: /réessaie dans 4\d s/ })).toBeDisabled();
   });
 
-  it('affiche la phrase du serveur quand Open Food Facts est surchargé (502)', async () => {
+  it('affiche la phrase du serveur quand Open Food Facts est surchargé (424)', async () => {
     mockApi({
       'GET /foods?q=kinder&limit=50': page([]),
       'GET /foods/off/search?q=kinder': apiError(
-        502,
+        424,
         'Open Food Facts est surchargé pour le moment, réessaie dans un instant',
       ),
     });

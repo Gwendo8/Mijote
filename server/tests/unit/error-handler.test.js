@@ -26,12 +26,12 @@ function handle(err) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('errorHandler en production', () => {
-  it('garde la phrase prévue d’une HttpError 502 (Open Food Facts surchargé)', () => {
+  it('garde la phrase prévue d’une HttpError 424 (Open Food Facts surchargé)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const res = handle(
-      new HttpError(502, 'Open Food Facts est surchargé pour le moment, réessaie dans un instant'),
+      new HttpError(424, 'Open Food Facts est surchargé pour le moment, réessaie dans un instant'),
     );
-    expect(res.statusCode).toBe(502);
+    expect(res.statusCode).toBe(424);
     expect(res.body.error.message).toBe(
       'Open Food Facts est surchargé pour le moment, réessaie dans un instant',
     );

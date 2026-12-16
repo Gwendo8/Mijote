@@ -48,6 +48,6 @@ export async function sendEmail({ to, subject, text, html }) {
   }
   if (!response?.ok) {
     console.error(`Échec de l'envoi d'e-mail à ${to} (statut ${response?.status ?? 'réseau'})`);
-    throw new HttpError(502, "L'e-mail n'a pas pu être envoyé, réessaie plus tard");
+    throw new HttpError(424, "L'e-mail n'a pas pu être envoyé, réessaie plus tard");
   }
 }

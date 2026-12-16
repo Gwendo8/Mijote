@@ -102,17 +102,29 @@ describe('POST /api/recipes/import', () => {
     expect((await importUrl('https://exemple.fr/')).status).toBe(400);
   });
 
-  it('répond 502 si la page est injoignable, en erreur ou trop lourde', async () => {
+  it('répond 424 si la page est injoignable, en erreur ou trop lourde', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
-    expect((await importUrl('https://exemple.fr/')).status).toBe(502);
+    expect((await importUrl('https://exemple.fr/')).status).toBe(424);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('non', { status: 500 })));
-    expect((await importUrl('https://exemple.fr/')).status).toBe(502);
+    expect((await importUrl('https://exemple.fr/')).status).toBe(424);
     const big = new Response('x'.repeat(2 * 1024 * 1024 + 10), {
       status: 200,
       headers: { 'content-type': 'text/html' },
     });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(big));
-    expect((await importUrl('https://exemple.fr/')).status).toBe(502);
+    expect((await importUrl('https://exemple.fr/')).status).toBe(424);
+  });
+
+  it('dit quand un site bloque les robots (403) et propose la saisie à la main', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('Just a moment…', { status: 403 })),
+    );
+    const res = await importUrl('https://exemple.fr/');
+    expect(res.status).toBe(424);
+    expect(res.body.error.message).toBe(
+      'Ce site refuse la lecture automatique : ajoute la recette à la main (le lien sera gardé)',
+    );
   });
 
   it('crée une recette avec la photo de l’import (réduite), et sans photo si le téléchargement échoue', async () => {

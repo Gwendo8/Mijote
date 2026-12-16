@@ -21,8 +21,9 @@ export function getErrorMessage(error) {
   if (error.status === 409) return error.message;
   // 422 : demande comprise mais impossible (aucune recette trouvée sur la page) ; le back écrit la phrase
   if (error.status === 422 && !error.message.startsWith('Erreur ')) return error.message;
-  // 502 : un service extérieur est en panne (Open Food Facts) ; le back écrit la phrase (« … réessaie plus tard »)
-  if (error.status === 502 && !error.message.startsWith('Erreur ')) return error.message;
+  // 424 : un service extérieur est en panne (Open Food Facts, e-mail, page à importer) ; le back écrit la phrase.
+  // Pas 502 : Cloudflare, devant le site, remplace la réponse d'un 502 par sa propre page et la phrase se perd.
+  if (error.status === 424 && !error.message.startsWith('Erreur ')) return error.message;
   // 401 : le back écrit le motif (« Mot de passe incorrect », « Connecte-toi pour continuer »)
   if (error.status === 401 && !error.message.startsWith('Erreur ')) return error.message;
   return messagesByStatus[error.status] ?? GENERIC;
