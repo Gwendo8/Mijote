@@ -17,6 +17,7 @@ import {
   stepsToText,
   visibiliteLabel,
 } from '../../utils/recipes.js';
+import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
 import { validate } from '../../utils/validate.js';
 import Champ from '../ui/Champ.jsx';
 import ChampTexteLong from '../ui/ChampTexteLong.jsx';
@@ -165,15 +166,21 @@ export default function FormulaireRecette({
     }
   }
 
+  const kcalResume = manualOpen
+    ? parseDecimal(fields.caloriesManual)
+    : auMoinsUn
+      ? calcul.perServing.calories
+      : null;
   const resume = {
-    kcal: manualOpen
-      ? parseDecimal(fields.caloriesManual)
-      : auMoinsUn
-        ? calcul.perServing.calories
-        : null,
+    kcal: kcalResume,
     macros: manualOpen
       ? { proteins: parseDecimal(fields.proteinsManual) ?? undefined }
       : calcul.perServing,
+    // Saisie à la main : glucides et lipides inconnus, donc la part des protéines en bleu et le reste en gris
+    // (comme la fiche), pas un anneau tout bleu.
+    partages: manualOpen
+      ? proteinOnlyShares(kcalResume, parseDecimal(fields.proteinsManual))
+      : macroShares(calcul.perServing),
     parts: Math.max(1, Number(fields.servings) || 1),
     manquants: manualOpen ? [] : manquantes.map((row) => nomDeLaLigne(row.label) || 'une ligne'),
     manuel: manualOpen,
@@ -315,6 +322,8 @@ export default function FormulaireRecette({
           >
             <ChampPhoto
               apercu={apercuPhoto}
+              kcal={resume.kcal}
+              partages={resume.partages}
               onPick={pickPhoto}
               onRemove={() => setPhoto({ file: null, preview: null, removed: true })}
               error={photoError}

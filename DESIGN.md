@@ -104,7 +104,6 @@ Chargement : `https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;70
 - **Coins (choix de l'utilisatrice, 2026-11-25 : plus carrés)** : boutons et champs 8 px, puces 10 px, cartes 14 px, panneaux, fenêtres et résumé du jour 16 px. Les valeurs de coins citées ailleurs dans ce fichier suivent cette règle.
 - **Cartes, panneaux, résumé du jour** : surface blanche, coins de 14 à 16 px, sans ombre ni bordure.
 - **Boutons et champs** (choix de l'utilisatrice, 2026-12-16) : coins de 8 px, deux hauteurs seulement, les mêmes sur téléphone et sur PC. **40 px** (`bouton`) pour tous les boutons, puces, boutons ronds à icône et champs ; **32 px** (`bouton-petit`) pour les petits boutons posés dans une ligne (− / + des parts, flèches et crayon d’une liste, croix d’un ingrédient). Sur un écran tactile, une marge invisible porte la zone à toucher à 44 px (`zone-doigt`, `zone-doigt-petit` dans `client/src/index.css`). Les lignes de liste (menu latéral, cases à cocher, lignes du profil) gardent leur hauteur.
-- **Puces** : coins de 10 px, 36 px de haut.
 - **Ticket** : coins droits, bords haut et bas dentelés (demi-cercles de 5 px tous les 14 px, faits avec un `mask`), sans ombre.
 - **Talon** : petit ticket dentelé sur les côtés gauche et droit (demi-cercles de 3 px), coins de 3 px, tourné de −6°.
 - **Anneau** : rond, épaisseur 11 % du diamètre, 3,5 % de jour entre l'anneau et le centre.

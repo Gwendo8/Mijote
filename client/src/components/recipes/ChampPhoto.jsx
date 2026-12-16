@@ -6,10 +6,10 @@ import Anneau from '../ui/Anneau.jsx';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp';
 
-// Photo de la recette, dans l'anneau : « Prendre une photo » (appareil du téléphone) ou « Choisir une image ».
+// Photo de la recette, dans l'anneau (sans photo : les calories par part de la saisie en cours) : « Prendre une photo » (appareil du téléphone) ou « Choisir une image ».
 // `accept` limité à JPEG, PNG et WebP : Safari convertit alors les photos d'iPhone (HEIC) tout seul.
 // Le fichier n'est envoyé qu'à l'enregistrement : ici on le garde et on montre un aperçu.
-export default function ChampPhoto({ apercu, kcal = null, onPick, onRemove, error }) {
+export default function ChampPhoto({ apercu, kcal = null, partages, onPick, onRemove, error }) {
   const camera = useRef(null);
   const galerie = useRef(null);
 
@@ -25,6 +25,7 @@ export default function ChampPhoto({ apercu, kcal = null, onPick, onRemove, erro
         <Anneau
           taille={100}
           kcal={kcal}
+          partages={partages}
           photoUrl={apercu}
           label={apercu ? 'Photo de la recette' : 'Pas de photo'}
         />

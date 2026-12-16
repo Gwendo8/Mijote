@@ -5,7 +5,7 @@ import Bouton from '../ui/Bouton.jsx';
 import { FORM_ID } from './formId.js';
 
 // Le total par part, toujours visible : barre du bas sur téléphone, carte collée à droite sur PC.
-// `resume` : { kcal, macros: { proteins, carbs, fats }, parts, manquants: ['pâte de curry'], manuel, survol }.
+// `resume` : { kcal, macros: { proteins, carbs, fats }, partages (répartition de l'anneau), parts, manquants: ['pâte de curry'], manuel, survol }.
 // `parties` : « Où tu en es » (PC) : [{ numero, nom, detail, statut, alerte }].
 const phraseManque = (manquants) => (manquants.length > 0 ? `sans ${manquants.join(', ')}` : '');
 
@@ -13,14 +13,7 @@ export function BarreTotale({ resume, libelle, pending }) {
   const manque = phraseManque(resume.manquants);
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-trait bg-surface px-4 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
-      <Anneau
-        taille={42}
-        kcal={resume.kcal}
-        proteins={resume.macros.proteins}
-        carbs={resume.macros.carbs}
-        fats={resume.macros.fats}
-        centre="vide"
-      />
+      <Anneau taille={42} kcal={resume.kcal} partages={resume.partages} centre="vide" />
       <div className="min-w-0 flex-1 leading-tight" aria-live="polite">
         <p className="text-[20px] font-extrabold tracking-tight">
           {resume.kcal === null ? '? kcal' : `${formatNombre(resume.kcal, 0)} kcal`}
@@ -61,25 +54,22 @@ export function CarteTotale({ resume, parties }) {
     >
       <p className="text-[15px] font-bold">Par part (sur {resume.parts})</p>
       <div className="flex items-center gap-4">
-        <Anneau
-          taille={120}
-          kcal={resume.kcal}
-          proteins={macros.proteins}
-          carbs={macros.carbs}
-          fats={macros.fats}
-        />
+        <Anneau taille={120} kcal={resume.kcal} partages={resume.partages} />
         <ul className="flex flex-1 flex-col gap-1.5 text-[14px]">
           {[
             ['Protéines', macros.proteins, 'bg-prot'],
             ['Glucides', macros.carbs, 'bg-gluc'],
             ['Lipides', macros.fats, 'bg-lip'],
-          ].map(([nom, grammes, couleur]) => (
-            <li key={nom} className="flex items-center gap-2">
-              <span aria-hidden="true" className={`size-2.5 rounded-[3px] ${couleur}`} />
-              {nom}
-              <b className="ml-auto tabular-nums">{formatNombre(grammes ?? 0, 0)} g</b>
-            </li>
-          ))}
+          ]
+            // Valeur inconnue (saisie à la main sans glucides ni lipides) : pas de ligne, jamais « 0 g »
+            .filter(([, grammes]) => grammes !== null && grammes !== undefined)
+            .map(([nom, grammes, couleur]) => (
+              <li key={nom} className="flex items-center gap-2">
+                <span aria-hidden="true" className={`size-2.5 rounded-[3px] ${couleur}`} />
+                {nom}
+                <b className="ml-auto tabular-nums">{formatNombre(grammes, 0)} g</b>
+              </li>
+            ))}
         </ul>
       </div>
       {manque && (
