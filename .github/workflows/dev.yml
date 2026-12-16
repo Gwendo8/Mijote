@@ -90,5 +90,8 @@ jobs:
           docker compose logs --tail 40 api
           exit 1
 
-      - name: Ménage des anciennes images
-        run: docker image prune -f
+      - name: Ménage des anciennes images et du vieux cache de construction
+        # Le cache servi depuis moins d'une semaine est gardé : il accélère les prochaines constructions
+        run: |
+          docker image prune -f
+          docker builder prune -f --filter until=168h
