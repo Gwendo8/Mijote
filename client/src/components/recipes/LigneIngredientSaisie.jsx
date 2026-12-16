@@ -139,7 +139,7 @@ export default function LigneIngredientSaisie({
           }}
           autoComplete="off"
           placeholder="Ex. 400 g de pois chiches"
-          className={`min-h-11 min-w-0 flex-1 rounded-coin border-[1.5px] px-2.5 font-heading text-[15.5px] text-encre focus:border-2 focus:border-focus focus:bg-surface lg:text-[16px] ${
+          className={`min-h-bouton min-w-0 flex-1 rounded-coin border-[1.5px] px-2.5 font-heading text-[15.5px] text-encre focus:border-2 focus:border-focus focus:bg-surface lg:text-[16px] ${
             erreur ? 'border-erreur bg-erreur-fond' : 'border-trait bg-fond'
           }`}
         />
@@ -147,7 +147,7 @@ export default function LigneIngredientSaisie({
           type="button"
           onClick={onRemove}
           aria-label={`Retirer l’ingrédient ${numero}`}
-          className="flex size-7 shrink-0 cursor-pointer items-center justify-center text-encre-2"
+          className="relative zone-doigt-petit flex size-bouton-petit shrink-0 cursor-pointer items-center justify-center text-encre-2"
         >
           <X size={16} strokeWidth={1.8} aria-hidden="true" />
         </button>

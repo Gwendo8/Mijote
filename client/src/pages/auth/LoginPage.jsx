@@ -56,7 +56,7 @@ export default function LoginPage() {
         />
         <Link
           to="/mot-de-passe-oublie"
-          className="inline-flex min-h-9 items-center rounded-coin border-[1.5px] border-trait px-2 text-libelle font-bold lg:text-ui"
+          className="relative zone-doigt-petit inline-flex min-h-bouton-petit items-center rounded-coin border-[1.5px] border-trait px-2 text-libelle font-bold lg:text-ui"
         >
           Mot de passe oublié ?
         </Link>

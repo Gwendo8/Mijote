@@ -13,7 +13,7 @@ export default function PartageReplie({ value, onChange, userId, error }) {
         type="button"
         aria-expanded={ouvert}
         onClick={() => setOuvert(!ouvert)}
-        className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-coin border-[1.5px] border-trait bg-fond px-3 text-left text-lecture"
+        className="flex min-h-bouton w-full cursor-pointer items-center gap-2 rounded-coin border-[1.5px] border-trait bg-fond px-3 text-left text-lecture"
       >
         <Lock size={16} strokeWidth={1.8} aria-hidden="true" className="text-encre-2" />
         <span className="flex-1">

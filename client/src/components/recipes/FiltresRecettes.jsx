@@ -127,7 +127,7 @@ export function ColonneFiltres({ filters, onChange, onReset, idee = false }) {
 }
 
 const puceActive =
-  'inline-flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-puce border-[1.5px] border-encre bg-encre px-3 text-ui font-semibold text-surface';
+  'relative zone-doigt inline-flex min-h-bouton cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-puce border-[1.5px] border-encre bg-encre px-3 text-ui font-semibold text-surface';
 
 // Téléphone : la puce « Filtres » (avec la pastille du nombre de filtres actifs), puis une puce par filtre actif
 // qu'on enlève d'un geste, et la feuille du bas qui contient les filtres.
@@ -165,7 +165,7 @@ export function BarreFiltres({ filters, onChange, total, idee = false }) {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-puce border-[1.5px] border-trait bg-surface px-3 text-ui font-semibold"
+        className="relative zone-doigt inline-flex min-h-bouton shrink-0 cursor-pointer items-center gap-1.5 rounded-puce border-[1.5px] border-trait bg-surface px-3 text-ui font-semibold"
       >
         <SlidersHorizontal size={16} strokeWidth={1.8} aria-hidden="true" />
         Filtres

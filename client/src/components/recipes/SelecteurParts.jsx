@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
 const bouton =
-  'flex size-9 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-transparent hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
+  'relative zone-doigt-petit flex size-bouton-petit cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-transparent hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 
 // « PARTS » à gauche, − / nombre / + à droite : le nombre de parts qu'on veut cuisiner (les quantités suivent).
 // `pas` : de combien le nombre bouge à chaque touche (1 pour une recette, 0,5 pour le planning).

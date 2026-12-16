@@ -20,9 +20,9 @@ import MessageErreur from '../ui/MessageErreur.jsx';
 import Ticket, { TicketEntete } from '../ui/Ticket.jsx';
 
 const petit =
-  'inline-flex min-h-8 cursor-pointer items-center text-ui font-bold hover:underline lg:min-h-9';
+  'relative zone-doigt-petit inline-flex min-h-bouton-petit cursor-pointer items-center text-ui font-bold hover:underline';
 const fleche =
-  'inline-flex size-9 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface disabled:cursor-not-allowed disabled:opacity-40';
+  'relative zone-doigt-petit inline-flex size-bouton-petit cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface disabled:cursor-not-allowed disabled:opacity-40';
 
 // Étiquettes de recettes : ajouter, renommer, monter ou descendre d'un rang, supprimer (avec confirmation).
 export default function Etiquettes() {

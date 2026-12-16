@@ -156,7 +156,7 @@ export default function FenetreScan({ onClose, onUse, onCode }) {
           type="button"
           onClick={onClose}
           aria-label="Fermer le scan"
-          className="absolute top-4 left-4 flex size-10 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-white text-white"
+          className="absolute top-4 left-4 flex size-bouton zone-doigt cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-white text-white"
         >
           <X size={20} strokeWidth={1.8} aria-hidden="true" />
         </button>

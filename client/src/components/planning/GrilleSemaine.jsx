@@ -248,7 +248,7 @@ function CasePleine({ style, slot, papier, entries, date, onAdd, onOpenEntry }) 
             type="button"
             onClick={() => onAdd(date, slot.id)}
             aria-label={`Ajouter au ${slot.name.toLowerCase()}, ${jourComplet(date)}`}
-            className="mt-auto flex h-8 cursor-pointer items-center justify-center gap-1 rounded-[6px] bg-surface/80 text-[13px] font-bold opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-auto flex h-bouton-petit cursor-pointer items-center justify-center gap-1 rounded-[6px] bg-surface/80 text-[13px] font-bold opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
             Ajouter

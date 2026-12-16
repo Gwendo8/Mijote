@@ -54,7 +54,7 @@ export default function ApercuAliment({ id, onClose, flottant = false, onVu }) {
               type="button"
               onClick={onClose}
               aria-label="Fermer l’aperçu"
-              className="-mr-2 flex size-10 cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
+              className="relative zone-doigt -mr-2 flex size-bouton cursor-pointer items-center justify-center rounded-coin text-encre-2 hover:bg-fond"
             >
               <X size={20} strokeWidth={1.8} aria-hidden="true" />
             </button>

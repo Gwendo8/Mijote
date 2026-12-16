@@ -45,7 +45,7 @@ export default function PartagesReglages({ shares, loading, error, reload, userI
               </div>
               <Bouton
                 type="contour"
-                className="min-h-9! px-3"
+                className="min-h-bouton-petit! px-3 zone-doigt-petit"
                 disabled={del.pending}
                 onClick={() => retirer(share)}
                 aria-label={`Retirer le partage : ${qui}, ${quoi}`}

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { clicApercu, formatNombre } from '../../utils/foods.js';
 
 export const lienDiscret =
-  'inline-flex min-h-9 cursor-pointer items-center text-ui font-semibold underline decoration-tomate decoration-2 underline-offset-[3px]';
+  'relative zone-doigt-petit inline-flex min-h-bouton-petit cursor-pointer items-center text-ui font-semibold underline decoration-tomate decoration-2 underline-offset-[3px]';
 
 // « Vus récemment » : les derniers aliments ouverts, en bande qui défile sur téléphone, en grille sur PC.
 // Rien à montrer tant qu'aucun aliment n'a été ouvert sur cet appareil.

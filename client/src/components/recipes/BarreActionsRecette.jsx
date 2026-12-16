@@ -10,7 +10,7 @@ import FenetrePartage from './FenetrePartage.jsx';
 import SupprimerRecette from './SupprimerRecette.jsx';
 
 const iconeBouton =
-  'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond';
+  'relative zone-doigt flex size-bouton shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond';
 
 // Les actions d'une fiche selon les droits : la mienne → Partager, Modifier et Supprimer ; celle d'une autre
 // personne → « Copier chez moi » (et Supprimer pour l'admin).

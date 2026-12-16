@@ -33,7 +33,7 @@ export default function PasLeBonAliment({ off, peutChercherOff, onScan }) {
             onClick={off.search}
             disabled={off.pending || off.attente > 0}
             aria-busy={off.pending || undefined}
-            className="min-h-9 cursor-pointer text-libelle font-bold underline underline-offset-2 disabled:opacity-50"
+            className="relative zone-doigt-petit min-h-bouton-petit cursor-pointer text-libelle font-bold underline underline-offset-2 disabled:opacity-50"
           >
             {off.pending ? (
               <span className="inline-flex items-center gap-1.5">

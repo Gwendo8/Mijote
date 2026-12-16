@@ -34,7 +34,7 @@ export default function ChampsEtapes({ steps, onChange, error }) {
                 type="button"
                 onClick={() => remove(step.key)}
                 aria-label={`Retirer l’étape ${index + 1}`}
-                className="-mr-1 flex size-10 shrink-0 cursor-pointer items-center justify-center text-encre-2"
+                className="relative zone-doigt -mr-1 flex size-bouton shrink-0 cursor-pointer items-center justify-center text-encre-2"
               >
                 <X size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>

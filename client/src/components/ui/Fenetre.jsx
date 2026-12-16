@@ -64,7 +64,7 @@ export default function Fenetre({ titre, onClose, large = false, children }) {
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="-m-2 flex size-11 cursor-pointer items-center justify-center"
+            className="relative zone-doigt -m-2 flex size-bouton cursor-pointer items-center justify-center"
           >
             <X size={20} strokeWidth={1.8} aria-hidden="true" />
           </button>

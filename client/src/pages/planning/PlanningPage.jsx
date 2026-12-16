@@ -27,7 +27,7 @@ import { addDays, jourComplet, mondayOf, parseIso, toIso, today } from '../../ut
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const bouton =
-  'flex size-10 shrink-0 items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond disabled:cursor-not-allowed disabled:opacity-50';
+  'relative zone-doigt flex size-bouton shrink-0 items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond disabled:cursor-not-allowed disabled:opacity-50';
 
 // Une adresse `?j=2026-11-19` : le jour choisi ; sans elle (ou si elle est fausse), aujourd'hui.
 function dayFrom(params) {

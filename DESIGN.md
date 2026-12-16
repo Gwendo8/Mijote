@@ -103,7 +103,7 @@ Chargement : `https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;70
 
 - **Coins (choix de l'utilisatrice, 2026-11-25 : plus carrés)** : boutons et champs 8 px, puces 10 px, cartes 14 px, panneaux, fenêtres et résumé du jour 16 px. Les valeurs de coins citées ailleurs dans ce fichier suivent cette règle.
 - **Cartes, panneaux, résumé du jour** : surface blanche, coins de 14 à 16 px, sans ombre ni bordure.
-- **Boutons et champs** : coins de 8 px, 50 px de haut.
+- **Boutons et champs** (choix de l'utilisatrice, 2026-12-16) : coins de 8 px, deux hauteurs seulement, les mêmes sur téléphone et sur PC. **40 px** (`bouton`) pour tous les boutons, puces, boutons ronds à icône et champs ; **32 px** (`bouton-petit`) pour les petits boutons posés dans une ligne (− / + des parts, flèches et crayon d’une liste, croix d’un ingrédient). Sur un écran tactile, une marge invisible porte la zone à toucher à 44 px (`zone-doigt`, `zone-doigt-petit` dans `client/src/index.css`). Les lignes de liste (menu latéral, cases à cocher, lignes du profil) gardent leur hauteur.
 - **Puces** : coins de 10 px, 36 px de haut.
 - **Ticket** : coins droits, bords haut et bas dentelés (demi-cercles de 5 px tous les 14 px, faits avec un `mask`), sans ombre.
 - **Talon** : petit ticket dentelé sur les côtés gauche et droit (demi-cercles de 3 px), coins de 3 px, tourné de −6°.
@@ -154,14 +154,14 @@ Chargement : `https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;70
 | Principal                     | Fond `--tomate`, texte `--sur-tomate`, 16 px 700, coins 14 px, 50 px                          | survol : `--tomate-fonce` ; focus : contour 3 px `--focus` décalé de 2 px ; désactivé : opacité 0,5 ; chargement : petite roue et libellé « Enregistrement… » |
 | Secondaire                    | Fond `--surface`, bord 1,5 px `--trait`                                                       | survol : bord `--encre-2`                                                                                                                                     |
 | Danger                        | Fond `--erreur`, texte blanc                                                                  | nomme toujours l'action (« Supprimer le créneau et ses 3 plats »)                                                                                             |
-| Flottant « Nouvelle recette » | Bouton principal de 54 px, coins 18 px, en bas à droite au-dessus des onglets, avec son ombre | la liste garde 110 px de vide en bas pour que rien ne reste caché dessous                                                                                     |
+| Flottant « Nouvelle recette » | Bouton principal de 40 px, coins 18 px, en bas à droite au-dessus des onglets, avec son ombre | la liste garde 110 px de vide en bas pour que rien ne reste caché dessous                                                                                     |
 | Lien                          | Texte `--encre` 600, souligné 2 px `--tomate`                                                 | « Voir le planning », « Mot de passe oublié ? », « Tout effacer »                                                                                             |
 
 Libellés : un verbe qui dit ce qui se passe (« Mettre au planning », « Ajouter une ligne », « Copier ce jour »), sans flèche. « Ajouter une ligne » reste un bouton principal plein, sur téléphone comme sur PC (choix du 2026-11-22).
 
 ### Champs
 
-- Fond `--fond` (blanc sur une surface grise), bord 1,5 px `--trait`, coins 14 px, 50 px de haut, icône à gauche en `--encre-2`, valeur 16 px.
+- Fond `--fond` (blanc sur une surface grise), bord 1,5 px `--trait`, coins 14 px, 40 px de haut, icône à gauche en `--encre-2`, valeur 16 px.
 - Libellé au-dessus, 14 px 600.
 - Focus : bord `--encre`, fond blanc.
 - Erreur : bord et texte `--erreur`, fond `--erreur-fond`, icône `circle-alert` ; message dessous en 13 px, qui dit quoi faire.
@@ -173,7 +173,7 @@ Coins 10 px, bord 1,5 px `--trait`, 14 px 600. Active : fond `--encre`, texte bl
 
 ### Fiche recette (pas encore dans l'aperçu)
 
-En haut, l'anneau de 150 px avec la photo, le titre, la légende des macros et les calories par part. Puis le sélecteur de parts (− / chiffre / +, boutons secondaires de 44 px), les ingrédients dans un ticket blanc (une ligne par ingrédient avec pointillés et grammes, case à cocher de 20 px ; cochée : texte barré en `--encre-2`), le total par part et les protéines, puis les étapes numérotées (numéro en tomate, texte 16 px). En bas : « Mettre au planning ». Sur PC : photo et anneau à gauche, ingrédients et étapes à droite, le tout centré.
+En haut, l'anneau de 150 px avec la photo, le titre, la légende des macros et les calories par part. Puis le sélecteur de parts (− / chiffre / +, petits boutons secondaires de 32 px), les ingrédients dans un ticket blanc (une ligne par ingrédient avec pointillés et grammes, case à cocher de 20 px ; cochée : texte barré en `--encre-2`), le total par part et les protéines, puis les étapes numérotées (numéro en tomate, texte 16 px). En bas : « Mettre au planning ». Sur PC : photo et anneau à gauche, ingrédients et étapes à droite, le tout centré.
 
 ### Planning
 

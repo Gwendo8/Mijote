@@ -42,7 +42,7 @@ export default function Champ({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...inputProps}
-          className={`min-h-12.5 w-full rounded-coin border-[1.5px] font-heading text-lecture ${
+          className={`min-h-bouton w-full rounded-coin border-[1.5px] font-heading text-lecture ${
             Icone ? 'pl-10' : 'pl-3'
           } ${isPassword || locked ? 'pr-11' : 'pr-3'} ${
             error
@@ -64,7 +64,7 @@ export default function Champ({
             onClick={() => setVisible(!visible)}
             aria-pressed={visible}
             aria-label={visible ? 'Masquer le texte saisi' : 'Afficher le texte saisi'}
-            className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center text-encre-2"
+            className="absolute top-1/2 right-1 flex size-bouton-petit -translate-y-1/2 zone-doigt-petit cursor-pointer items-center justify-center text-encre-2"
           >
             {visible ? (
               <EyeOff size={16} strokeWidth={1.8} aria-hidden="true" />

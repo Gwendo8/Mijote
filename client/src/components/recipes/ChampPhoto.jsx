@@ -29,7 +29,7 @@ export default function ChampPhoto({ apercu, kcal = null, onPick, onRemove, erro
           label={apercu ? 'Photo de la recette' : 'Pas de photo'}
         />
         <div className="flex flex-col items-start gap-2">
-          <Bouton type="contour" className="min-h-10! px-3" onClick={() => camera.current.click()}>
+          <Bouton type="contour" className="px-3 text-ui" onClick={() => camera.current.click()}>
             <Camera size={16} strokeWidth={1.8} aria-hidden="true" />
             <span className="lg:hidden">Prendre une photo</span>
             <span className="hidden lg:inline">
@@ -38,14 +38,14 @@ export default function ChampPhoto({ apercu, kcal = null, onPick, onRemove, erro
           </Bouton>
           <Bouton
             type="contour"
-            className="min-h-10! px-3 lg:hidden"
+            className="px-3 text-ui lg:hidden"
             onClick={() => galerie.current.click()}
           >
             <ImageUp size={16} strokeWidth={1.8} aria-hidden="true" />
             Choisir une image
           </Bouton>
           {apercu && (
-            <Bouton type="contour" className="min-h-10! px-3" onClick={onRemove}>
+            <Bouton type="contour" className="px-3 text-ui" onClick={onRemove}>
               Retirer
             </Bouton>
           )}

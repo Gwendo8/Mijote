@@ -6,7 +6,7 @@ import { lienDiscret } from './VusRecemment.jsx';
 import LigneCompacte from './LigneCompacte.jsx';
 import { LigneAliment } from './ListeAliments.jsx';
 
-const petit = 'min-h-10 px-3 text-ui';
+const petit = 'px-3 text-ui';
 const NB_TEL = 3;
 
 // « Mes aliments » avant toute recherche : les aliments que j'ai créés.

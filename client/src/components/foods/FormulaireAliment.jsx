@@ -122,7 +122,7 @@ export default function FormulaireAliment({
             type="button"
             onClick={() => setScanning(true)}
             aria-label="Scanner le code-barres"
-            className="mt-[26px] flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait"
+            className="mt-[26px] relative zone-doigt flex size-bouton shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait"
           >
             <ScanBarcode size={20} strokeWidth={1.8} aria-hidden="true" />
           </button>

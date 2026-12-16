@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 
 const petit =
-  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface disabled:cursor-not-allowed disabled:opacity-40';
+  'relative zone-doigt-petit flex size-bouton-petit shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface disabled:cursor-not-allowed disabled:opacity-40';
 
 // Une ligne des réglages : nom, « créneau de base » ou « ajouté par toi », monter / descendre, renommer,
 // supprimer (seulement ceux ajoutés) et l'interrupteur « affiché ». Rien n'est enregistré ici : les actions montent.

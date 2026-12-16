@@ -104,7 +104,7 @@ export function ChoixPersonnes({ people, userId, onChange }) {
           autoComplete="off"
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          className="min-h-11 w-full rounded-coin border-[1.5px] border-trait bg-surface pr-3 pl-9 font-heading text-lecture text-encre focus:border-2 focus:border-focus lg:text-ui"
+          className="min-h-bouton w-full rounded-coin border-[1.5px] border-trait bg-surface pr-3 pl-9 font-heading text-lecture text-encre focus:border-2 focus:border-focus lg:text-ui"
         />
       </div>
       <MessageErreur>{search.error}</MessageErreur>

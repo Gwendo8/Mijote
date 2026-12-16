@@ -96,7 +96,7 @@ export default function AlimentFormPage() {
             <Link
               to={back}
               aria-label="Fermer sans enregistrer"
-              className="flex size-10 shrink-0 items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond"
+              className="relative zone-doigt flex size-bouton shrink-0 items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond"
             >
               <X size={20} strokeWidth={1.8} aria-hidden="true" />
             </Link>

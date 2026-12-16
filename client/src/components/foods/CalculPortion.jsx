@@ -22,7 +22,7 @@ export default function CalculPortion({ food, portion, tailleAnneau = 96, indice
           </span>
         )}
       </div>
-      <div className="flex h-12.5 w-28 items-center gap-1.5 rounded-coin border-2 border-encre bg-surface px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus">
+      <div className="flex h-bouton w-28 items-center gap-1.5 rounded-coin border-2 border-encre bg-surface px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus">
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}

@@ -72,7 +72,7 @@ export default function LignesIngredients({
       </ul>
       <MessageErreur>{error}</MessageErreur>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Bouton type="contour" className="min-h-11! px-3.5" onClick={ingredients.addRow}>
+        <Bouton type="contour" className="px-3.5" onClick={ingredients.addRow}>
           <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
           Ajoute une ligne…
         </Bouton>

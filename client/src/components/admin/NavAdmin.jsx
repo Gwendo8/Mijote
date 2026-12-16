@@ -7,7 +7,7 @@ const SECTIONS = [
 ];
 
 const lien = ({ isActive }) =>
-  `inline-flex min-h-11 items-center whitespace-nowrap rounded-puce border-[1.5px] px-3 text-ui font-semibold lg:min-h-9 ${
+  `relative zone-doigt inline-flex min-h-bouton items-center whitespace-nowrap rounded-puce border-[1.5px] px-3 text-ui font-semibold ${
     isActive ? 'border-encre bg-encre text-surface' : 'border-trait bg-surface text-encre'
   }`;
 

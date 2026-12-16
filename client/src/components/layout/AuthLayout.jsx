@@ -66,7 +66,7 @@ export default function AuthLayout() {
               <Link
                 to="/connexion"
                 aria-label="Retour à la connexion"
-                className="flex size-11 items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface"
+                className="relative zone-doigt flex size-bouton items-center justify-center rounded-coin border-[1.5px] border-trait bg-surface"
               >
                 <ChevronLeft size={20} strokeWidth={1.9} aria-hidden="true" />
               </Link>

@@ -9,7 +9,7 @@ import MessageErreur from '../ui/MessageErreur.jsx';
 export const MAX_JOURS = 14;
 
 const fleche =
-  'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond';
+  'relative zone-doigt flex size-bouton shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond';
 
 // « Copier ce jour » : choisir 1 à 14 jours d'arrivée, dans n'importe quelle semaine. Le jour de départ n'est pas
 // proposé. Les plats sont AJOUTÉS à ceux qui y sont déjà : rien n'est effacé. `onDone(count)` : copié.

@@ -54,7 +54,7 @@ export default function ListeComptes({ users, meId, onDone }) {
             </span>
             <span className="flex flex-wrap items-center gap-x-5 xl:justify-end">
               {user.id === meId ? (
-                <span className="inline-flex min-h-11 items-center text-ui font-bold text-encre-2 xl:min-h-9">
+                <span className="inline-flex min-h-bouton items-center text-ui font-bold text-encre-2">
                   C’est toi
                 </span>
               ) : (

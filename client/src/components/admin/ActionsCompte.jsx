@@ -8,7 +8,7 @@ import { fullName } from '../../utils/names.js';
 import DialogueConfirmation from '../ui/DialogueConfirmation.jsx';
 
 const bouton =
-  'inline-flex min-h-11 cursor-pointer items-center text-ui font-bold hover:underline lg:min-h-9';
+  'relative zone-doigt inline-flex min-h-bouton cursor-pointer items-center text-ui font-bold hover:underline';
 
 // Les trois actions d'une ligne de compte, écrites dans la ligne. Chacune demande une confirmation oui / non,
 // et affiche dans cette confirmation le message du serveur en cas d'échec (dernier admin, e-mail non parti…).

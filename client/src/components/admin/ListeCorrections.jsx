@@ -26,14 +26,14 @@ export default function ListeCorrections({ foods, onEdit }) {
           <span className="flex items-center gap-5">
             <Link
               to={`/aliments/${food.id}`}
-              className="inline-flex min-h-11 items-center text-ui font-bold hover:underline lg:min-h-9"
+              className="relative zone-doigt inline-flex min-h-bouton items-center text-ui font-bold hover:underline"
             >
               Voir la fiche <span className="sr-only">de {food.name}</span>
             </Link>
             <button
               type="button"
               onClick={() => onEdit(food)}
-              className="inline-flex min-h-11 cursor-pointer items-center text-ui font-bold hover:underline lg:min-h-9"
+              className="relative zone-doigt inline-flex min-h-bouton cursor-pointer items-center text-ui font-bold hover:underline"
             >
               Corriger <span className="sr-only">{food.name}</span>
             </button>

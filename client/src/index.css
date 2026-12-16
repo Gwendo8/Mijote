@@ -134,6 +134,12 @@
   --radius-puce: 10px;
   --radius-carte: 14px;
   --radius-panneau: 16px;
+
+  /* Hauteurs de boutons (DESIGN.md § 5, choix de l'utilisatrice du 2026-12-16) : deux tailles seulement, les mêmes
+     sur téléphone et sur PC. `bouton` (40 px) pour tous les boutons et les champs ; `bouton-petit` (32 px) pour les
+     boutons posés dans une ligne de liste. S'emploient en `min-h-bouton`, `size-bouton`, `h-bouton-petit`… */
+  --spacing-bouton: 40px;
+  --spacing-bouton-petit: 32px;
 }
 
 @layer base {
@@ -160,6 +166,29 @@
   select,
   textarea {
     font-size: var(--text-lecture);
+  }
+}
+
+/* Zone pour le doigt : sur un écran tactile, une marge invisible porte la surface à toucher à 44 px (taille conseillée
+   pour un doigt) sans grossir le bouton qu'on voit. Le bouton doit être positionné (`relative`, `absolute`…).
+   `zone-doigt` : bouton de 40 px (2 px autour) ; `zone-doigt-petit` : bouton de 32 px (6 px en haut et en bas,
+   2 px sur les côtés, pour ne pas mordre sur le bouton voisin d'une rangée). */
+@utility zone-doigt {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+    }
+  }
+}
+@utility zone-doigt-petit {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px -2px;
+    }
   }
 }
 

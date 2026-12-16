@@ -51,7 +51,7 @@ export default function BarreSelection({ idee, choisies, possibles, onToutChoisi
           type="button"
           disabled={n === 0}
           onClick={() => setAsking(true)}
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-puce bg-erreur px-3 text-ui font-semibold whitespace-nowrap text-surface hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-9"
+          className="relative zone-doigt inline-flex min-h-bouton shrink-0 cursor-pointer items-center gap-1.5 rounded-puce bg-erreur px-3 text-ui font-semibold whitespace-nowrap text-surface hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
           Supprimer{n > 0 ? ` (${n})` : ''}

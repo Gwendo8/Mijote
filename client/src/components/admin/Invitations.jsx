@@ -98,7 +98,7 @@ export default function Invitations() {
               <button
                 type="button"
                 onClick={() => setAAnnuler(invitation)}
-                className="inline-flex min-h-11 cursor-pointer items-center text-ui font-bold text-erreur hover:underline lg:min-h-9"
+                className="relative zone-doigt inline-flex min-h-bouton cursor-pointer items-center text-ui font-bold text-erreur hover:underline"
               >
                 Annuler <span className="sr-only">l’invitation de {invitation.email}</span>
               </button>

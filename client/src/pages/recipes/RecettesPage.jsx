@@ -126,7 +126,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
         setSupprimees('');
         setCoches(coches ? null : new Set());
       }}
-      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-puce border-[1.5px] border-trait bg-surface px-3 text-ui font-semibold whitespace-nowrap lg:min-h-9"
+      className="relative zone-doigt inline-flex min-h-bouton shrink-0 cursor-pointer items-center gap-1.5 rounded-puce border-[1.5px] border-trait bg-surface px-3 text-ui font-semibold whitespace-nowrap"
     >
       {coches ? (
         'Annuler'
@@ -338,7 +338,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       <Link
         to={`${base}/nouveau`}
         hidden={Boolean(coches)}
-        className="fixed right-4 bottom-[calc(max(0.375rem,env(safe-area-inset-bottom))+5rem)] z-10 inline-flex min-h-12 items-center gap-2 rounded-coin bg-tomate px-5 font-heading text-ui font-extrabold text-sur-tomate shadow-[0_6px_16px_-6px_rgb(28_34_48/0.35)] hover:brightness-90 lg:hidden"
+        className="fixed right-4 bottom-[calc(max(0.375rem,env(safe-area-inset-bottom))+5rem)] z-10 inline-flex min-h-bouton zone-doigt items-center gap-2 rounded-coin bg-tomate px-5 font-heading text-ui font-extrabold text-sur-tomate shadow-[0_6px_16px_-6px_rgb(28_34_48/0.35)] hover:brightness-90 lg:hidden"
       >
         <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
         {idee ? 'Nouvelle assiette' : 'Nouvelle recette'}

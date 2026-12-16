@@ -37,7 +37,7 @@ export default function ChoixPlat({ kind, selectedId, onSelect, userId }) {
           onChange={(event) => setText(event.target.value)}
           aria-label={idee ? 'Chercher une assiette' : 'Chercher une recette'}
           placeholder={idee ? 'Chercher une assiette' : 'Chercher une recette'}
-          className="min-h-12 w-full rounded-coin border-[1.5px] border-trait bg-surface pr-3 pl-10 font-heading text-lecture focus:border-2 focus:border-focus lg:text-ui"
+          className="min-h-bouton w-full rounded-coin border-[1.5px] border-trait bg-surface pr-3 pl-10 font-heading text-lecture focus:border-2 focus:border-focus lg:text-ui"
         />
       </div>
       <MessageErreur>{error}</MessageErreur>

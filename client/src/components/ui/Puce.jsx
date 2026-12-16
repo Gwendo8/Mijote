@@ -5,7 +5,7 @@ export default function Puce({ actif = false, children, className = '', ...props
       type="button"
       aria-pressed={actif}
       {...props}
-      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-puce border-[1.5px] px-3 text-ui font-semibold lg:min-h-9 ${
+      className={`relative zone-doigt inline-flex min-h-bouton cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-puce border-[1.5px] px-3 text-ui font-semibold ${
         actif ? 'border-encre bg-encre text-surface' : 'border-trait bg-surface text-encre'
       } ${className}`}
     >

@@ -33,7 +33,7 @@ export default function SupprimerRecette({ recipe, icone = false, className = ''
           type="button"
           onClick={() => setAsking(true)}
           aria-label={`Supprimer ${idee ? 'l’assiette' : 'la recette'}`}
-          className={`flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond text-erreur ${className}`}
+          className={`relative zone-doigt flex size-bouton shrink-0 cursor-pointer items-center justify-center rounded-coin border-[1.5px] border-trait bg-fond text-erreur ${className}`}
         >
           <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
         </button>
