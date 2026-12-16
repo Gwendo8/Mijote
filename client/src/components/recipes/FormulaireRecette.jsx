@@ -312,7 +312,7 @@ export default function FormulaireRecette({
       <p className="mb-3 text-[13.5px] text-encre-2 lg:hidden">
         Seul le titre est obligatoire. Le reste peut attendre.
       </p>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-4 lg:gap-5">
           <PartieFormulaire
             numero={1}

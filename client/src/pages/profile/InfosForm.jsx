@@ -78,6 +78,7 @@ export default function InfosForm({ enLigne = false, onSaved }) {
           value={values.email}
           onChange={change('email')}
           error={fieldErrors.email}
+          className={enLigne ? 'col-span-2' : ''}
         />
       </div>
       {emailChanged && (

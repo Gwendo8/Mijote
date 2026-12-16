@@ -170,7 +170,8 @@ export default function PlanningPage({ partage = false }) {
           <TicketJour key={date} day={day} slots={slots} onOpenEntry={onOpenEntry} />
           <div className="mt-4 space-y-4">
             {!partage && (
-              <div className="grid grid-cols-2 gap-2 [&>*]:px-2 [&>*]:whitespace-nowrap [&>*]:gap-1.5">
+              <div className="grid grid-cols-2 gap-2 max-[360px]:grid-cols-1 [&>*]:px-2 [&>*]:whitespace-nowrap [&>*]:gap-1.5">
+                {/* Sous 360 px, les deux boutons l'un sous l'autre : côte à côte, « Ajouter une ligne » dépassait du bouton (2026-12-16). */}
                 {boutonAjout}
                 {boutonCopie}
               </div>
