@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useDeleteRecipes } from '../../hooks/recipes/useRecipeActions.js';
-import Bouton from '../ui/Bouton.jsx';
 import DialogueConfirmation from '../ui/DialogueConfirmation.jsx';
 
 // Au-delà, la confirmation résume les titres en « et 3 autres ».
@@ -47,15 +46,16 @@ export default function BarreSelection({ idee, choisies, possibles, onToutChoisi
             {toutes ? 'Tout décocher' : 'Tout choisir'}
           </button>
         </div>
-        <Bouton
-          type="danger"
+        {/* Puce de la même taille que « Sélectionner » (demande de l'utilisatrice, 2026-12-16) */}
+        <button
+          type="button"
           disabled={n === 0}
           onClick={() => setAsking(true)}
-          className="shrink-0"
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-puce bg-erreur px-3 text-ui font-semibold whitespace-nowrap text-surface hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-9"
         >
           <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
           Supprimer{n > 0 ? ` (${n})` : ''}
-        </Bouton>
+        </button>
       </div>
       {asking && (
         <DialogueConfirmation
