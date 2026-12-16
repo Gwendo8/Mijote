@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useRecipes } from '../../hooks/recipes/useRecipes.js';
-import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
+import { partagesRecette } from '../../utils/macros.js';
 import { displayNameFor } from '../../utils/names.js';
 import Chargement from '../ui/Chargement.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
@@ -55,9 +55,7 @@ export default function ChoixPlat({ kind, selectedId, onSelect, userId }) {
         <ul className="max-h-72 space-y-1 overflow-y-auto">
           {items.map((recipe) => {
             const kcal = recipe.nutrition?.caloriesPerServing ?? null;
-            const proteins = recipe.nutrition?.proteinsPerServing ?? null;
-            const partages =
-              macroShares(recipe.nutrition?.perServing ?? {}) ?? proteinOnlyShares(kcal, proteins);
+            const partages = partagesRecette(recipe.nutrition);
             const auteur = recipe.isMine ? null : displayNameFor(recipe.owner, userId);
             return (
               <li key={recipe.id}>

@@ -1,4 +1,5 @@
 // Petits outils d'affichage et de calcul des recettes (et des assiettes, qui ont la même forme).
+import { calculComplet, partagesRecette } from './macros.js';
 import { ApiError } from '../services/api.js';
 import { formatNombre, parseDecimal } from './foods.js';
 
@@ -83,6 +84,9 @@ export function scaleLabel(label, factor) {
 
 // Ce que dit la ligne « PAR PART » : la valeur affichée par l'API (correction à la main, ou calcul complet),
 // sinon le calcul partiel avec la mention « à compléter ».
+// `macros` : grammes sous l'anneau. Les trois si le calcul est complet ; seulement les protéines affichées
+// si une valeur est saisie à la main (glucides et lipides inconnus, jamais 0 g) ; sinon le calcul partiel.
+// `partages` : répartition de l'anneau (voir `partagesRecette`).
 export function nutritionView(nutrition) {
   const per = nutrition?.perServing ?? null;
   const kcal = nutrition?.caloriesPerServing ?? null;
@@ -94,8 +98,18 @@ export function nutritionView(nutrition) {
     complete: Boolean(nutrition?.isComplete),
     missing: nutrition?.missingIngredients ?? 0,
     partialKcal: kcal === null && per && per.calories > 0 ? per.calories : null,
-    macros: per ? { proteins: per.proteins, carbs: per.carbs, fats: per.fats } : {},
+    macros: macrosAffichees(nutrition, per, proteins),
+    partages: partagesRecette(nutrition),
   };
+}
+
+function macrosAffichees(nutrition, per, proteins) {
+  if (!per) return {};
+  if (calculComplet(nutrition)) return { proteins: per.proteins, carbs: per.carbs, fats: per.fats };
+  if (nutrition.caloriesSource === null && nutrition.proteinsSource !== 'manual') {
+    return { proteins: per.proteins, carbs: per.carbs, fats: per.fats };
+  }
+  return proteins === null ? {} : { proteins };
 }
 
 // Même règle que le serveur (API.md § 5) pour montrer le calcul pendant la saisie :

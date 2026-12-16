@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import Anneau from '../ui/Anneau.jsx';
 import { bordure, racineProps } from '../../utils/selection.js';
 import CaseSelection from './CaseSelection.jsx';
-import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
+import { partagesRecette } from '../../utils/macros.js';
 import { formatMinutes, formatParts, totalMinutes } from '../../utils/recipes.js';
 import { displayNameFor } from '../../utils/names.js';
 
@@ -28,7 +28,7 @@ export default function CarteRecette({
   const nutrition = recipe.nutrition;
   const kcal = nutrition?.caloriesPerServing ?? null;
   const proteins = nutrition?.proteinsPerServing ?? null;
-  const partages = macroShares(nutrition?.perServing ?? {}) ?? proteinOnlyShares(kcal, proteins);
+  const partages = partagesRecette(nutrition);
   const total = totalMinutes(recipe);
   const Racine = selection ? 'div' : Link;
 

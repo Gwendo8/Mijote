@@ -59,7 +59,7 @@ export default function FicheRecette({ recipe, avecEtapes = false }) {
           taille={150}
           kcal={vue.kcal}
           photoUrl={recipe.photoUrl}
-          {...vue.macros}
+          partages={vue.partages}
           label={recipe.photoUrl ? `Photo de ${recipe.title}` : undefined}
         />
       </div>

@@ -4,7 +4,7 @@ import { useIsDesktop } from '../../hooks/layout/useIsDesktop.js';
 import Anneau from '../ui/Anneau.jsx';
 import { bordure, racineProps } from '../../utils/selection.js';
 import CaseSelection from './CaseSelection.jsx';
-import { macroShares, proteinOnlyShares } from '../../utils/macros.js';
+import { partagesRecette } from '../../utils/macros.js';
 import { formatNombre } from '../../utils/foods.js';
 import { displayNameFor } from '../../utils/names.js';
 import { formatParts } from '../../utils/recipes.js';
@@ -33,7 +33,7 @@ export default function RangeeAssiette({
   const nutrition = recipe.nutrition;
   const kcal = nutrition?.caloriesPerServing ?? null;
   const proteins = nutrition?.proteinsPerServing ?? null;
-  const partages = macroShares(nutrition?.perServing ?? {}) ?? proteinOnlyShares(kcal, proteins);
+  const partages = partagesRecette(nutrition);
   const aliments = recipe.ingredients ?? [];
   const visibles = aliments.slice(0, MAX_ALIMENTS);
   const reste = aliments.length - visibles.length;

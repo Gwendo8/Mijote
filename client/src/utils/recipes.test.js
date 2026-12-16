@@ -86,6 +86,33 @@ describe('nutritionView', () => {
     expect(partiel.partialKcal).toBe(188.8);
     expect(partiel.missing).toBe(1);
   });
+
+  it('sous l’anneau : seulement les protéines saisies à la main, jamais 0 g pour le reste', () => {
+    const vue = nutritionView({
+      caloriesPerServing: 620,
+      proteinsPerServing: 38,
+      caloriesSource: 'manual',
+      proteinsSource: 'manual',
+      isComplete: false,
+      perServing: { calories: 0, proteins: 0, carbs: 0, fats: 0 },
+    });
+    expect(vue.macros).toEqual({ proteins: 38 });
+    expect(vue.partages.proteins).toBeCloseTo((38 * 4 * 100) / 620);
+    expect(vue.partages.other).toBeGreaterThan(0);
+  });
+
+  it('calcul complet : les trois macros et l’anneau en couleurs', () => {
+    const vue = nutritionView({
+      caloriesPerServing: 300,
+      proteinsPerServing: 20,
+      caloriesSource: 'computed',
+      proteinsSource: 'computed',
+      isComplete: true,
+      perServing: { calories: 300, proteins: 20, carbs: 30, fats: 10 },
+    });
+    expect(vue.macros).toEqual({ proteins: 20, carbs: 30, fats: 10 });
+    expect(vue.partages.other).toBeUndefined();
+  });
 });
 
 describe('computeNutrition (même règle que le serveur)', () => {

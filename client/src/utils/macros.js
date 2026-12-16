@@ -17,6 +17,24 @@ export function proteinOnlyShares(kcal, proteins) {
   return { proteins: share, carbs: 0, fats: 0, other: 100 - share };
 }
 
+// Anneau d'une recette : la répartition complète seulement si calories et protéines viennent du calcul complet ;
+// sinon (saisie à la main, calcul incomplet) la part des protéines connues, et le reste en gris.
+// Sans ça, des ingrédients non reliés donnaient un anneau vide, ou la répartition d'un calcul partiel
+// qui contredit les valeurs saisies à la main.
+export function partagesRecette(nutrition) {
+  const kcal = nutrition?.caloriesPerServing ?? null;
+  const proteins = nutrition?.proteinsPerServing ?? null;
+  if (calculComplet(nutrition)) {
+    const shares = macroShares(nutrition.perServing ?? {});
+    if (shares) return shares;
+  }
+  return proteinOnlyShares(kcal, proteins);
+}
+
+// Calories et protéines toutes deux calculées à partir d'ingrédients tous reliés : glucides et lipides sont fiables.
+export const calculComplet = (nutrition) =>
+  nutrition?.caloriesSource === 'computed' && nutrition?.proteinsSource === 'computed';
+
 // Dégradé conique de l'anneau, du haut dans le sens des aiguilles d'une montre : protéines, glucides, lipides.
 export function ringGradient(shares) {
   const a = shares.proteins;

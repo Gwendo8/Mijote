@@ -84,7 +84,7 @@ function Contenu({ recipe }) {
         />
       ) : (
         <div className="flex justify-center">
-          <Anneau taille={120} kcal={vue.kcal} {...vue.macros} />
+          <Anneau taille={120} kcal={vue.kcal} partages={vue.partages} />
         </div>
       )}
       <h2 className="text-[24px] leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere]">
