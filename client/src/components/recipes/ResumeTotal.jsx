@@ -13,7 +13,15 @@ export function BarreTotale({ resume, libelle, pending }) {
   const manque = phraseManque(resume.manquants);
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-trait bg-surface px-4 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
-      <Anneau taille={42} kcal={resume.kcal} partages={resume.partages} centre="vide" />
+      {/* Sous 360 px, pas d'anneau : « 1 250 kcal /part » n'y tenait pas sur une ligne
+          (choix de l'utilisatrice, 2026-12-16 ; les calories restent écrites juste à côté) */}
+      <Anneau
+        taille={42}
+        kcal={resume.kcal}
+        partages={resume.partages}
+        centre="vide"
+        className="max-[360px]:hidden"
+      />
       <div className="min-w-0 flex-1 leading-tight" aria-live="polite">
         <p className="text-[20px] font-extrabold tracking-tight">
           {resume.kcal === null ? '? kcal' : `${formatNombre(resume.kcal, 0)} kcal`}
