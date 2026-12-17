@@ -1,5 +1,6 @@
 #!/bin/sh
-# Garde PROJET.md à jour (hooks ia-kit). Un seul script, trois moments :
+# Garde PROJET.md (le sommaire) et les fiches de fonctionnalites/ à jour (hooks ia-kit).
+# Un seul script, trois moments :
 #   debut  : début de conversation (hook SessionStart du plugin) → signale à Claude ce qui a changé
 #            depuis la dernière mise à jour de PROJET.md (modifications faites à la main).
 #   fin    : fin de chaque demande (hook Stop du plugin) → si du code a changé sans que PROJET.md
@@ -9,7 +10,8 @@
 #
 # Le « point de synchro » est la dernière ligne de PROJET.md (commentaire invisible) :
 #   arbre  = empreinte git de tous les fichiers du projet au moment de la dernière mise à jour ;
-#   projet = empreinte du contenu de PROJET.md à ce moment-là (pour savoir s'il a été retouché depuis).
+#   projet = empreinte de la documentation (PROJET.md, fiches, JOURNAL.md) à ce moment-là
+#            (pour savoir si elle a été retouchée depuis).
 #
 # Ne fait rien s'il n'y a pas de dépôt git, pas de PROJET.md à la racine, ou si IA_KIT_SYNC_OFF=1
 # (le claude -p lancé au commit déclencherait sinon ces mêmes hooks).
@@ -24,10 +26,12 @@ cd "$RACINE" || exit 0
 ETIQUETTE='ia-kit:synchro'
 VIDE=4b825dc642cb6eb9a060e54bf8d69288fbee4904 # arbre git vide
 
-# Fichiers sans intérêt pour la carte (node_modules, dist et .env sont déjà ignorés par .gitignore).
+# Fichiers sans intérêt pour la carte : la documentation elle-même et les verrous
+# (node_modules, dist et .env sont déjà ignorés par .gitignore).
 diff_projet() {
   git diff --name-status "$1" "$2" -- . \
-    ':(exclude)PROJET.md' ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/*.lock'
+    ':(exclude)PROJET.md' ':(exclude)JOURNAL.md' ':(exclude)fonctionnalites' \
+    ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/*.lock'
 }
 
 # Empreinte de l'état actuel des fichiers (commités ou non), via un index temporaire :
@@ -40,8 +44,15 @@ arbre_actuel() {
   rm -f "$TMP"
 }
 
+# Une fiche mise à jour compte comme une mise à jour : on prend PROJET.md (sans sa ligne de synchro),
+# JOURNAL.md et chaque fiche avec son nom.
 empreinte_projet() {
-  grep -v "$ETIQUETTE" PROJET.md | git hash-object --stdin
+  {
+    grep -v "$ETIQUETTE" PROJET.md
+    for F in JOURNAL.md fonctionnalites/*.md; do
+      [ -f "$F" ] && { echo "== $F"; cat "$F"; }
+    done
+  } | git hash-object --stdin
 }
 
 # Lit le point de synchro. Si l'arbre noté est introuvable (autre poste, dépôt recloné),
@@ -72,7 +83,7 @@ ecrire_marque() {
   rm -f "$TMP"
 }
 
-CONSIGNE="Mets à jour PROJET.md (relis-le juste avant) : les fichiers de chaque fonctionnalité concernée (carte), les statuts, et une ligne datée dans le journal. Ne touche pas à la dernière ligne ($ETIQUETTE)."
+CONSIGNE="Mets à jour la documentation (relis chaque fichier juste avant d'écrire). Fiche de chaque fonctionnalité concernée (fonctionnalites/<nom>.md ; crée-la pour une nouvelle fonctionnalité) : ses fichiers, son fonctionnement, ses décisions et pièges propres, en décrivant l'état actuel (réécris la phrase qui change au lieu d'en ajouter une datée). PROJET.md, le sommaire : l'entrée de la fonctionnalité (4 lignes au plus : titre, statut en une phrase, fichiers principaux, lien vers la fiche) si son statut ou ses fichiers principaux changent, et une ligne datée d'une phrase dans le journal (au-delà de 10 lignes, déplace les plus anciennes à la fin de JOURNAL.md). Ne touche pas à la dernière ligne de PROJET.md ($ETIQUETTE)."
 
 lire_marque
 if [ -z "$ANCIEN" ]; then
@@ -88,7 +99,7 @@ case "$MODE" in
   debut)
     # Le texte affiché ici est ajouté au contexte de Claude en début de conversation.
     if [ -n "$CHANGES" ]; then
-      echo "ia-kit : des fichiers ont changé depuis la dernière mise à jour de PROJET.md (probablement à la main, en dehors de Claude) :"
+      echo "ia-kit : des fichiers ont changé depuis la dernière mise à jour de PROJET.md et des fiches (probablement à la main, en dehors de Claude) :"
       echo "$CHANGES"
       echo "Dès ta première réponse, avant la demande de l'utilisateur : $CONSIGNE Pour un changement dont tu ne connais pas la raison, demande-la à l'utilisateur, n'invente jamais. Termine par une ligne « PROJET.md mis à jour : … »."
     fi
@@ -99,14 +110,30 @@ case "$MODE" in
     ;;
   fin)
     [ -z "$CHANGES" ] && exit 0
-    # Claude a déjà été relancé une fois pour cette demande, ou PROJET.md a été retouché : on avance la synchro.
-    if [ -n "$PROJET_RETOUCHE" ] || grep -Eq '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+    ENTREE=$(cat)
+    # Ne garder que les fichiers touchés par cette conversation : ceux d'une autre conversation
+    # ouverte sur le même dépôt la regardent, elle. Fichiers touchés = chemin donné à Edit, Write,
+    # MultiEdit ou NotebookEdit, ou cité dans une commande Bash. Sans jq ni journal : tout est gardé.
+    JOURNAL=$(printf '%s' "$ENTREE" | sed -n 's/.*"transcript_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+    if command -v jq >/dev/null 2>&1 && [ -f "$JOURNAL" ]; then
+      TOUCHES=$(jq -r 'select(.type=="assistant") | .message.content[]? | select(.type=="tool_use")
+        | if (.name|test("^(Edit|Write|MultiEdit|NotebookEdit)$")) then (.input.file_path // .input.notebook_path // empty)
+          elif .name=="Bash" then .input.command else empty end' "$JOURNAL" 2>/dev/null)
+      CHANGES=$(printf '%s\n' "$CHANGES" | while IFS="$(printf '\t')" read -r ETAT CHEMIN AUTRE; do
+        [ -z "$CHEMIN" ] && continue
+        printf '%s\n' "$TOUCHES" | grep -qF -e "$CHEMIN" -e "${AUTRE:-$CHEMIN}" && printf '%s\t%s\n' "$ETAT" "$CHEMIN"
+      done)
+      # Rien de cette conversation : on ne dit rien et on n'avance pas la synchro (l'autre conversation s'en charge).
+      [ -z "$CHANGES" ] && exit 0
+    fi
+    # Claude a déjà été relancé une fois pour cette demande, ou la documentation a été retouchée : on avance la synchro.
+    if [ -n "$PROJET_RETOUCHE" ] || printf '%s' "$ENTREE" | grep -Eq '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
       ecrire_marque
       exit 0
     fi
     # Code 2 : Claude ne s'arrête pas et reçoit ce message.
     {
-      echo "ia-kit : des fichiers du projet ont changé mais PROJET.md n'a pas suivi :"
+      echo "ia-kit : des fichiers du projet ont changé mais ni PROJET.md ni les fiches n'ont suivi :"
       echo "$CHANGES"
       echo "$CONSIGNE Pour ce que tu as fait toi-même, la raison est la demande de l'utilisateur : résume-la. Pour un changement dont tu ne connais pas la raison (modification manuelle), demande-la à l'utilisateur, n'invente jamais. Termine par une ligne « PROJET.md mis à jour : … »."
     } >&2
@@ -121,7 +148,7 @@ case "$MODE" in
       fi
       echo "pre-commit : mise à jour de PROJET.md par Claude…"
       AVANT=$(empreinte_projet)
-      IA_KIT_SYNC_OFF=1 claude -p "Ces fichiers ont changé depuis la dernière mise à jour de PROJET.md : $CHANGES
+      IA_KIT_SYNC_OFF=1 claude -p "Ces fichiers ont changé depuis la dernière mise à jour de PROJET.md et des fiches : $CHANGES
 $CONSIGNE Tu ne peux pas poser de question : pour un changement dont tu ne connais pas la raison, écris « ❓ à demander » à la place de la raison, elle sera demandée à l'utilisateur à la prochaine conversation. Ne modifie aucun autre fichier." \
         --permission-mode acceptEdits --allowedTools Read Edit Glob Grep </dev/null >/dev/null
       if [ "$(empreinte_projet)" = "$AVANT" ]; then
@@ -129,11 +156,12 @@ $CONSIGNE Tu ne peux pas poser de question : pour un changement dont tu ne conna
         echo "Réessaie, ou mets PROJET.md à jour toi-même. (Si c'est voulu : git commit --no-verify)"
         exit 1
       fi
-      echo "pre-commit : PROJET.md mis à jour et ajouté au commit."
+      echo "pre-commit : PROJET.md et les fiches mis à jour et ajoutés au commit."
     fi
     if [ -n "$CHANGES" ] || [ -n "$PROJET_RETOUCHE" ]; then
       ecrire_marque
       git add PROJET.md
+      for F in JOURNAL.md fonctionnalites; do [ -e "$F" ] && git add "$F"; done
     fi
     exit 0
     ;;
