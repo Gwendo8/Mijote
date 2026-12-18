@@ -26,10 +26,10 @@ import { basePath, peutSupprimer, PORTEES } from '../../utils/recipes.js';
 // Liste des recettes : recherche (titre et ingrédients, sans accents), étiquettes, filtres.
 // Tout vit dans l'adresse (?q=&t=2,4&s=mine&cal=500&prot=20&v=12) : le retour depuis une fiche retrouve la liste telle quelle.
 // Téléphone : toucher une étiquette ouvre la fiche (/recettes/:id). PC : un clic ouvre l'aperçu à droite (?v=12),
-// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25). À partir de 1 440 px, l'aperçu est posé à côté
-// de la liste et, sans clic, la première de la liste y est affichée par défaut. La croix (ou Échap) ferme
-// l'aperçu, par défaut ou choisi, jusqu'au prochain clic (?v=0, demande de l'utilisatrice du 2026-12-08). Entre 1 024 et 1 440 px, l'aperçu ne s'ouvre qu'au clic, par-dessus
-// la liste (voir useApercuACote).
+// qui mène à la fiche complète (choix de l'utilisatrice, 2026-11-25). L'aperçu s'ouvre seulement au clic : la page
+// s'ouvre sur la liste seule (demande de l'utilisatrice du 2026-12-18, maintenant que des fiches de base sont
+// en ligne). À partir de 1 440 px, il est posé à côté de la liste ; entre 1 024 et 1 440 px, par-dessus
+// (voir useApercuACote). La croix (ou Échap) le ferme.
 // Mode « importer » (/recettes/importer) : une fenêtre sur PC, un écran sur téléphone.
 // « Sélectionner » (2026-12-16) : des cases sur les fiches qu'on a le droit de supprimer (les siennes ; toutes
 // celles qu'il voit pour l'admin), puis une barre en bas pour les supprimer d'un coup.
@@ -57,8 +57,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   // Mode « Sélectionner » : null quand il est fermé, sinon les identifiants cochés
   const [coches, setCoches] = useState(null);
   const vu = Number(params.get('v'));
-  const choisiId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
-  const ferme = params.get('v') === '0';
+  const apercuId = isDesktop && Number.isInteger(vu) && vu > 0 ? vu : null;
 
   const update = (next) => {
     const merged = {
@@ -67,7 +66,7 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
       s: scope,
       cal: maxCalories,
       prot: minProteins,
-      v: choisiId ?? (ferme ? '0' : ''),
+      v: apercuId ?? '',
       ...next,
     };
     const clean = {};
@@ -89,11 +88,6 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
     maxCalories: Number(maxCalories) > 0 ? maxCalories : undefined,
     minProteins: Number(minProteins) > 0 ? minProteins : undefined,
   });
-  // PC : sans choix dans l'adresse, l'aperçu montre la première de la liste affichée (déduite, jamais écrite
-  // dans l'adresse), sauf si la croix l'a fermé (?v=0).
-  const premiereId = search.loading || search.error ? null : (search.items[0]?.id ?? null);
-  const parDefaut = aCote && mode === 'liste' && !choisiId && !ferme && premiereId;
-  const apercuId = choisiId ?? (parDefaut ? premiereId : null);
   const possibles =
     search.loading || search.error ? [] : search.items.filter((r) => peutSupprimer(r, user));
   const choisies = coches ? possibles.filter((r) => coches.has(r.id)) : [];
@@ -149,9 +143,8 @@ export default function RecettesPage({ mode = 'liste', kind = 'recipe' }) {
   const fermerApercu = useCallback(() => {
     setParams(
       (current) => {
-        // ?v=0 : aperçu fermé ; il le reste (filtres, recherche) jusqu'au prochain clic
         const next = new URLSearchParams(current);
-        next.set('v', '0');
+        next.delete('v');
         return next;
       },
       { replace: true, state: location.state },

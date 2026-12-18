@@ -498,21 +498,24 @@ describe('Recettes, clic sur PC', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('sans clic, affiche la première recette en aperçu (sans ?v= dans l’adresse), que la croix ferme', async () => {
+  it('sans clic, n’ouvre aucun aperçu ; la croix ferme celui qu’on a choisi', async () => {
     mockApi({
       ...base,
       'GET /recipes?kind=recipe&scope=all&limit=50': page([
         short(12, 'Shakshuka'),
         short(13, 'Tarte'),
       ]),
-      'GET /recipes/12': { body: detail() },
+      'GET /recipes/13': { body: detail({ id: 13, title: 'Tarte' }) },
     });
     const { router } = renderApp('/recettes');
+    await screen.findByRole('link', { name: /Shakshuka/ });
+    expect(
+      screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: /Tarte/ }));
     const apercu = await screen.findByRole('complementary', { name: 'Aperçu de la recette' });
-    expect(await within(apercu).findByRole('heading', { name: 'Shakshuka' })).toBeInTheDocument();
-    expect(router.state.location.search).toBe('');
     await userEvent.click(within(apercu).getByRole('button', { name: 'Fermer l’aperçu' }));
-    expect(router.state.location.search).toBe('?v=0');
+    expect(router.state.location.search).toBe('');
     expect(
       screen.queryByRole('complementary', { name: 'Aperçu de la recette' }),
     ).not.toBeInTheDocument();
