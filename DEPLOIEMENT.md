@@ -140,6 +140,14 @@ docker compose exec api npm run demo:fill -- ton@email.fr
 docker compose exec api npm run demo:fill -- ton@email.fr --retirer   # pour tout enlever
 ```
 
+Recettes et assiettes de base (local, dev **et prod**, après Ciqual) : compte « Mijote » (connexion impossible) et 14 fiches publiques (8 recettes, 6 assiettes). Le script vérifie d'abord que tous les aliments Ciqual existent et n'écrit rien s'il en manque un. Il pose les étiquettes qui existent déjà dans l'admin (Plat, Petit-déj, Dessert, Collation, Végé, Rapide, Batch cooking, Riche en protéines, Léger) et liste les autres : les créer avant pour qu'elles soient posées. Relancer n'écrit rien en double.
+
+```bash
+cd /opt/mijote
+docker compose exec api npm run base:fill
+docker compose exec api npm run base:fill -- --retirer   # pour tout enlever (fiches et compte « Mijote »)
+```
+
 Le message « .env not found » est normal : sous Docker, les réglages arrivent par `/srv/mijote/.env`, pas par un fichier dans le conteneur.
 
 Fait en dev le 2026-12-04 : compte admin créé (connexion essayée par l'utilisatrice), Ciqual en base (3 484 aliments ; le second passage de l'import les a trouvés tous « inchangés »).

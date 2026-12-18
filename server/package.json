@@ -19,7 +19,8 @@
     "measures:extract": "node scripts/measures-extract.js",
     "ciqual:import": "node --env-file-if-exists=.env scripts/ciqual-import.js",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "demo:fill": "node --env-file-if-exists=.env scripts/demo-data.js"
+    "demo:fill": "node --env-file-if-exists=.env scripts/demo-data.js",
+    "base:fill": "node --env-file-if-exists=.env scripts/base-data.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
