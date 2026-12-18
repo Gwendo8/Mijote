@@ -1,16 +1,19 @@
 // Recettes et assiettes de base, visibles par tout le monde, publiées par le compte « Mijote ».
 // Marche en local, en dev et en prod (ce sont de vraies données, pas une démo).
-// Usage : npm run base:fill              (ajoute ce qui manque, sans rien écrire en double)
-//         npm run base:fill -- --retirer (enlève les fiches du compte « Mijote » et le compte)
+// Usage : npm run base:fill                     (ajoute ce qui manque, sans rien écrire en double)
+//         npm run base:fill -- --mettre-a-jour  (ajoute ce qui manque et réécrit les fiches existantes
+//                                                d'après ce script, en gardant leur identifiant :
+//                                                planning et copies restent reliés)
+//         npm run base:fill -- --retirer        (enlève les fiches du compte « Mijote » et le compte)
 // Le compte « Mijote » ne peut pas se connecter (adresse en .invalid, mot de passe aléatoire jamais affiché).
 // Avant d'écrire quoi que ce soit, le script vérifie que tous les aliments Ciqual existent :
 // s'il en manque un, il s'arrête sans rien ajouter (des calories fausses seraient pires que rien).
 // Les étiquettes ne sont pas créées : celles qui existent déjà (gérées dans l'admin) sont posées,
-// les autres sont signalées.
+// les autres sont signalées (les créer dans l'admin, puis relancer avec --mettre-a-jour).
 import { randomBytes } from 'node:crypto';
 import { Food, Recipe, Tag, User, sequelize } from '../src/models/index.js';
 import * as mealSlotsRepository from '../src/repositories/meal-slots.repository.js';
-import { createRecipeBody } from '../src/schemas/recipes.schema.js';
+import { createRecipeBody, updateRecipeBody } from '../src/schemas/recipes.schema.js';
 import * as recipes from '../src/services/recipes.service.js';
 import { hashPassword } from '../src/utils/password.js';
 
@@ -352,7 +355,33 @@ async function loadTags() {
   return { ids, missing: names.filter((name) => !ids.has(name)) };
 }
 
-async function fill() {
+// Contenu d'une fiche du script, au format de l'API (sans le type, qui ne change pas)
+const contentOf = (recipe, foods, tags) => ({
+  title: recipe.title,
+  description: recipe.description ?? null,
+  instructions: recipe.steps?.join('\n') ?? null,
+  servings: recipe.servings,
+  piecesPerServing: recipe.pieces?.[0] ?? null,
+  pieceName: recipe.pieces?.[1] ?? null,
+  prepTimeMinutes: recipe.prep ?? null,
+  cookTimeMinutes: recipe.cook ?? null,
+  visibility: 'public',
+  sharedWith: [],
+  tagIds: recipe.tags.filter((name) => tags.ids.has(name)).map((name) => tags.ids.get(name)),
+  ingredients: recipe.ingredients.map((line) => ({
+    label: line.label,
+    foodId: line.food ? foods.byName.get(line.food).id : null,
+    grams: line.food ? line.grams : null,
+    isNegligible: line.negligible,
+  })),
+});
+
+const describe = (r) => {
+  const { caloriesPerServing: kcal, proteinsPerServing: prot, isComplete } = r.nutrition;
+  return `  - ${r.kind === 'idea' ? 'Assiette' : 'Recette '} ${r.title} : ${kcal == null ? '?' : Math.round(kcal)} kcal, ${prot == null ? '?' : Math.round(prot)} g de protéines par part${isComplete ? '' : ' (calcul incomplet)'}`;
+};
+
+async function fill({ updateExisting }) {
   const foods = await loadFoods();
   if (foods.missing.length > 0) {
     throw new Error(
@@ -363,48 +392,33 @@ async function fill() {
   const mijote = await ensureMijote();
 
   const created = [];
+  const updated = [];
   for (const recipe of RECIPES) {
     const existing = await Recipe.findOne({
       where: { ownerId: mijote.id, kind: recipe.kind, title: recipe.title },
     });
-    if (existing) continue;
-    const body = createRecipeBody.parse({
-      kind: recipe.kind,
-      title: recipe.title,
-      description: recipe.description ?? null,
-      instructions: recipe.steps?.join('\n') ?? null,
-      servings: recipe.servings,
-      piecesPerServing: recipe.pieces?.[0] ?? null,
-      pieceName: recipe.pieces?.[1] ?? null,
-      prepTimeMinutes: recipe.prep ?? null,
-      cookTimeMinutes: recipe.cook ?? null,
-      visibility: 'public',
-      sharedWith: [],
-      tagIds: recipe.tags.filter((name) => tags.ids.has(name)).map((name) => tags.ids.get(name)),
-      ingredients: recipe.ingredients.map((line) => ({
-        label: line.label,
-        foodId: line.food ? foods.byName.get(line.food).id : null,
-        grams: line.food ? line.grams : null,
-        isNegligible: line.negligible,
-      })),
-    });
-    const saved = await recipes.create(mijote.id, body);
-    created.push(saved);
+    if (existing && !updateExisting) continue;
+    if (existing) {
+      const body = updateRecipeBody.parse(contentOf(recipe, foods, tags));
+      updated.push(await recipes.update(mijote.id, existing.id, body));
+    } else {
+      const body = createRecipeBody.parse({ kind: recipe.kind, ...contentOf(recipe, foods, tags) });
+      created.push(await recipes.create(mijote.id, body));
+    }
   }
 
   console.log(`Compte « Mijote » : ${MIJOTE.email}`);
   console.log(
-    `Fiches créées : ${created.length} (sur ${RECIPES.length}, les autres existaient déjà)`,
+    updateExisting
+      ? `Fiches créées : ${created.length}, mises à jour : ${updated.length} (sur ${RECIPES.length})`
+      : `Fiches créées : ${created.length} (sur ${RECIPES.length}, les autres existaient déjà)`,
   );
-  for (const r of created) {
-    const { caloriesPerServing: kcal, proteinsPerServing: prot, isComplete } = r.nutrition;
-    console.log(
-      `  - ${r.kind === 'idea' ? 'Assiette' : 'Recette '} ${r.title} : ${kcal == null ? '?' : Math.round(kcal)} kcal, ${prot == null ? '?' : Math.round(prot)} g de protéines par part${isComplete ? '' : ' (calcul incomplet)'}`,
-    );
-  }
+  for (const r of created) console.log(describe(r));
+  if (updated.length > 0) console.log('Mises à jour :');
+  for (const r of updated) console.log(describe(r));
   if (tags.missing.length > 0) {
     console.log(
-      `⚠ Étiquettes absentes, non posées (à créer dans l'admin, puis à ajouter aux fiches) : ${tags.missing.join(', ')}`,
+      `⚠ Étiquettes absentes, non posées (à créer dans l'admin, puis relancer avec -- --mettre-a-jour) : ${tags.missing.join(', ')}`,
     );
   }
 }
@@ -421,14 +435,14 @@ async function remove() {
 }
 
 const [, , option] = process.argv;
-if (option && option !== '--retirer') {
-  console.error('Usage : npm run base:fill [-- --retirer]');
+if (option && option !== '--retirer' && option !== '--mettre-a-jour') {
+  console.error('Usage : npm run base:fill [-- --mettre-a-jour | -- --retirer]');
   process.exit(1);
 }
 
 try {
   if (option === '--retirer') await remove();
-  else await fill();
+  else await fill({ updateExisting: option === '--mettre-a-jour' });
 } catch (error) {
   console.error(`✖ ${error.message}`);
   process.exitCode = 1;

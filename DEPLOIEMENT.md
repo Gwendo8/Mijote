@@ -140,11 +140,12 @@ docker compose exec api npm run demo:fill -- ton@email.fr
 docker compose exec api npm run demo:fill -- ton@email.fr --retirer   # pour tout enlever
 ```
 
-Recettes et assiettes de base (local, dev **et prod**, après Ciqual) : compte « Mijote » (connexion impossible) et 14 fiches publiques (8 recettes, 6 assiettes). Le script vérifie d'abord que tous les aliments Ciqual existent et n'écrit rien s'il en manque un. Il pose les étiquettes qui existent déjà dans l'admin (Plat, Petit-déj, Dessert, Collation, Végé, Rapide, Batch cooking, Riche en protéines, Léger) et liste les autres : les créer avant pour qu'elles soient posées. Relancer n'écrit rien en double.
+Recettes et assiettes de base (local, dev **et prod**, après Ciqual) : compte « Mijote » (connexion impossible) et 14 fiches publiques (8 recettes, 6 assiettes). Le script vérifie d'abord que tous les aliments Ciqual existent et n'écrit rien s'il en manque un. Il pose les étiquettes qui existent déjà dans l'admin (Plat, Petit-déj, Dessert, Collation, Végé, Rapide, Batch cooking, Riche en protéines, Léger) et liste les autres : les créer avant pour qu'elles soient posées. Relancer n'écrit rien en double. Après une correction du script (mise en ligne d'abord), `--mettre-a-jour` réécrit les fiches existantes en gardant leur identifiant : le planning et les copies restent reliés. À préférer à `--retirer` puis relance, qui recrée les fiches avec de nouveaux identifiants (les cases du planning redeviennent du texte).
 
 ```bash
 cd /opt/mijote
 docker compose exec api npm run base:fill
+docker compose exec api npm run base:fill -- --mettre-a-jour   # après une correction du script
 docker compose exec api npm run base:fill -- --retirer   # pour tout enlever (fiches et compte « Mijote »)
 ```
 
