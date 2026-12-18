@@ -4,12 +4,14 @@ import { CircleAlert, Eye, EyeOff, Lock } from 'lucide-react';
 // Champ de saisie : libellé au-dessus, aide et message d'erreur dessous.
 // `icone` : petite icône à gauche. Un champ mot de passe a un œil pour afficher le texte.
 // `readOnly` : fond gris et cadenas (valeur imposée, comme l'e-mail d'une invitation).
+// `labelCache` : libellé lu seulement par les lecteurs d'écran (quand une légende commune le dit déjà à l'écran).
 // Le message d'erreur dit quoi faire ; il est lu par les lecteurs d'écran (aria-describedby).
 export default function Champ({
   label,
   error,
   help,
   icone: Icone,
+  labelCache = false,
   className = '',
   type = 'text',
   ...inputProps
@@ -24,7 +26,7 @@ export default function Champ({
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-ui font-semibold">
+      <label htmlFor={id} className={labelCache ? 'sr-only' : 'mb-1.5 block text-ui font-semibold'}>
         {label}
       </label>
       <div className="relative">

@@ -27,6 +27,18 @@ export const introuvable = (kind) =>
 
 export const formatParts = (servings) => `${servings} ${servings > 1 ? 'parts' : 'part'}`;
 
+// « 1 part = 3 pancakes » pour une recette qui se compte à la pièce ; null sinon (rien à afficher).
+export const formatPieces = (recipe) =>
+  recipe?.piecesPerServing && recipe.pieceName
+    ? `1 part = ${formatNombre(recipe.piecesPerServing)} ${recipe.pieceName}`
+    : null;
+
+// Nombre de personnes saisi à l'import (« 12 pancakes, ça fait combien de personnes ? ») : entier de 1 à 100, sinon null
+export function personnesValides(texte) {
+  const n = parseDecimal(texte);
+  return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null;
+}
+
 // Sous le titre d'une étiquette : « 35 min, 2 parts » (+ « , de Léa » pour la recette d'une autre personne).
 export function detailEtiquette(recipe, auteur) {
   const total = totalMinutes(recipe);
@@ -197,6 +209,8 @@ export function recipeToBody(recipe, changes = {}) {
     description: recipe.description ?? null,
     instructions: recipe.instructions ?? null,
     servings: recipe.servings,
+    piecesPerServing: recipe.piecesPerServing ?? null,
+    pieceName: recipe.pieceName ?? null,
     prepTimeMinutes: recipe.prepTimeMinutes ?? null,
     cookTimeMinutes: recipe.cookTimeMinutes ?? null,
     sourceUrl: recipe.sourceUrl ?? null,

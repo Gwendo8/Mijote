@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { Link } from 'react-router';
 import { useRecipe } from '../../hooks/recipes/useRecipe.js';
 import { formatNombre } from '../../utils/foods.js';
-import { basePath, introuvable, nutritionView } from '../../utils/recipes.js';
+import { basePath, formatPieces, introuvable, nutritionView } from '../../utils/recipes.js';
 import Anneau from '../ui/Anneau.jsx';
 import Bouton from '../ui/Bouton.jsx';
 import Chargement from '../ui/Chargement.jsx';
@@ -102,6 +102,7 @@ function Contenu({ recipe }) {
         />
         <Chiffre valeur={recipe.servings} libelle={recipe.servings > 1 ? 'parts' : 'part'} />
       </div>
+      {formatPieces(recipe) && <p className="-mt-2 text-ui text-encre-2">{formatPieces(recipe)}</p>}
       <div>
         <h3 className="mb-1 text-ui font-bold text-encre-2">
           {idee ? 'Dans l’assiette' : 'Ingrédients'}

@@ -8,8 +8,10 @@ import {
   splitSteps,
   totalMinutes,
   formatParts,
+  personnesValides,
 } from '../../utils/recipes.js';
 import Bouton from '../ui/Bouton.jsx';
+import QuestionPersonnes from './QuestionPersonnes.jsx';
 import Champ from '../ui/Champ.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
 import Anneau from '../ui/Anneau.jsx';
@@ -23,6 +25,8 @@ export default function FormulaireImport({ onUse, onManual, plat = false }) {
   const [error, setError] = useState('');
   const [draft, setDraft] = useState(null);
   const [failedUrl, setFailedUrl] = useState('');
+  const [personnes, setPersonnes] = useState('');
+  const [personnesErreur, setPersonnesErreur] = useState('');
   const read = useImportRecipe();
 
   async function submit(event) {
@@ -31,10 +35,26 @@ export default function FormulaireImport({ onUse, onManual, plat = false }) {
     setError(message);
     setDraft(null);
     setFailedUrl('');
+    setPersonnes('');
+    setPersonnesErreur('');
     if (message) return;
     const result = await read.run(url.trim());
     if (result.ok) setDraft(result.data);
     else if (result.error?.status === 422) setFailedUrl(url.trim());
+  }
+
+  // « 12 pancakes » : le nombre de personnes donne les parts, et chaque part reçoit sa part des pièces
+  function use() {
+    const pieces = draft.yieldPieces;
+    if (!pieces) return onUse(draft);
+    const n = personnesValides(personnes);
+    if (!n) return setPersonnesErreur('Indique un nombre de personnes, de 1 à 100');
+    onUse({
+      ...draft,
+      servings: n,
+      piecesPerServing: Math.round((pieces.count / n) * 100) / 100,
+      pieceName: pieces.name,
+    });
   }
 
   const etapes = draft ? splitSteps(draft.instructions).length : 0;
@@ -90,7 +110,12 @@ export default function FormulaireImport({ onUse, onManual, plat = false }) {
             <div className="min-w-0">
               <p className="text-lecture font-extrabold [overflow-wrap:anywhere]">{draft.title}</p>
               <p className="text-libelle text-encre-2">
-                {[temps > 0 ? formatMinutes(temps) : null, formatParts(draft.servings)]
+                {[
+                  temps > 0 ? formatMinutes(temps) : null,
+                  draft.yieldPieces
+                    ? `${draft.yieldPieces.count} ${draft.yieldPieces.name}`
+                    : formatParts(draft.servings),
+                ]
                   .filter(Boolean)
                   .join(', ')}
               </p>
@@ -104,7 +129,18 @@ export default function FormulaireImport({ onUse, onManual, plat = false }) {
             Les ingrédients ne sont pas reliés à un aliment : relie-les avant d’enregistrer pour
             avoir les calories.
           </p>
-          <Bouton className="w-full" onClick={() => onUse(draft)}>
+          {draft.yieldPieces && (
+            <QuestionPersonnes
+              pieces={draft.yieldPieces}
+              valeur={personnes}
+              onChange={(texte) => {
+                setPersonnes(texte);
+                setPersonnesErreur('');
+              }}
+              error={personnesErreur}
+            />
+          )}
+          <Bouton className="w-full" onClick={use}>
             Vérifier et enregistrer
           </Bouton>
         </Bloc>

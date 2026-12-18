@@ -4,7 +4,7 @@ import Anneau from '../ui/Anneau.jsx';
 import { bordure, racineProps } from '../../utils/selection.js';
 import CaseSelection from './CaseSelection.jsx';
 import { partagesRecette } from '../../utils/macros.js';
-import { formatMinutes, formatParts, totalMinutes } from '../../utils/recipes.js';
+import { formatMinutes, formatParts, formatPieces, totalMinutes } from '../../utils/recipes.js';
 import { displayNameFor } from '../../utils/names.js';
 
 // Une recette dans la liste : carte blanche centrée (anneau avec photo, titre, calories par part,
@@ -69,6 +69,9 @@ export default function CarteRecette({
                 kcal/part
               </small>
             </p>
+            {formatPieces(recipe) && (
+              <p className="text-[12.5px] text-encre-2">{formatPieces(recipe)}</p>
+            )}
             {proteins !== null && (
               <p className="text-[12.5px] font-semibold text-prot-texte">
                 {Math.round(proteins)} g prot.

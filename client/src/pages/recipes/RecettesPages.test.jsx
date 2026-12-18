@@ -221,6 +221,15 @@ describe('Recettes, fiche', () => {
     expect(screen.getByText(/1 ingrédient n’est pas relié/)).toBeInTheDocument();
   });
 
+  it('recette comptée à la pièce : « 1 part = 3 pancakes » sous le total par part', async () => {
+    mockApi({
+      ...base,
+      'GET /recipes/12': { body: detail({ piecesPerServing: 3, pieceName: 'pancakes' }) },
+    });
+    renderApp('/recettes/12');
+    expect(await screen.findByText('1 part = 3 pancakes')).toBeInTheDocument();
+  });
+
   it('recette d’une autre personne : « Copier chez moi » à la place de modifier', async () => {
     const fetchMock = mockApi({
       ...base,
@@ -423,6 +432,61 @@ describe('Recettes, création', () => {
     const body = sentBody(fetchMock, 'POST /recipes');
     expect(body.photoUrl).toBe('https://site.fr/photo.jpg');
     expect(body.sourceUrl).toBe('https://site.fr/r');
+  });
+
+  it('« une part, c’est… 3 pancakes » : envoyé avec la recette, et les deux cases vont ensemble', async () => {
+    const fetchMock = mockApi({
+      ...base,
+      'POST /recipes': { status: 201, body: detail() },
+      'GET /recipes/12': { body: detail() },
+    });
+    renderApp('/recettes/nouveau');
+    await userEvent.type(await screen.findByLabelText('Titre'), 'Pancakes');
+    await userEvent.type(screen.getByLabelText('Ingrédient 1'), '250 g de farine');
+    await userEvent.type(screen.getByLabelText('Combien dans une part'), '3');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer la recette' }).at(-1));
+    expect(
+      await screen.findByText('Écris ce que tu comptes (pancakes, cookies…)'),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Ce que tu comptes'), 'pancakes');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Enregistrer la recette' }).at(-1));
+    await screen.findByText('Recette enregistrée.');
+    expect(sentBody(fetchMock, 'POST /recipes')).toMatchObject({
+      piecesPerServing: 3,
+      pieceName: 'pancakes',
+    });
+  });
+
+  it('import « 12 pancakes » : demande le nombre de personnes, puis remplit les parts et les pièces', async () => {
+    const draft = {
+      title: 'Pancakes',
+      description: null,
+      instructions: 'a',
+      servings: 12,
+      yieldPieces: { count: 12, name: 'pancakes' },
+      prepTimeMinutes: 10,
+      cookTimeMinutes: 15,
+      sourceUrl: 'https://site.fr/p',
+      imageUrl: null,
+      ingredients: [{ label: '250 g de farine' }],
+    };
+    mockApi({ ...base, 'POST /recipes/import': { body: draft } });
+    renderApp('/recettes/importer');
+    await userEvent.type(await screen.findByLabelText('Lien de la recette'), 'https://site.fr/p');
+    await userEvent.click(screen.getByRole('button', { name: 'Lire la recette' }));
+    const question = await screen.findByLabelText(
+      'Le site dit 12 pancakes. Ça fait combien de personnes ?',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Vérifier et enregistrer' }));
+    expect(
+      await screen.findByText('Indique un nombre de personnes, de 1 à 100'),
+    ).toBeInTheDocument();
+    await userEvent.type(question, '4');
+    expect(screen.getByText('1 part = 3 pancakes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Vérifier et enregistrer' }));
+    expect(await screen.findByLabelText('Parts')).toHaveValue('4');
+    expect(screen.getByLabelText('Combien dans une part')).toHaveValue('3');
+    expect(screen.getByLabelText('Ce que tu comptes')).toHaveValue('pancakes');
   });
 
   it('page sans fiche lisible (TikTok) : propose de créer à la main en gardant le lien', async () => {

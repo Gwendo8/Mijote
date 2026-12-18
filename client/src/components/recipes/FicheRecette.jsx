@@ -5,6 +5,7 @@ import { formatNombre, sourceLabel } from '../../utils/foods.js';
 import {
   detailTemps,
   formatParts,
+  formatPieces,
   nutritionView,
   scaleGrams,
   scaleLabel,
@@ -109,6 +110,7 @@ export default function FicheRecette({ recipe, avecEtapes = false }) {
         kcal={vue.kcal}
         partialKcal={vue.partialKcal}
         proteins={vue.proteins}
+        pieces={formatPieces(recipe)}
       >
         {vue.kcal === null && vue.missing > 0 && (
           <p className="mt-2 font-text text-ui text-encre-2">

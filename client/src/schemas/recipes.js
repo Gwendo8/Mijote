@@ -62,6 +62,17 @@ export const recipeFormSchema = z
       .int({ error: 'Le nombre de parts doit être un nombre entier' })
       .min(1, { error: 'Il faut au moins 1 part' })
       .max(100, { error: 'Pas plus de 100 parts' }),
+    // « Une part, c'est… 3 pancakes » : facultatif, les deux ensemble (comme l'API)
+    piecesPerServing: z
+      .number({ error: 'Le nombre doit être un nombre' })
+      .positive({ error: 'Le nombre doit être supérieur à 0' })
+      .max(1000, { error: 'Le nombre est trop élevé' })
+      .nullable(),
+    pieceName: z
+      .string()
+      .trim()
+      .max(40, { error: 'Pas plus de 40 caractères' })
+      .transform((v) => v || null),
     prepTimeMinutes: minutes('Le temps de préparation'),
     cookTimeMinutes: minutes('Le temps de cuisson'),
     sourceUrl: httpUrl.or(z.literal('')),
@@ -80,6 +91,20 @@ export const recipeFormSchema = z
     ingredients: z.array(ingredient).max(200, { error: 'Pas plus de 200 ingrédients' }),
   })
   .superRefine((body, ctx) => {
+    if (body.piecesPerServing !== null && !body.pieceName) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pieceName'],
+        message: 'Écris ce que tu comptes (pancakes, cookies…)',
+      });
+    }
+    if (body.piecesPerServing === null && body.pieceName) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['piecesPerServing'],
+        message: 'Combien dans une part ?',
+      });
+    }
     if (body.visibility === 'shared' && body.sharedWith.length === 0) {
       ctx.addIssue({
         code: 'custom',
@@ -106,6 +131,8 @@ export function recipeFormValues(fields, ingredients) {
     description: fields.description ?? '',
     instructions: fields.instructions ?? '',
     servings: parseDecimal(fields.servings) ?? Number.NaN,
+    piecesPerServing: optionalNumber(fields.piecesPerServing),
+    pieceName: fields.pieceName ?? '',
     prepTimeMinutes: optionalNumber(fields.prepTimeMinutes),
     cookTimeMinutes: optionalNumber(fields.cookTimeMinutes),
     sourceUrl: fields.sourceUrl ?? '',

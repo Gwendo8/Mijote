@@ -28,6 +28,7 @@ import ChoixEtiquettes from './ChoixEtiquettes.jsx';
 import CorrectionALaMain from './CorrectionALaMain.jsx';
 import { FORM_ID } from './formId.js';
 import LignesIngredients from './LignesIngredients.jsx';
+import ChampPieces from './ChampPieces.jsx';
 import PartageReplie from './PartageReplie.jsx';
 import PartieFormulaire from './PartieFormulaire.jsx';
 import { BarreTotale, CarteTotale } from './ResumeTotal.jsx';
@@ -64,6 +65,8 @@ function initialState({ initial, draft, sourceUrl, idee }) {
       title: source.title ?? '',
       description: source.description ?? '',
       servings: String(source.servings ?? 1),
+      piecesPerServing: toFieldText(source.piecesPerServing),
+      pieceName: source.pieceName ?? '',
       prepTimeMinutes: toFieldText(source.prepTimeMinutes),
       cookTimeMinutes: toFieldText(source.cookTimeMinutes),
       sourceUrl: source.sourceUrl ?? sourceUrl ?? '',
@@ -239,6 +242,8 @@ export default function FormulaireRecette({
       description: data.description || null,
       instructions: idee ? null : data.instructions || null,
       servings: data.servings,
+      piecesPerServing: idee ? null : data.piecesPerServing,
+      pieceName: idee ? null : data.pieceName,
       prepTimeMinutes: idee ? null : data.prepTimeMinutes,
       cookTimeMinutes: idee ? null : data.cookTimeMinutes,
       sourceUrl: data.sourceUrl || null,
@@ -347,6 +352,16 @@ export default function FormulaireRecette({
               {!idee && nombre('prepTimeMinutes', 'Prépa.', { placeholder: 'min' })}
               {!idee && nombre('cookTimeMinutes', 'Cuisson', { placeholder: 'min' })}
             </div>
+            {!idee && (
+              <ChampPieces
+                nombre={fields.piecesPerServing}
+                nom={fields.pieceName}
+                onNombre={change('piecesPerServing')}
+                onNom={change('pieceName')}
+                erreurNombre={shown.piecesPerServing}
+                erreurNom={shown.pieceName}
+              />
+            )}
             {detailsOpen ? (
               <div className="space-y-3">
                 <ChampTexteLong

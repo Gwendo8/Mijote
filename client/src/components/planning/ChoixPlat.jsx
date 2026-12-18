@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { useRecipes } from '../../hooks/recipes/useRecipes.js';
 import { partagesRecette } from '../../utils/macros.js';
 import { displayNameFor } from '../../utils/names.js';
+import { formatPieces } from '../../utils/recipes.js';
 import Chargement from '../ui/Chargement.jsx';
 import MessageErreur from '../ui/MessageErreur.jsx';
 import Anneau from '../ui/Anneau.jsx';
@@ -84,6 +85,11 @@ export default function ChoixPlat({ kind, selectedId, onSelect, userId }) {
                       {kcal === null ? 'kcal à compléter' : `${Math.round(kcal)} kcal par part`}
                       {auteur ? `, de ${auteur}` : ''}
                     </span>
+                    {formatPieces(recipe) && (
+                      <span className="block text-mention text-encre-2">
+                        {formatPieces(recipe)}
+                      </span>
+                    )}
                   </span>
                   <span
                     aria-hidden="true"
