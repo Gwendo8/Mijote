@@ -26,6 +26,25 @@ export function parseServings(value) {
   return 1;
 }
 
+// Mots qui veulent dire « des personnes » ou « des parts » après le nombre : rien à demander
+const PEOPLE_WORDS =
+  /^(personnes?|pers\.?|parts?|portions?|couverts?|convives?|adultes?|enfants?|gourmands?|servings?|serves|people|persons?)\b/i;
+
+// « 12 pancakes », ["12", "12 pancakes"] → { count: 12, name: 'pancakes' } : la recette se compte à la pièce,
+// et le site ne dit pas pour combien de personnes. Le front le demande (on ne devine pas). Sinon null.
+export function parseYieldPieces(value) {
+  for (const item of asArray(value)) {
+    const match = plain(String(item)).match(
+      /(\d+)(?:\s*(?:-|à|a|to)\s*\d+)?\s+([^\d()]+?)\s*(?:\(.*)?$/i,
+    );
+    if (!match) continue;
+    const name = match[2].trim().replace(/[.,;:!]+$/, '');
+    if (!name || PEOPLE_WORDS.test(name)) continue;
+    return { count: Math.min(1000, Number(match[1])), name: name.slice(0, 40) };
+  }
+  return null;
+}
+
 // Étapes : texte, liste de textes, HowToStep { text } ou HowToSection { itemListElement } → une par ligne
 function instructionLines(value) {
   if (typeof value === 'string') {
@@ -85,6 +104,7 @@ export function parseRecipePage(html, pageUrl) {
       description: plain(recipe.description) || null,
       instructions: instructionLines(recipe.recipeInstructions).join('\n') || null,
       servings: parseServings(recipe.recipeYield),
+      yieldPieces: parseYieldPieces(recipe.recipeYield),
       prepTimeMinutes: parseDuration(recipe.prepTime),
       cookTimeMinutes: parseDuration(recipe.cookTime),
       sourceUrl: pageUrl,

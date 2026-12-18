@@ -98,6 +98,8 @@ Table recipes [headercolor: #CA6F1E, note: 'Une recette ou une idée de plat (ki
   description text
   instructions text [note: 'étapes, une par ligne (recettes seulement)']
   servings int [not null, default: 1]
+  pieces_per_serving decimal(6,2) [note: 'une part, c est… 3 (pancakes) ; facultatif, avec piece_name']
+  piece_name varchar(40) [note: 'pancakes, cookies… ; facultatif, avec pieces_per_serving']
   prep_time_minutes int
   cook_time_minutes int
   source_url varchar(2048)

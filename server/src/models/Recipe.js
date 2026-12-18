@@ -23,6 +23,9 @@ export default (sequelize) =>
         defaultValue: 1,
         validate: { min: 1 },
       },
+      // « Une part, c'est… 3 pancakes » : facultatif, les deux ensemble
+      piecesPerServing: { type: DataTypes.DECIMAL(6, 2), allowNull: true },
+      pieceName: { type: DataTypes.STRING(40), allowNull: true },
       prepTimeMinutes: { type: DataTypes.INTEGER, allowNull: true, validate: { min: 0 } },
       cookTimeMinutes: { type: DataTypes.INTEGER, allowNull: true, validate: { min: 0 } },
       sourceUrl: { type: DataTypes.STRING(2048), allowNull: true },

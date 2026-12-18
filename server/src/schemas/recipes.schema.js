@@ -73,6 +73,14 @@ const content = {
     .min(1, { error: 'Il faut au moins 1 part' })
     .max(100, { error: 'Pas plus de 100 parts' })
     .default(1),
+  // « Une part, c'est… 3 pancakes » : facultatif, les deux ensemble (voir needsPeople)
+  piecesPerServing: z
+    .number({ error: 'Le nombre de pièces doit être un nombre' })
+    .positive({ error: 'Le nombre de pièces doit être supérieur à 0' })
+    .max(1000, { error: 'Le nombre de pièces est trop élevé' })
+    .nullable()
+    .optional(),
+  pieceName: optionalText('Le nom des pièces', 40),
   prepTimeMinutes: minutes('Le temps de préparation'),
   cookTimeMinutes: minutes('Le temps de cuisson'),
   sourceUrl: httpUrl('L’adresse du lien').nullable().optional(),
@@ -102,6 +110,21 @@ const content = {
 };
 
 const needsPeople = (body, ctx) => {
+  const hasCount = body.piecesPerServing !== null && body.piecesPerServing !== undefined;
+  if (hasCount && !body.pieceName) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['pieceName'],
+      message: 'Écris ce que tu comptes (pancakes, cookies…)',
+    });
+  }
+  if (!hasCount && body.pieceName) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['piecesPerServing'],
+      message: 'Indique combien il y en a dans une part',
+    });
+  }
   if (body.visibility === 'shared' && body.sharedWith.length === 0) {
     ctx.addIssue({
       code: 'custom',

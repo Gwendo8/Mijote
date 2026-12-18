@@ -3,6 +3,7 @@ import {
   parseDuration,
   parseRecipePage,
   parseServings,
+  parseYieldPieces,
 } from '../../src/utils/recipe-schema-org.js';
 
 const page = (json) =>
@@ -26,6 +27,24 @@ describe('parseServings', () => {
     expect(parseServings(['', '8 parts'])).toBe(8);
     expect(parseServings('plusieurs')).toBe(1);
     expect(parseServings(undefined)).toBe(1);
+  });
+});
+
+describe('parseYieldPieces', () => {
+  it('repère une recette comptée à la pièce', () => {
+    expect(parseYieldPieces('12 pancakes')).toEqual({ count: 12, name: 'pancakes' });
+    expect(parseYieldPieces(['12', '12 pancakes'])).toEqual({ count: 12, name: 'pancakes' });
+    expect(parseYieldPieces('20 à 24 cookies.')).toEqual({ count: 20, name: 'cookies' });
+    expect(parseYieldPieces('8 muffins (moules de 7 cm)')).toEqual({ count: 8, name: 'muffins' });
+  });
+
+  it('ne demande rien pour des personnes ou des parts', () => {
+    expect(parseYieldPieces('4 personnes')).toBeNull();
+    expect(parseYieldPieces(['4', '4 servings'])).toBeNull();
+    expect(parseYieldPieces('6 parts')).toBeNull();
+    expect(parseYieldPieces('Pour 4 pers.')).toBeNull();
+    expect(parseYieldPieces(4)).toBeNull();
+    expect(parseYieldPieces(undefined)).toBeNull();
   });
 });
 
@@ -63,6 +82,7 @@ describe('parseRecipePage', () => {
       description: 'Très bonne',
       instructions: 'Mélanger.\nCuire.\nServir.',
       servings: 6,
+      yieldPieces: null,
       prepTimeMinutes: 15,
       cookTimeMinutes: 60,
       sourceUrl: 'https://exemple.fr/tarte',

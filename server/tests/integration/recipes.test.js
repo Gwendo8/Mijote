@@ -219,6 +219,30 @@ describe('POST /api/recipes', () => {
     expect(messages['ingredients.0.label']).toBe('Écris l’ingrédient ou choisis un aliment');
   });
 
+  it("« une part, c'est… 3 pancakes » : enregistré, renvoyé, gardé à la copie, les deux ensemble", async () => {
+    const { agent } = await userAgent();
+    const res = await agent
+      .post('/api/recipes')
+      .send(body({ piecesPerServing: 3, pieceName: ' pancakes ' }));
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ piecesPerServing: 3, pieceName: 'pancakes' });
+    const list = await agent.get('/api/recipes?scope=mine');
+    expect(list.body.items[0]).toMatchObject({ piecesPerServing: 3, pieceName: 'pancakes' });
+    const copy = await agent.post(`/api/recipes/${res.body.id}/copy`);
+    expect(copy.body).toMatchObject({ piecesPerServing: 3, pieceName: 'pancakes' });
+
+    const sansNom = await agent.post('/api/recipes').send(body({ piecesPerServing: 3 }));
+    expect(sansNom.status).toBe(400);
+    expect(sansNom.body.error.details[0]).toMatchObject({ path: ['pieceName'] });
+    const sansNombre = await agent.post('/api/recipes').send(body({ pieceName: 'cookies' }));
+    expect(sansNombre.status).toBe(400);
+    expect(sansNombre.body.error.details[0]).toMatchObject({ path: ['piecesPerServing'] });
+
+    const vide = await agent.post('/api/recipes').send(body({ title: 'Lasagne', pieceName: '' }));
+    expect(vide.status).toBe(201);
+    expect(vide.body).toMatchObject({ piecesPerServing: null, pieceName: null });
+  });
+
   it('refuse un partage sans personne, avec un message clair (400)', async () => {
     const { agent } = await userAgent();
     const res = await agent.post('/api/recipes').send(body({ visibility: 'shared' }));

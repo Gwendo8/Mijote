@@ -56,6 +56,7 @@ describe('POST /api/recipes/import', () => {
       description: 'Un classique',
       instructions: 'Éplucher.\nCuire.',
       servings: 6,
+      yieldPieces: null,
       prepTimeMinutes: 20,
       cookTimeMinutes: 75,
       sourceUrl: 'https://exemple.fr/gratin',
